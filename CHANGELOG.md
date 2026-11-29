@@ -8,19 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ## [0.22.1](https://github.com/iamcaominhtien/kakemono/compare/v0.22.0...v0.22.1) - 2026-11-29
 
-### Build and CI
+### Fixed
 
-- *(bindings)* Publish to NuGet with trusted publishing
+- *(bindings)* Set the versions of the bindings' crates in their lock files
 
-The NuGet package of the .NET binding is now published with nuget.org's trusted publishing instead of a long-lived API key.
+The first release run of the `Bindings` workflow failed: the native builds for Linux stopped at once with `cannot update the lock file bindings/Cargo.lock because --locked was passed`.
 
-- The NuGet job of `.github/workflows/bindings.yml` gets `id-token: write` and exchanges its GitHub OIDC token for a short-lived nuget.org key with `NuGet/login` (pinned to v1.2.0), as the account `iamcaominhtien`.
-- No `NUGET_API_KEY` secret is needed anymore. Instead, nuget.org holds a trusted publishing policy: GitHub Actions, repository `iamcaominhtien/kakemono`, workflow file `bindings.yml`.
-- `docs/BINDINGS.md` ("Releases") and the workflow's header say so.
-
-Also fixed: `scripts/release.py bump` now writes the version into the lock files of the crates that use the library by path (`python/Cargo.lock`, `bindings/Cargo.lock`, `bindings/wasm/Cargo.lock`), not only into the root `Cargo.lock`. Without this, the bindings' `cargo build --locked` failed after every version bump (the JVM and .NET jobs of this pull request).
-
-Nothing changes until `BINDINGS_PUBLISH` is `true`: the login and push steps run only when publishing.
+`scripts/set-bindings-version.py`, which a release runs before building, set the version of the bindings' crates (`kakemono-bindings`, `kakemono-c`, `kakemono-jni`, `kakemono-node`, `kakemono-wasm`) in their manifests but not in `bindings/Cargo.lock` and `bindings/wasm/Cargo.lock`. It now sets it there too; the library's own entry (`kakemono`) keeps its version. Pull requests never run this step, which is why their checks did not show it.
 
 ## [0.22.0](https://github.com/iamcaominhtien/kakemono/compare/v0.21.0...v0.22.0) - 2026-11-29
 
