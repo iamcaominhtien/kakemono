@@ -482,7 +482,8 @@ jobs:
       name: ${{ needs.plan.outputs.publish == 'true' && 'maven-central' || '' }}
       url: https://central.sonatype.com/artifact/io.github.iamcaominhtien/kakemono/${{ needs.plan.outputs.version }}
     permissions:
-      contents: read
+      # The native JARs go on the GitHub release (gh release upload).
+      contents: write
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -515,12 +516,56 @@ jobs:
             cp -R "$dir/jvm/." "jvm-natives/$platform/"
           done
           find jvm-natives -type f
+      # The JNI libraries are not on Maven Central (its monthly publishing limits are smaller
+      # than one release of them): each is a JAR on the GitHub release, which the Java code
+      # downloads once, checked against the SHA-256 that the kakemono JAR holds. A JAR already on
+      # the release (a run started again) is kept, and its library is the one named.
+      - name: Keep the native JARs already on the release
+        if: needs.plan.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          mkdir -p released
+          for dir in jvm-natives/*/; do
+            platform=$(basename "$dir")
+            jar="kakemono-native-$VERSION-$platform.jar"
+            if gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern "$jar" --dir released; then
+              echo "$jar is already on the release v$VERSION"
+              rm -rf "${dir:?}"*
+              unzip -q "released/$jar" -x 'META-INF/*' -d "$dir"
+            fi
+          done
+      - name: Name the libraries in the kakemono JAR
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          manifest=bindings/jvm/kakemono/src/main/resources/io/github/iamcaominhtien/kakemono/native/natives.properties
+          mkdir -p "$(dirname "$manifest")"
+          echo "version=$VERSION" > "$manifest"
+          for dir in jvm-natives/*/; do
+            platform=$(basename "$dir")
+            library=$(find "$dir" -type f)
+            echo "$platform=$(sha256sum "$library" | cut -d' ' -f1)" >> "$manifest"
+          done
+          cat "$manifest"
       - name: Package (tests use the Linux library)
-        if: needs.plan.outputs.publish != 'true'
         run: >
           mvn -B -f bindings/jvm/pom.xml -Prelease -Dgpg.skip package
           -Dnatives.dir="$PWD/jvm-natives"
           -Dkakemono.library.path="$PWD/jvm-natives/linux-x86_64/io/github/iamcaominhtien/kakemono/native/linux-x86_64/libkakemono_jni.so"
+      - name: Put the native JARs on the release
+        if: needs.plan.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          for dir in jvm-natives/*/; do
+            jar="kakemono-native-$VERSION-$(basename "$dir").jar"
+            if [ ! -f "released/$jar" ]; then
+              gh release upload "v$VERSION" --repo "$GITHUB_REPOSITORY" "bindings/jvm/kakemono-native/target/$jar"
+            fi
+          done
       - name: Publish
         if: needs.plan.outputs.publish == 'true'
         env:
@@ -537,7 +582,7 @@ jobs:
             echo "kakemono $VERSION is already on Maven Central"
             exit 0
           fi
-          mvn -B -f bindings/jvm/pom.xml -Prelease deploy \
+          mvn -B -f bindings/jvm/pom.xml -Prelease deploy -DskipTests \
             -Dcentral.autoPublish="$AUTO_PUBLISH" \
             -Dnatives.dir="$PWD/jvm-natives" \
             -Dkakemono.library.path="$PWD/jvm-natives/linux-x86_64/io/github/iamcaominhtien/kakemono/native/linux-x86_64/libkakemono_jni.so"

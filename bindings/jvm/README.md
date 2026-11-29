@@ -11,17 +11,11 @@ library, through JNI.
   <artifactId>kakemono</artifactId>
   <version>0.20.0</version>
 </dependency>
-<!-- The native library of each platform you run on: linux-x86_64, linux-aarch64,
-     linux-musl-x86_64, linux-musl-aarch64, macos-x86_64, macos-aarch64,
-     windows-x86_64, windows-aarch64. -->
-<dependency>
-  <groupId>io.github.iamcaominhtien</groupId>
-  <artifactId>kakemono-native</artifactId>
-  <version>0.20.0</version>
-  <classifier>linux-x86_64</classifier>
-  <scope>runtime</scope>
-</dependency>
 ```
+
+The native library of your platform (about 15 MB) is downloaded from the project's GitHub release
+the first time kakemono is used, checked against the SHA-256 this JAR holds, and kept in the
+user's cache: see [Native library](#native-library) to run offline.
 
 ```java
 try (Document doc = Document.open(Path.of("paper.pdf"))) {
@@ -69,7 +63,26 @@ List<TextSegment> segments = KakemonoSegments.of(path, new ChunkOptions().maxTok
 
 ## Native library
 
-It is looked for at `-Dkakemono.library.path`, then on the class path (the `kakemono-native`
-artifact, copied once to `-Dkakemono.cache.dir`, by default the temporary folder: set it when that
-folder is `noexec`), then on `java.library.path`. Build it with
+Maven Central holds only the Java code: its publishing limits are smaller than one release of the
+native libraries (8 platforms, about 120 MB). Each GitHub release holds them instead, one JAR per
+platform: `kakemono-native-<version>-<platform>.jar`, for `linux-x86_64`, `linux-aarch64`,
+`linux-musl-x86_64`, `linux-musl-aarch64`, `macos-x86_64`, `macos-aarch64`, `windows-x86_64` and
+`windows-aarch64`. (Up to 0.22.3 they were also the Maven artifact `kakemono-native`.)
+
+The library is looked for, in order:
+
+1. at `-Dkakemono.library.path` (the library file itself);
+2. on the class path: a `kakemono-native-<version>-<platform>.jar` you add there, copied once to
+   the cache folder (a library cannot be loaded from inside a JAR);
+3. in the cache folder, from an earlier run;
+4. downloaded from `https://github.com/iamcaominhtien/kakemono/releases/download/v<version>/`
+   (through the JVM's proxy settings), and loaded only when its SHA-256 is the one this JAR
+   names. `-Dkakemono.native.url` replaces that folder (a mirror; `{version}` in it is replaced),
+   and `-Dkakemono.native.download=false` turns the download off;
+5. on `java.library.path`.
+
+The cache folder is `-Dkakemono.cache.dir`, by default the user's cache (`$XDG_CACHE_HOME`,
+`~/.cache`, `%LOCALAPPDATA%`): set it when that folder is `noexec`. To run without network (a
+container image, a build server), add the platform's JAR to the class path, or download it while
+building the image and set `-Dkakemono.library.path`. Build it with
 `cargo build --release -p kakemono-jni` in `bindings/`; `mvn verify` here tests with it.
