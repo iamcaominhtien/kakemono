@@ -3,7 +3,8 @@ name: Release
 # The merged commit of a pull request is the release: every PR carries its new
 # version (Cargo.toml, Cargo.lock) and its CHANGELOG.md entry, written by
 # `scripts/release.py bump --pr N` and checked by the PR workflow (see
-# CONTRIBUTING.md). On every push to main:
+# CONTRIBUTING.md). A docs, ci, test, style or chore PR keeps the last version
+# instead, which already has its tag: nothing is released. On every push to main:
 #  - `release` tags the pushed commit `vX.Y.Z` when that version has no tag yet,
 #    and creates the GitHub release with its CHANGELOG.md entry as notes;
 #    nothing is committed to main;

@@ -35,7 +35,8 @@ def test_a_long_description_is_cut_at_a_sentence_or_a_word():
     assert len(cut) <= build_docs.DESCRIPTION_LIMIT
     assert cut.endswith("enough.")
     words = build_docs.describe("word " * 80)
-    assert len(words) <= build_docs.DESCRIPTION_LIMIT and words.endswith("…")
+    assert len(words) <= build_docs.DESCRIPTION_LIMIT
+    assert words.endswith("…")
 
 
 def test_the_head_has_the_canonical_address_and_escapes_quotes():

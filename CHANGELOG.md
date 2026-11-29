@@ -6,16 +6,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
-## [0.24.3](https://github.com/iamcaominhtien/kakemono/compare/v0.24.2...v0.24.3) - 2026-11-29
-
-### Documentation
-
-- Add the file of Google Search Console's ownership check
-
-Adds `docs/google92b84b785bffb005.html`, the file Google Search Console asks for to check the ownership of the documentation site. The site build copies it to the root of the site, so it is served at https://iamcaominhtien.github.io/kakemono/google92b84b785bffb005.html. It is not listed in the sitemap.
-
-The ownership tag in the head of the pages stays, so either method works.
-
 ## [0.24.2](https://github.com/iamcaominhtien/kakemono/compare/v0.24.1...v0.24.2) - 2026-11-29
 
 ### Documentation

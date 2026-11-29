@@ -1,10 +1,11 @@
 """Whether a pull request changes anything that the build and the tests read.
 
 A pull request that only changes documentation does not need the tests, the
-Word fidelity check, SonarQube or the Python wheels. Every pull request carries
-its release (CONTRIBUTING.md, "Releases"), so even one that only changes the
-documentation changes `Cargo.toml`, `Cargo.lock` and `CHANGELOG.md`; it is
-still documentation only when:
+Word fidelity check, SonarQube or the Python wheels. A pull request that is
+released (CONTRIBUTING.md, "Releases"; a `docs` one is not, unless it is
+published all the same) changes `Cargo.toml`, `Cargo.lock` and `CHANGELOG.md`
+even when it only changes the documentation; it is still documentation only
+when:
 
 - every other file it changes is a Markdown file at the root, under `docs/`, or
   `python/README.md`, or `LICENSE`;
