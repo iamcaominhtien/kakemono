@@ -18,6 +18,8 @@ The NuGet package of the .NET binding is now published with nuget.org's trusted 
 - No `NUGET_API_KEY` secret is needed anymore. Instead, nuget.org holds a trusted publishing policy: GitHub Actions, repository `iamcaominhtien/kakemono`, workflow file `bindings.yml`.
 - `docs/BINDINGS.md` ("Releases") and the workflow's header say so.
 
+Also fixed: `scripts/release.py bump` now writes the version into the lock files of the crates that use the library by path (`python/Cargo.lock`, `bindings/Cargo.lock`, `bindings/wasm/Cargo.lock`), not only into the root `Cargo.lock`. Without this, the bindings' `cargo build --locked` failed after every version bump (the JVM and .NET jobs of this pull request).
+
 Nothing changes until `BINDINGS_PUBLISH` is `true`: the login and push steps run only when publishing.
 
 ## [0.22.0](https://github.com/iamcaominhtien/kakemono/compare/v0.21.0...v0.22.0) - 2026-11-29
