@@ -278,10 +278,11 @@ pub struct FontRegistry<'a> {
     by_info: HashMap<FontInfo, u16>,
     /// Fonts already loaded, keyed by the font dictionary's cache key.
     loaded: HashMap<u128, Option<(u16, Font<'a>)>>,
-    /// Glyph identifier -> the cache key of the font dictionary found to
-    /// produce it (glyphs no font was found for are not kept: a later page
-    /// may have their font).
-    glyph_cache: HashMap<u128, u128>,
+    /// Glyph identifier -> font index, for the current page: the fonts of
+    /// two pages may produce the same glyph (two fonts that are not
+    /// embedded fall back to the same program), so what a page finds is
+    /// not kept for the next.
+    glyph_cache: HashMap<u128, u16>,
     /// Glyph identifier -> outline bounding box in glyph units.
     outline_cache: HashMap<u128, Option<kurbo::Rect>>,
     /// The fonts of the current page, the only ones searched by
@@ -312,6 +313,7 @@ impl<'a> FontRegistry<'a> {
     /// the active candidate set for [`Self::identify`].
     pub fn begin_page(&mut self, page: &Page<'a>) {
         self.candidates.clear();
+        self.glyph_cache.clear();
         let mut seen_forms = HashSet::new();
         let resources = page.resources().clone();
         self.collect_fonts(&resources, &mut seen_forms, 0);
@@ -335,25 +337,21 @@ impl<'a> FontRegistry<'a> {
 
     /// Finds the font an outline glyph belongs to: the first candidate font
     /// of the current page that produces the same glyph. Returns
-    /// [`UNKNOWN_FONT`] when none does. A font found is cached per glyph,
-    /// and used again while it is a candidate of the page.
+    /// [`UNKNOWN_FONT`] when none does. Results are cached per glyph for
+    /// the page.
     pub fn identify(&mut self, glyph: &hayro_font::OutlineGlyph) -> u16 {
         let key = glyph.identifier().cache_key();
-        if let Some(&font) = self.glyph_cache.get(&key)
-            && let Some(candidate) = self.candidates.iter().find(|candidate| candidate.key == font)
-        {
-            return candidate.idx;
+        if let Some(&idx) = self.glyph_cache.get(&key) {
+            return idx;
         }
         let gid: GlyphId = glyph.glyph_id();
         let code = glyph.char_code();
         let found = self.candidates.iter().find(|candidate| {
             matches!(candidate.font.glyph(gid, code), FontGlyph::Outline(outline) if outline.identifier().cache_key() == key)
         });
-        let Some(candidate) = found else {
-            return UNKNOWN_FONT;
-        };
-        self.glyph_cache.insert(key, candidate.key);
-        candidate.idx
+        let idx = found.map_or(UNKNOWN_FONT, |candidate| candidate.idx);
+        self.glyph_cache.insert(key, idx);
+        idx
     }
 
     /// Index of the font described like `info` in the table, adding `info`
