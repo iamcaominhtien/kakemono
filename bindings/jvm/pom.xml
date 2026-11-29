@@ -62,6 +62,36 @@
   </dependencyManagement>
 
   <profiles>
+    <!-- Test coverage for SonarQube (.github/workflows/sonar.yml): JaCoCo's
+         agent runs with the tests, and each module writes
+         target/site/jacoco/jacoco.xml. -->
+    <profile>
+      <id>coverage</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.jacoco</groupId>
+            <artifactId>jacoco-maven-plugin</artifactId>
+            <version>0.8.13</version>
+            <executions>
+              <execution>
+                <id>agent</id>
+                <goals>
+                  <goal>prepare-agent</goal>
+                </goals>
+              </execution>
+              <execution>
+                <id>report</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>report</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
     <!-- The release to Maven Central (the Bindings workflow): the native
          jars, sources, javadoc, GPG signatures, and the upload. -->
     <profile>

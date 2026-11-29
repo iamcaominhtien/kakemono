@@ -72,7 +72,7 @@ final class Native {
      * Whether this JVM runs on musl (Alpine): its own libraries are mapped from musl's loader.
      * (A file {@code /lib/ld-musl-*} alone is not enough: Debian can install musl beside glibc.)
      */
-    private static boolean isMusl() {
+    static boolean isMusl() {
         try {
             String maps = Files.readString(Paths.get("/proc/self/maps"));
             return maps.contains("/ld-musl-") || maps.contains("/libc.musl-");
@@ -82,7 +82,7 @@ final class Native {
     }
 
     /** The file name of the JNI library on this platform. */
-    private static String fileName(String platform) {
+    static String fileName(String platform) {
         if (platform.startsWith("windows")) {
             return "kakemono_jni.dll";
         }
@@ -136,7 +136,7 @@ final class Native {
      * load a half-written file; when the rename fails (Windows, a library another process has
      * loaded), the copy itself is loaded.
      */
-    private static Path extract(InputStream in, String platform, String file) throws IOException {
+    static Path extract(InputStream in, String platform, String file) throws IOException {
         byte[] data = in.readAllBytes();
         String digest = sha256(data);
         Path dir = cacheDir().resolve("kakemono-" + digest.substring(0, 32)).resolve(platform);
@@ -176,7 +176,7 @@ final class Native {
      * The cache folder: {@code kakemono.cache.dir}, else the user's cache ({@code
      * $XDG_CACHE_HOME}, {@code ~/.cache}, {@code %LOCALAPPDATA%}), else the temporary folder.
      */
-    private static Path cacheDir() {
+    static Path cacheDir() {
         String dir = System.getProperty("kakemono.cache.dir", "");
         if (!dir.isEmpty()) {
             return Paths.get(dir);

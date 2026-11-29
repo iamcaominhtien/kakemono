@@ -209,4 +209,18 @@ class DocumentTest {
                     () -> new JsonOptions().timeout(Duration.ZERO)).kind());
         }
     }
+
+    @Test
+    void everyOutputHasItsDefaultsAndAFontCanBeAdded() throws Exception {
+        try (Document doc = Document.open(DOCX)) {
+            assertTrue(doc.toHtml().text().startsWith("<!DOCTYPE html>"));
+            assertTrue(doc.toLatex().text().contains("\\begin{document}"));
+            assertTrue(doc.toTypst().text().contains("kakemono"));
+            assertTrue(doc.toEpub().data().length > 0);
+            assertFalse(doc.toChunks().isEmpty());
+        }
+        Path font = Path.of("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf");
+        org.junit.jupiter.api.Assumptions.assumeTrue(Files.isRegularFile(font), "DejaVu Sans is not installed");
+        assertTrue(Document.addFont(Files.readAllBytes(font)) >= 1);
+    }
 }
