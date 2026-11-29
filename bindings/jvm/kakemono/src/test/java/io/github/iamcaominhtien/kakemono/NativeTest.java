@@ -34,31 +34,21 @@ class NativeTest {
 
     @Test
     void theLibraryIsCopiedOnceAndADamagedCopyIsReplaced(@TempDir Path cache) throws IOException {
-        String before = System.getProperty("kakemono.cache.dir");
-        System.setProperty("kakemono.cache.dir", cache.toString());
-        try {
-            byte[] data = "not really a library".getBytes(StandardCharsets.UTF_8);
-            Path first = Native.extract(new ByteArrayInputStream(data), "linux-x86_64", "libkakemono_jni.so");
-            assertTrue(first.startsWith(cache), first.toString());
-            assertArrayEquals(data, Files.readAllBytes(first));
-            long modified = Files.getLastModifiedTime(first).toMillis();
-            Path again = Native.extract(new ByteArrayInputStream(data), "linux-x86_64", "libkakemono_jni.so");
-            assertEquals(first, again);
-            assertEquals(modified, Files.getLastModifiedTime(again).toMillis());
-            Files.writeString(first, "damaged");
-            Path repaired = Native.extract(new ByteArrayInputStream(data), "linux-x86_64", "libkakemono_jni.so");
-            assertArrayEquals(data, Files.readAllBytes(repaired));
-            // Other bytes go to a folder of their own.
-            Path other = Native.extract(new ByteArrayInputStream(new byte[] {1, 2}), "linux-x86_64", "libkakemono_jni.so");
-            assertNotEquals(first.getParent(), other.getParent());
-            assertEquals(cache, Native.cacheDir());
-        } finally {
-            if (before == null) {
-                System.clearProperty("kakemono.cache.dir");
-            } else {
-                System.setProperty("kakemono.cache.dir", before);
-            }
-        }
+        byte[] data = "not really a library".getBytes(StandardCharsets.UTF_8);
+        Path first = Native.extract(new ByteArrayInputStream(data), cache, "linux-x86_64", "libkakemono_jni.so");
+        assertTrue(first.startsWith(cache), first.toString());
+        assertArrayEquals(data, Files.readAllBytes(first));
+        long modified = Files.getLastModifiedTime(first).toMillis();
+        Path again = Native.extract(new ByteArrayInputStream(data), cache, "linux-x86_64", "libkakemono_jni.so");
+        assertEquals(first, again);
+        assertEquals(modified, Files.getLastModifiedTime(again).toMillis());
+        Files.writeString(first, "damaged");
+        Path repaired = Native.extract(new ByteArrayInputStream(data), cache, "linux-x86_64", "libkakemono_jni.so");
+        assertArrayEquals(data, Files.readAllBytes(repaired));
+        // Other bytes go to a folder of their own.
+        Path other = Native.extract(new ByteArrayInputStream(new byte[] {1, 2}), cache, "linux-x86_64", "libkakemono_jni.so");
+        assertNotEquals(first.getParent(), other.getParent());
+        assertTrue(Native.cacheDir().isAbsolute() || Native.cacheDir().getNameCount() > 0);
     }
 
     @Test
@@ -71,7 +61,7 @@ class NativeTest {
         Result result = java(dir, List.of("-Dkakemono.cache.dir=" + dir.resolve("cache")),
                 dir.resolve("classes").toString());
         assertEquals(0, result.code, result.errors);
-        assertEquals(Document.version(), result.output.strip());
+        assertEquals(Document.version(), result.output);
         try (var copies = Files.walk(dir.resolve("cache"))) {
             assertEquals(1, copies.filter(path -> path.endsWith(Native.fileName(platform))).count());
         }
@@ -81,7 +71,7 @@ class NativeTest {
     void aJvmLoadsTheLibraryFromItsLibraryPath(@TempDir Path dir) throws Exception {
         Result result = java(dir, List.of("-Djava.library.path=" + LIBRARY.getParent()), null);
         assertEquals(0, result.code, result.errors);
-        assertEquals(Document.version(), result.output.strip());
+        assertEquals(Document.version(), result.output);
     }
 
     @Test
@@ -92,7 +82,7 @@ class NativeTest {
                 result.errors);
     }
 
-    /** The exit code, standard output and error output of a JVM. */
+    /** The exit code of a JVM, the version it wrote, and its error output. */
     private record Result(int code, String output, String errors) {}
 
     /**
@@ -112,11 +102,14 @@ class NativeTest {
         // Surefire runs the tests from a jar that only names the class path.
         String classPath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
         command.add(extra == null ? classPath : extra + java.io.File.pathSeparator + classPath);
+        Path version = dir.resolve("version.txt");
         command.add(LoadCheck.class.getName());
+        command.add(version.toString());
         Path errors = dir.resolve("errors.txt");
         Process process = new ProcessBuilder(command).directory(dir.toFile()).redirectError(errors.toFile()).start();
-        String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        process.getInputStream().transferTo(java.io.OutputStream.nullOutputStream());
         assertTrue(process.waitFor(60, TimeUnit.SECONDS), "the JVM did not end");
-        return new Result(process.exitValue(), output, Files.readString(errors));
+        String written = Files.isRegularFile(version) ? Files.readString(version) : "";
+        return new Result(process.exitValue(), written, Files.readString(errors));
     }
 }

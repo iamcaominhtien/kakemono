@@ -137,9 +137,14 @@ final class Native {
      * loaded), the copy itself is loaded.
      */
     static Path extract(InputStream in, String platform, String file) throws IOException {
+        return extract(in, cacheDir(), platform, file);
+    }
+
+    /** {@link #extract(InputStream, String, String)} into the cache folder {@code cache}. */
+    static Path extract(InputStream in, Path cache, String platform, String file) throws IOException {
         byte[] data = in.readAllBytes();
         String digest = sha256(data);
-        Path dir = cacheDir().resolve("kakemono-" + digest.substring(0, 32)).resolve(platform);
+        Path dir = cache.resolve("kakemono-" + digest.substring(0, 32)).resolve(platform);
         Path target = dir.resolve(file);
         if (Files.isRegularFile(target) && sha256(Files.readAllBytes(target)).equals(digest)) {
             return target;

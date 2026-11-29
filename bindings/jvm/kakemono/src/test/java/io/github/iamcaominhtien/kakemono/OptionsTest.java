@@ -1,7 +1,6 @@
 package io.github.iamcaominhtien.kakemono;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -89,14 +88,16 @@ class OptionsTest {
         assertEquals(picture.hashCode(), new OutputFile("images/a.png", new byte[] {1, 2, 3}).hashCode());
         assertNotEquals(picture, new OutputFile("images/a.png", new byte[] {1, 2}));
         assertNotEquals(picture, new OutputFile("images/b.png", new byte[] {1, 2, 3}));
-        assertFalse(picture.equals("images/a.png"));
+        Object text = "images/a.png";
+        assertNotEquals(picture, text);
         assertEquals("OutputFile[path=images/a.png, data=3 bytes]", picture.toString());
         BinaryOutput book = new BinaryOutput(new byte[] {9}, List.of(picture));
         assertEquals(book, new BinaryOutput(new byte[] {9}, List.of(picture)));
         assertEquals(book.hashCode(), new BinaryOutput(new byte[] {9}, List.of(picture)).hashCode());
         assertNotEquals(book, new BinaryOutput(new byte[] {8}, List.of(picture)));
         assertNotEquals(book, new BinaryOutput(new byte[] {9}, List.of()));
-        assertFalse(book.equals(picture));
+        Object file = picture;
+        assertNotEquals(book, file);
         assertTrue(book.toString().startsWith("BinaryOutput[data=1 bytes, files=[OutputFile[path=images/a.png"));
         book.writeTo(dir.resolve("out/book.epub"));
         assertEquals(9, Files.readAllBytes(dir.resolve("out/book.epub"))[0]);
