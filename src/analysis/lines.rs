@@ -4,6 +4,7 @@
 //! sub/superscripts are attached to the line they belong to.
 
 use crate::backend::{Dir, FontInfo, Glyph, RawPage};
+use crate::common::band::Band;
 use crate::common::geom::{Rect, median, weighted_mode};
 use crate::model::style::{BOLD, ITALIC, MATH, MONO, SANS, SMALL_CAPS, SUB, SUP};
 use crate::model::{FRACTION_TERM, Line, LineGlyph, RAISED_FRACTION_TERM, RotatedText};
@@ -791,6 +792,37 @@ pub fn build_lines(raw: &RawPage, cfg: &LinesConfig) -> (Vec<Line>, Vec<RotatedT
     (lines, rotated)
 }
 
+/// The lines of text beside the letter `cap` that may drop from a line:
+/// the baseline and size of each (one per baseline), of the smaller glyphs
+/// starting just right of it on baselines from its top to its own. `index`
+/// holds `glyphs` by baseline; `slack_below` is the largest baseline slack
+/// of the page.
+fn lines_beside(
+    cap: &LineGlyph,
+    glyphs: &[LineGlyph],
+    index: &Band,
+    slack_below: f32,
+    cfg: &LinesConfig,
+) -> Vec<(f32, f32)> {
+    let reach = cfg.drop_cap_max_gap_em * cap.size;
+    let mut beside: Vec<(f32, f32)> = index
+        .within(cap.ink.y0, cap.y + slack_below)
+        .iter()
+        .map(|&other| &glyphs[other])
+        .filter(|glyph| {
+            glyph.size * cfg.drop_cap_min_size_ratio <= cap.size
+                && glyph.y > cap.ink.y0
+                && glyph.y <= cap.y + cfg.drop_cap_baseline_slack_em * glyph.size
+                && glyph.x0 >= cap.x0
+                && glyph.x0 <= cap.ink.x1.max(cap.x1) + reach
+        })
+        .map(|glyph| (glyph.y, glyph.size))
+        .collect();
+    beside.sort_by(|a, b| a.0.total_cmp(&b.0));
+    beside.dedup_by(|a, b| (a.0 - b.0).abs() <= cfg.drop_cap_baseline_slack_em * b.1);
+    beside
+}
+
 /// Takes the drop caps out of `glyphs`: a letter (or a few glyphs, such as
 /// an opening quote and a letter) at least
 /// [`LinesConfig::drop_cap_min_size_ratio`] times as large as the text set
@@ -802,26 +834,22 @@ pub fn build_lines(raw: &RawPage, cfg: &LinesConfig) -> (Vec<Line>, Vec<RotatedT
 /// couldn't").
 fn take_drop_caps(raw: &RawPage, glyphs: &mut Vec<LineGlyph>, cfg: &LinesConfig) -> Vec<(LineGlyph, f32, bool)> {
     let mut found: Vec<(usize, f32)> = Vec::new();
+    // Each search below looks at a band of baselines near the letter: the
+    // glyphs sorted by baseline find it without looking at the whole page.
+    let index = Band::new(glyphs.iter().map(|glyph| glyph.y));
+    let slack_below = glyphs
+        .iter()
+        .map(|glyph| cfg.drop_cap_baseline_slack_em * glyph.size)
+        .fold(0.0_f32, f32::max);
+    let tallest = glyphs
+        .iter()
+        .map(|glyph| glyph.y - glyph.ink.y0)
+        .fold(0.0_f32, f32::max);
     for (idx, cap) in glyphs.iter().enumerate() {
         if !cap.text.chars().all(char::is_alphabetic) || cap.text.is_empty() {
             continue;
         }
-        // The text beside it: smaller glyphs starting just right of it, on
-        // baselines from its top to its own.
-        let reach = cfg.drop_cap_max_gap_em * cap.size;
-        let mut beside: Vec<(f32, f32)> = glyphs
-            .iter()
-            .filter(|glyph| {
-                glyph.size * cfg.drop_cap_min_size_ratio <= cap.size
-                    && glyph.y > cap.ink.y0
-                    && glyph.y <= cap.y + cfg.drop_cap_baseline_slack_em * glyph.size
-                    && glyph.x0 >= cap.x0
-                    && glyph.x0 <= cap.ink.x1.max(cap.x1) + reach
-            })
-            .map(|glyph| (glyph.y, glyph.size))
-            .collect();
-        beside.sort_by(|a, b| a.0.total_cmp(&b.0));
-        beside.dedup_by(|a, b| (a.0 - b.0).abs() <= cfg.drop_cap_baseline_slack_em * b.1);
+        let beside = lines_beside(cap, glyphs, &index, slack_below, cfg);
         // A cap beside a single line is a capital that reaches below it
         // (one standing on the line's baseline is merely a large first
         // letter of that line), that line is a line of text, and nothing
@@ -830,12 +858,15 @@ fn take_drop_caps(raw: &RawPage, glyphs: &mut Vec<LineGlyph>, cfg: &LinesConfig)
         let drops = beside.len() >= 2
             || beside.first().is_some_and(|&(y, size)| {
                 let slack = cfg.drop_cap_baseline_slack_em * size;
-                let on_line = glyphs
+                let on_line = index
+                    .around(y, slack)
                     .iter()
+                    .map(|&other| &glyphs[other])
                     .filter(|glyph| (glyph.y - y).abs() <= slack && glyph.x0 >= cap.x0)
                     .count();
                 // The opening quote of the cap ("“G") is part of it.
-                let left = glyphs.iter().any(|glyph| {
+                let left = index.within(cap.ink.y0, cap.y + tallest).iter().any(|&other| {
+                    let glyph = &glyphs[other];
                     !is_cap_quote(glyph, cap, cfg)
                         && glyph.x1 <= cap.x0
                         && cap.x0 - glyph.x1 <= cap.size
@@ -2223,6 +2254,17 @@ impl SizeTally {
 /// gutter.
 fn merge_justified_gaps(mut segments: Vec<Segment>, cfg: &LinesConfig) -> Vec<Segment> {
     segments.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x0.total_cmp(&b.x0)));
+    // What each segment says once, not again for every run it may be in:
+    // its word spaces, and whether it holds a word.
+    let spaces: Vec<Vec<f32>> = segments.iter().map(|piece| word_spaces(piece, cfg)).collect();
+    let words: Vec<bool> = segments.iter().map(has_word).collect();
+    let band = Band::new(segments.iter().map(|segment| segment.y));
+    // The number of word spaces of the segments before each.
+    let mut counted = Vec::with_capacity(segments.len() + 1);
+    counted.push(0_usize);
+    for found in &spaces {
+        counted.push(counted[counted.len() - 1] + found.len());
+    }
     let mut runs: Vec<(usize, usize)> = Vec::new();
     let mut i = 0;
     while i < segments.len() {
@@ -2231,19 +2273,26 @@ fn merge_justified_gaps(mut segments: Vec<Segment>, cfg: &LinesConfig) -> Vec<Se
         while end + 1 < segments.len() && joinable(&segments[end], &segments[end + 1], cfg) {
             end += 1;
         }
+        // Its pieces after the first must hold words.
+        let end = (i + 1..=end)
+            .find(|&index| !words[index])
+            .map_or(end, |index| index - 1);
+        // The widest gap of the run up to each piece.
+        let widest: Vec<f32> = (i + 1..=end)
+            .scan(0.0_f32, |widest, index| {
+                *widest = widest.max(segments[index].x0 - segments[index - 1].x1);
+                Some(*widest)
+            })
+            .collect();
         // Its longest prefix that is one justified line.
         let found = (i + 1..=end).rev().find(|&last| {
             let pieces = &segments[i..=last];
-            let widest = pieces
-                .windows(2)
-                .map(|pair| pair[1].x0 - pair[0].x1)
-                .fold(0.0, f32::max);
-            stretched(pieces, widest, cfg)
-                && pieces[1..].iter().all(has_word)
-                && spanned(pieces, &segments, cfg)
+            counted[last + 1] - counted[i] >= 2
+                && stretched(&spaces[i..=last], widest[last - i - 1], cfg)
+                && spanned(pieces, &segments, &band, cfg)
                 && pieces
                     .windows(2)
-                    .all(|pair| !gutter(&pair[0], &pair[1], &segments, cfg))
+                    .all(|pair| !gutter(&pair[0], &pair[1], &segments, &band, cfg))
         });
         match found {
             Some(last) => {
@@ -2273,25 +2322,28 @@ fn joinable(left: &Segment, right: &Segment, cfg: &LinesConfig) -> bool {
         && (left.size / right.size).max(right.size / left.size) < cfg.merge_max_size_factor
 }
 
-/// Whether the word spaces inside `pieces` are stretched like the widest
-/// gap between them: a justified line stretches all its spaces, while table
+/// The word spaces of `piece`: the gaps between its glyphs, in reading
+/// order, wider than a letter's spacing.
+fn word_spaces(piece: &Segment, cfg: &LinesConfig) -> Vec<f32> {
+    let mut glyphs: Vec<&LineGlyph> = piece
+        .glyphs
+        .iter()
+        .filter(|glyph| !glyph.text.trim().is_empty())
+        .collect();
+    glyphs.sort_by(|a, b| a.x0.total_cmp(&b.x0));
+    glyphs
+        .windows(2)
+        .map(|pair| pair[1].x0 - pair[0].x1)
+        .filter(|&gap| gap > cfg.space_gap_em * piece.size)
+        .collect()
+}
+
+/// Whether the word spaces of some pieces, `spaces` (each piece's, as
+/// [`word_spaces`] gives them), are stretched like the widest gap between
+/// the pieces: a justified line stretches all its spaces, while table
 /// cells are far apart and the words inside them are not.
-fn stretched(pieces: &[Segment], widest: f32, cfg: &LinesConfig) -> bool {
-    let mut spaces: Vec<f32> = Vec::new();
-    for piece in pieces {
-        let mut glyphs: Vec<&LineGlyph> = piece
-            .glyphs
-            .iter()
-            .filter(|glyph| !glyph.text.trim().is_empty())
-            .collect();
-        glyphs.sort_by(|a, b| a.x0.total_cmp(&b.x0));
-        spaces.extend(
-            glyphs
-                .windows(2)
-                .map(|pair| pair[1].x0 - pair[0].x1)
-                .filter(|&gap| gap > cfg.space_gap_em * piece.size),
-        );
-    }
+fn stretched(spaces: &[Vec<f32>], widest: f32, cfg: &LinesConfig) -> bool {
+    let mut spaces: Vec<f32> = spaces.concat();
     if spaces.len() < 2 {
         return false;
     }
@@ -2310,31 +2362,37 @@ fn has_word(piece: &Segment) -> bool {
 
 /// Whether a line directly above or below `pieces` runs from the first
 /// piece's start (or an indent before it) to the last piece's end.
-fn spanned(pieces: &[Segment], all: &[Segment], cfg: &LinesConfig) -> bool {
+fn spanned(pieces: &[Segment], all: &[Segment], band: &Band, cfg: &LinesConfig) -> bool {
     let (first, last) = (&pieces[0], &pieces[pieces.len() - 1]);
     let size = pieces.iter().map(|piece| piece.size).fold(0.0, f32::max);
-    all.iter().any(|other| {
-        let step = (other.y - first.y).abs();
-        step >= cfg.justified_min_step_em * size
-            && step <= cfg.justified_max_step_em * size
-            && (other.size - size).abs() <= cfg.justified_edge_tol_pt
-            && other.x0 <= first.x0 + cfg.justified_edge_tol_pt
-            && other.x0 >= first.x0 - cfg.justified_max_indent_em * size
-            && (other.x1 - last.x1).abs() <= cfg.justified_edge_tol_pt
-    })
+    band.around(first.y, cfg.justified_max_step_em * size)
+        .iter()
+        .any(|&other| {
+            let other = &all[other];
+            let step = (other.y - first.y).abs();
+            step >= cfg.justified_min_step_em * size
+                && step <= cfg.justified_max_step_em * size
+                && (other.size - size).abs() <= cfg.justified_edge_tol_pt
+                && other.x0 <= first.x0 + cfg.justified_edge_tol_pt
+                && other.x0 >= first.x0 - cfg.justified_max_indent_em * size
+                && (other.x1 - last.x1).abs() <= cfg.justified_edge_tol_pt
+        })
 }
 
 /// Whether another line near the gap between `left` and `right` has an edge
 /// at either side of it, as the lines of two columns do at their gutter.
-fn gutter(left: &Segment, right: &Segment, all: &[Segment], cfg: &LinesConfig) -> bool {
+fn gutter(left: &Segment, right: &Segment, all: &[Segment], band: &Band, cfg: &LinesConfig) -> bool {
     let size = left.size.max(right.size);
-    all.iter().any(|other| {
-        !std::ptr::eq(other, left)
-            && !std::ptr::eq(other, right)
-            && (other.y - left.y).abs() <= cfg.justified_gutter_reach_em * size
-            && ((other.x1 - left.x1).abs() <= cfg.justified_gutter_tol_pt
-                || (other.x0 - right.x0).abs() <= cfg.justified_gutter_tol_pt)
-    })
+    band.around(left.y, cfg.justified_gutter_reach_em * size)
+        .iter()
+        .any(|&other| {
+            let other = &all[other];
+            !std::ptr::eq(other, left)
+                && !std::ptr::eq(other, right)
+                && (other.y - left.y).abs() <= cfg.justified_gutter_reach_em * size
+                && ((other.x1 - left.x1).abs() <= cfg.justified_gutter_tol_pt
+                    || (other.x0 - right.x0).abs() <= cfg.justified_gutter_tol_pt)
+        })
 }
 
 /// Splits segments at a column gutter they run across. Two columns set
@@ -2575,9 +2633,15 @@ fn reanchor_hanging_math(segments: &mut [Segment], cfg: &LinesConfig) {
 fn attach_scripts(mut segments: Vec<Segment>, cfg: &LinesConfig) -> Vec<Segment> {
     let mut order: Vec<usize> = (0..segments.len()).collect();
     order.sort_by(|&a, &b| segments[a].size.total_cmp(&segments[b].size));
+    // A host's baseline lies within its size times the script's reach of
+    // the script's: within the page's largest size times it, found by the
+    // baselines (which attaching a script does not move).
+    let band = Band::new(segments.iter().map(|segment| segment.y));
+    let largest = segments.iter().map(|segment| segment.size).fold(0.0_f32, f32::max);
+    let reach = cfg.script_max_rise_em.abs().max(cfg.script_max_drop_em.abs()) * largest;
     let mut slots: Vec<Option<Segment>> = segments.drain(..).map(Some).collect();
     for script_idx in order {
-        let Some(host_idx) = find_host(&slots, script_idx, cfg) else {
+        let Some(host_idx) = find_host(&slots, script_idx, &band, reach, cfg) else {
             continue;
         };
         let script = slots[script_idx].take().unwrap();
@@ -2600,13 +2664,23 @@ fn attach_scripts(mut segments: Vec<Segment>, cfg: &LinesConfig) -> Vec<Segment>
 /// The segment that the segment in `slots[script_idx]` is a script of: a
 /// clearly larger segment whose baseline is close and that it touches
 /// horizontally, the one with the closest baseline (relative to its size)
-/// winning. `None` when the slot is empty or there is no such host.
-fn find_host(slots: &[Option<Segment>], script_idx: usize, cfg: &LinesConfig) -> Option<usize> {
+/// winning, the first of them on a tie. Only the segments `band` finds
+/// within `reach` of the script's baseline are looked at. `None` when the
+/// slot is empty or there is no such host.
+fn find_host(
+    slots: &[Option<Segment>],
+    script_idx: usize,
+    band: &Band,
+    reach: f32,
+    cfg: &LinesConfig,
+) -> Option<usize> {
     let script = slots[script_idx].as_ref()?;
     let (script_y, script_size, script_x0, script_x1) = (script.y, script.size, script.x0, script.x1);
+    let mut near = band.around(script_y, reach).to_vec();
+    near.sort_unstable();
     let mut best: Option<(usize, f32)> = None;
-    for (host_idx, host) in slots.iter().enumerate() {
-        let Some(host) = host else { continue };
+    for host_idx in near {
+        let Some(host) = &slots[host_idx] else { continue };
         if host_idx == script_idx || host.size < cfg.host_min_size_factor * script_size {
             continue;
         }
