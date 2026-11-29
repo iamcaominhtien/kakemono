@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.24.1](https://github.com/iamcaominhtien/kakemono/compare/v0.24.0...v0.24.1) - 2026-11-29
+
+### Documentation
+
+- Add a documentation site (mdBook, GitHub Pages)
+
+kakemono now has a documentation site, built with mdBook from the Markdown files already in the repository: a sidebar grouped by task (Getting started, Inputs, Outputs, Libraries and bindings, Reference, Development), search, a light theme by default with a dark one in the theme menu, and a layout that works on a phone.
+
+#### What changes
+
+- **A guide split by topic.** `docs/GUIDE.md` (913 lines) is now one page per topic in `docs/guide/` (installation, usage, each input and output format, editable JSON, chunks, the library, limitations, performance, testing). `docs/GUIDE.md` stays as the list of those pages, and the links of the README point to the new pages. The text is unchanged apart from the headings and the links.
+- **An introduction page** (`docs/index.md`) with the inputs and outputs in tables, the four HTML modes and where to start.
+- **`scripts/build-docs.py`** gathers `docs/` and `ARCHITECTURE.md`, `CONTRIBUTING.md` and `CHANGELOG.md`, makes every relative link work on the site (a link to a file outside the site becomes its address on GitHub) and runs mdBook. The files themselves are not changed, so their links keep working on GitHub. `--check` fails on a link to a file that does not exist.
+- **`.github/workflows/docs.yml`** builds the site on every change to the pages, and publishes it to the `gh-pages` branch when the change reaches `main`. It uses only actions already pinned in the other workflows.
+- The site settings, table of contents and style sheet are in `docs/site/`. `CLAUDE.md` describes how to add a page.
+
+#### To publish the site
+
+After the first merge, turn on **Settings → Pages → Deploy from a branch → `gh-pages` / root**. The site is then at https://iamcaominhtien.github.io/kakemono/.
+
 ## [0.24.0](https://github.com/iamcaominhtien/kakemono/compare/v0.23.0...v0.24.0) - 2026-11-29
 
 ### Added
