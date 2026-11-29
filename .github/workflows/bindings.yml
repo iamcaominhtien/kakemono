@@ -405,8 +405,9 @@ jobs:
         # The platform packages first, the main package last: it must never point
         # at platform packages that are not there.
         run: |
-          main="packages/kakemono-node-$VERSION.tgz"
-          for package in $(ls packages/*.tgz | grep -vxF "$main") "$main"; do
+          # ./ in front: npm reads packages/x.tgz as the GitHub repository packages/x.
+          main="./packages/kakemono-node-$VERSION.tgz"
+          for package in $(ls ./packages/*.tgz | grep -vxF "$main") "$main"; do
             name=$(tar -xOzf "$package" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0)).name')
             if npm view "$name@$VERSION" version >/dev/null 2>&1; then
               echo "$name $VERSION is already on npm"
@@ -461,7 +462,7 @@ jobs:
           if npm view "@kakemono/wasm@$VERSION" version >/dev/null 2>&1; then
             echo "@kakemono/wasm $VERSION is already on npm"
           else
-            npm publish packages/*.tgz --access public
+            npm publish ./packages/*.tgz --access public
           fi
 
   maven:
