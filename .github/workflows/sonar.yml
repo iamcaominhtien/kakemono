@@ -73,6 +73,7 @@ jobs:
           workspaces: |
             . -> target
             python -> target
+            bindings -> target
       - uses: taiki-e/install-action@3f7c3597aa4e6da3f315e128de702ce61e7b2877 # cargo-llvm-cov
         if: env.SONAR_TOKEN != ''
 
@@ -116,6 +117,20 @@ jobs:
           pip install --only-binary :all: --require-hashes -r python/requirements-dev.txt
           maturin develop --release -m python/Cargo.toml
           pytest python/tests scripts/tests --cov=python/kakemono --cov=scripts --cov-report=xml:coverage-python.xml
+
+      # The JVM binding: its classes for the Java analysis, and its coverage
+      # (JaCoCo), with the JNI library its tests load.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: env.SONAR_TOKEN != ''
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - name: JVM binding test coverage
+        if: env.SONAR_TOKEN != ''
+        run: |
+          cargo build --release --locked --manifest-path bindings/Cargo.toml -p kakemono-jni
+          mvn -B -f bindings/jvm/pom.xml -Pcoverage verify
 
       - name: SonarQube scan
         if: env.SONAR_TOKEN != ''

@@ -40,10 +40,17 @@ ROOT = Path(__file__).resolve().parent.parent
 REPO = "iamcaominhtien/kakemono"
 #: The branch releases are made from.
 MAIN = "origin/main"
-#: Files that hold the version, with the pattern of the line that holds it.
+#: The line of the crate's version in a Cargo.lock.
+LOCKED_VERSION = r'(?m)^(name = "kakemono"\nversion = ")([^"]+)(")'
+#: Files that hold the version, with the pattern of the line that holds it: the crate's manifest,
+#: and the lock files of the crates that use it by path (the Python package and the bindings),
+#: which `cargo build --locked` refuses to update.
 VERSION_FILES = {
     "Cargo.toml": r'(?m)\A(?:(?!^\[dependencies).)*?^(version = ")([^"]+)(")',
-    "Cargo.lock": r'(?m)^(name = "kakemono"\nversion = ")([^"]+)(")',
+    "Cargo.lock": LOCKED_VERSION,
+    "python/Cargo.lock": LOCKED_VERSION,
+    "bindings/Cargo.lock": LOCKED_VERSION,
+    "bindings/wasm/Cargo.lock": LOCKED_VERSION,
 }
 CHANGELOG = "CHANGELOG.md"
 #: The line after which a new entry goes.

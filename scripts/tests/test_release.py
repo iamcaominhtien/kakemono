@@ -107,7 +107,8 @@ def test_bump_and_check_read_the_description_file(tmp_path, monkeypatch):
     import argparse
     import shutil
 
-    for name in ("Cargo.toml", "Cargo.lock", "CHANGELOG.md"):
+    for name in [*release.VERSION_FILES, "CHANGELOG.md"]:
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(release.ROOT / name, tmp_path / name)
     note = tmp_path / "body.md"
     note.write_text("The cover turns.\n", encoding="utf-8")
