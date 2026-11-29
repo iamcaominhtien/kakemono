@@ -12,14 +12,21 @@ GitHub. The files themselves are not changed, so the links keep working on GitHu
 `docs/site/` holds the mdBook settings (`book.toml`), the table of contents (`SUMMARY.md`) and
 the style sheet.
 
+After the build, `docs/site/seo.toml` is applied to the pages: a title and a description for each,
+the canonical address, the tags of link previews (Open Graph, Twitter), the structured data of the
+home page, `noindex` on the 404 page, and `sitemap.xml` and `robots.txt` at the root of the site.
+
 Needs mdBook 0.5 (`cargo install mdbook --locked`).
 """
 
+import html
+import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tomllib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STAGE = os.path.join(ROOT, "target", "book-src")
@@ -30,6 +37,13 @@ NOT_PAGES = {"docs/site", "docs/superpowers", "docs/GUIDE.md"}
 
 LINK = re.compile(r"(\]\()([^)\s]+)((?:\s+\"[^\"]*\")?\))")
 SUMMARY_LINK = re.compile(r"\]\(([^)#\s]+\.md)\)")
+SUMMARY_ENTRY = re.compile(r"\[([^\]]+)\]\(([^)#\s]+\.md)\)")
+
+#: The longest description a search engine shows whole, in characters.
+DESCRIPTION_LIMIT = 160
+#: A description cut at the end of a sentence is at least this long.
+DESCRIPTION_SENTENCE_MIN = 70
+SEO = "seo.toml"
 
 
 def staged_files():
@@ -80,6 +94,125 @@ def fix(target, here, stage_dir, files, rendered, broken, source):
     return target
 
 
+def plain(text):
+    """`text` without its Markdown: links, emphasis, code and tags."""
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", text)
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"<[^>]+>", "", text)
+    text = re.sub(r"[`*_]{1,3}", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def describe(markdown):
+    """The description of a page: its first paragraph, cut at the end of a sentence or a word
+    within `DESCRIPTION_LIMIT` characters; empty when the page starts with nothing but code."""
+    lines, fenced = [], False
+    for line in markdown.split("\n"):
+        line = line.strip()
+        if line.startswith("```"):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        block = line.startswith(("#", "<", "|", "- ", "* ", "+ ", ">", "!")) or re.match(r"\d+\. ", line)
+        if not line or block:
+            if lines:
+                break
+            continue
+        lines.append(line)
+    text = plain(" ".join(lines))
+    if len(text) <= DESCRIPTION_LIMIT:
+        return text
+    cut = text[:DESCRIPTION_LIMIT]
+    end = max(cut.rfind(". "), cut.rfind("? "))
+    if end >= DESCRIPTION_SENTENCE_MIN:
+        return cut[: end + 1]
+    return cut[: cut.rfind(" ")].rstrip(",;:") + "…"
+
+
+def page_head(title, description, url, image, verification=None):
+    """The `<head>` tags of a page that tell search engines and link previews what it is."""
+    tags = [
+        f'<meta name="description" content="{html.escape(description)}">',
+        f'<link rel="canonical" href="{url}">',
+        '<meta property="og:type" content="website">',
+        '<meta property="og:site_name" content="kakemono">',
+        f'<meta property="og:title" content="{html.escape(title)}">',
+        f'<meta property="og:description" content="{html.escape(description)}">',
+        f'<meta property="og:url" content="{url}">',
+        f'<meta property="og:image" content="{image}">',
+        '<meta name="twitter:card" content="summary">',
+    ]
+    if verification:
+        tags.append(f'<meta name="google-site-verification" content="{html.escape(verification)}">')
+    return "\n        ".join(tags)
+
+
+def structured_data(description, site_url):
+    """The home page's description for search engines, as schema.org JSON-LD."""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "kakemono",
+        "description": description,
+        "url": site_url,
+        "codeRepository": REPO,
+        "programmingLanguage": "Rust",
+        "license": "https://opensource.org/licenses/MIT",
+    }
+    body = json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
+    return f'<script type="application/ld+json">\n{body}\n</script>'
+
+
+def seo(book, stage, summary):
+    """Apply `docs/site/seo.toml` to the pages of the built site `book`, and write its sitemap
+    and `robots.txt`. `stage` is the folder of the Markdown pages, `summary` the text of
+    `SUMMARY.md`."""
+    with open(os.path.join(ROOT, SITE, SEO), "rb") as f:
+        config = tomllib.load(f)
+    site_url = config["site-url"]
+    image = site_url + config["image"]
+    pages = [(title, path) for title, path in SUMMARY_ENTRY.findall(summary)]
+    urls = []
+    for sidebar_title, path in pages:
+        target = os.path.join(book, path[: -len(".md")] + ".html")
+        with open(target, encoding="utf-8") as f:
+            page = f.read()
+        with open(os.path.join(stage, path), encoding="utf-8") as f:
+            text = f.read()
+        shown = path[: -len(".md")] + ".html"
+        url = site_url if shown == "index.html" else site_url + shown
+        title = config["titles"].get(path) or f"{sidebar_title} - kakemono"
+        description = config["descriptions"].get(path) or describe(text)
+        old = re.search(r"<meta name=\"description\" content=\"[^\"]*\">", page)
+        old_title = re.search(r"<title>[^<]*</title>", page)
+        if old is None or old_title is None:
+            sys.exit(f"{shown}: no <title> or description in the page that mdBook wrote")
+        description = description or html.unescape(old.group(0).split('content="')[1][:-2])
+        head = page_head(title, description, url, image, config.get("google-site-verification"))
+        if path == "index.md":
+            head += "\n        " + structured_data(description, site_url)
+        page = page.replace(old.group(0), head, 1)
+        page = page.replace(old_title.group(0), f"<title>{html.escape(title)}</title>", 1)
+        with open(target, "w", encoding="utf-8") as f:
+            f.write(page)
+        urls.append(url)
+    not_found = os.path.join(book, "404.html")
+    with open(not_found, encoding="utf-8") as f:
+        page = f.read()
+    page = page.replace("</head>", '<meta name="robots" content="noindex">\n    </head>', 1)
+    with open(not_found, "w", encoding="utf-8") as f:
+        f.write(page)
+    entries = "".join(f"  <url><loc>{html.escape(url)}</loc></url>\n" for url in urls)
+    with open(os.path.join(book, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write(
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + "</urlset>\n"
+        )
+    with open(os.path.join(book, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write(f"User-agent: *\nAllow: /\n\nSitemap: {site_url}sitemap.xml\n")
+
+
 def main():
     check = "--check" in sys.argv[1:]
     files = staged_files()
@@ -112,6 +245,7 @@ def main():
     if shutil.which("mdbook") is None:
         sys.exit("mdbook not found: cargo install mdbook --locked")
     subprocess.run(["mdbook", "build", os.path.join(ROOT, SITE)], check=True)
+    seo(os.path.join(ROOT, "target", "book"), STAGE, summary)
     print("Built target/book/index.html")
 
 

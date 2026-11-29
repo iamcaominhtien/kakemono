@@ -279,6 +279,12 @@ committing.
 - Write links as relative paths that work on GitHub (`../ARCHITECTURE.md`, `../python/README.md`):
   the script turns them into site links, or GitHub addresses for files outside the site, and
   `--check` fails on a link to a file that does not exist.
+- `docs/site/seo.toml` holds what search engines and link previews show: the address of the site,
+  the Search Console code, and a title and a description for each page (a page without one gets
+  its sidebar title and the start of its first paragraph). A new page needs an entry there for a
+  title with keywords and a description of at most 160 characters. The script also writes
+  `sitemap.xml`, `robots.txt` (read by crawlers only on a custom domain), canonical links and the
+  Open Graph tags.
 - The guide is one page per topic in `docs/guide/` (`docs/GUIDE.md` lists them); the README links to those pages.
 
 ## Renderer JS and CSS

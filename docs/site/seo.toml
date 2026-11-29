@@ -1,0 +1,72 @@
+# What search engines and link previews show for each page of the site. `build-docs.py` writes
+# it into the built pages, with `sitemap.xml`, `robots.txt` and the canonical addresses.
+#
+# A page without an entry gets the title of its sidebar entry and the start of its first
+# paragraph as its description (at most 160 characters). Keys are the pages' paths on the site
+# (those of `SUMMARY.md`). Titles stay under about 60 characters, descriptions under 160.
+
+# The address of the site: the sitemap and every canonical link start with it. With a custom
+# domain, change it here.
+site-url = "https://iamcaominhtien.github.io/kakemono/"
+
+# The code of Google Search Console's "HTML tag" check of ownership (a public value): it goes in
+# the head of every page. Leave it out to write no tag.
+google-site-verification = "LNzWgFOMCpRb9bcbs_Q6Zno4CYbfP0jZF7qOS9DK-YM"
+
+# The picture of link previews (relative to the site, at least 200 px wide).
+image = "assets/logo-256.png"
+
+[titles]
+"index.md" = "kakemono: convert PDF, Word, Excel to Markdown, HTML, EPUB"
+"guide/install.md" = "Install kakemono: prebuilt binaries, Cargo and pip"
+"guide/usage.md" = "kakemono command line: options and examples"
+"guide/input-word.md" = "Convert Word (.docx, .doc) to Markdown, HTML, PDF - kakemono"
+"guide/input-excel.md" = "Convert Excel (.xlsx) to Markdown, JSON, PDF - kakemono"
+"guide/input-powerpoint.md" = "Convert PowerPoint (.pptx) to Markdown, PDF - kakemono"
+"guide/input-epub.md" = "Convert EPUB books to Markdown, HTML, PDF - kakemono"
+"guide/input-web.md" = "Convert a web page to Markdown, Word, PDF - kakemono"
+"guide/output-word.md" = "Convert PDF to Word (.docx) with kakemono"
+"guide/output-markdown.md" = "Convert PDF to Markdown with kakemono"
+"guide/output-latex.md" = "Convert PDF to LaTeX (.tex) with kakemono"
+"guide/output-typst.md" = "Convert PDF to Typst (.typ), article or book - kakemono"
+"guide/output-epub.md" = "Convert PDF to EPUB 3 e-books with kakemono"
+"guide/json.md" = "Editable JSON: edit or translate a document - kakemono"
+"guide/chunks.md" = "PDF to JSONL chunks for RAG and embeddings - kakemono"
+"guide/library.md" = "kakemono as a Rust and Python library"
+"guide/limitations.md" = "Limitations of kakemono"
+"WORD-INPUT.md" = "How kakemono reads Word files: design notes"
+"EXCEL-INPUT.md" = "How kakemono reads Excel workbooks: design notes"
+"POWERPOINT-INPUT.md" = "How kakemono reads PowerPoint decks: design notes"
+"BINDINGS.md" = "kakemono bindings: Node.js, WebAssembly, Java, .NET, C"
+"LANGUAGE-BINDINGS.md" = "Why kakemono has bindings for these languages (Vietnamese)"
+"ARCHITECTURE.md" = "kakemono architecture: the conversion pipeline"
+
+[descriptions]
+"index.md" = "A Rust document converter and library: turn PDF (arXiv), Word, Excel, PowerPoint, EPUB and web pages into HTML, Markdown, Word, LaTeX, Typst, EPUB and JSON."
+"guide/usage.md" = "Convert a PDF, Word, Excel, PowerPoint or EPUB file, a web page or an arXiv id from the command line: HTML modes, output formats, images and options."
+"guide/input-word.md" = "Read Word documents (.docx, .doc) with their headings, tables, equations and pictures, and write Markdown, HTML, LaTeX, EPUB or a PDF laid out as Word does."
+"guide/input-excel.md" = "Read Excel workbooks (.xlsx): the tables, captions and header rows of each sheet become Markdown, HTML or JSON, and a PDF printed as Excel prints it."
+"guide/input-powerpoint.md" = "Read PowerPoint presentations (.pptx): a section per slide, with its notes, in Markdown, HTML or JSON, and a PDF with the slides drawn as PowerPoint draws them."
+"guide/input-epub.md" = "Read EPUB books with the same rules as Word documents, and write Markdown, HTML, LaTeX, JSON or a PDF laid out in pages. Books protected by DRM cannot be read."
+"guide/input-web.md" = "Convert a web page, a saved .html file or an http(s) address, to Markdown, Word, EPUB or PDF: the article is kept, without menus, sidebars or advertisements."
+"guide/output-word.md" = "Write a PDF paper or book as a Word document: headings with Word styles, tables, editable equations, pictures, footnotes and links."
+"guide/output-markdown.md" = "Write a PDF paper or book as Markdown for GitHub, Obsidian, Jupyter, Pandoc or an LLM: pipe tables, LaTeX formulas, footnotes and an images folder."
+"guide/output-latex.md" = "Write a PDF paper or book as a LaTeX document that compiles as it is with pdfLaTeX, XeLaTeX or LuaLaTeX, with its formulas, tables and figures."
+"guide/output-typst.md" = "Write a PDF paper or book as a Typst document that compiles as it is, as an article or a printed book, with footnotes on the page of their call."
+"guide/output-epub.md" = "Write a PDF paper or book as an EPUB 3 book for Apple Books, Kobo, Thorium, calibre and other e-readers, with chapters, contents and footnotes."
+"guide/json.md" = "Export the content of a document as editable JSON, change its text (translate, correct), then apply it back to produce any output with the edited text."
+"guide/chunks.md" = "Cut a PDF, Word or other document into JSONL chunks ready to embed for retrieval (RAG): one section at a time, sized in tokens, each with its title."
+"guide/library.md" = "Use kakemono as a library: analyse a document once, then write any output from Rust or Python, with cancellation and options shared with the command line."
+"guide/limitations.md" = "What kakemono does not do yet: scanned and encrypted PDFs, complex tables and formulas, and the limits of Word, Excel, PowerPoint, EPUB and web page input."
+"guide/performance.md" = "How fast kakemono converts documents and how much memory it uses: PDF papers and books from 15 to 2,370 pages, and 524 Word documents against LibreOffice."
+"guide/testing.md" = "How to test kakemono: unit tests, real arXiv papers, snapshots of every output, the Word and PowerPoint fidelity checks and the web page benchmark."
+"WORD-INPUT.md" = "The design of Word input: how .docx and .doc files are read, laid out in pages as Word does, and measured against Word's own PDFs."
+"EXCEL-INPUT.md" = "The design of Excel input: how a workbook becomes tables, header rows and notes, what it becomes in each output, and what it leaves out."
+"POWERPOINT-INPUT.md" = "The design of PowerPoint input: how slides are read and drawn as pages, what each output shows, and what is left out."
+"BINDINGS.md" = "Use kakemono from Node.js, WebAssembly, Java, Kotlin, .NET, C and C++: the packages, their directories and how each one calls the Rust library."
+"LANGUAGE-BINDINGS.md" = "A Vietnamese survey of the market for document converters in other languages, and the decision to build the Node.js, WebAssembly, JVM and .NET bindings."
+"ARCHITECTURE.md" = "How kakemono works: the pipeline from a PDF, Word, Excel, PowerPoint, EPUB or web page to a Document, then to each output, and the coding conventions."
+"CONTRIBUTING.md" = "How to contribute to kakemono: commit messages, pull requests, releases and versions, and code quality checks."
+"IMPROVEMENTS.md" = "Points that were measured but not fixed yet, with the numbers and the options considered, so they can be taken up later."
+"guide/footnotes.md" = "How footnotes are written in each output: at the foot of the page in Word, LaTeX and Typst, as a popup in EPUB, and the notes that stay where they were."
+"CHANGELOG.md" = "The release notes of kakemono: what each version added, fixed and changed."
