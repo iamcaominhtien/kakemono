@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.22.2](https://github.com/iamcaominhtien/kakemono/compare/v0.22.1...v0.22.2) - 2026-11-29
+
+### Fixed
+
+- *(bindings)* Set the versions of the bindings' crates in their lock files
+
+The first release run of the `Bindings` workflow failed: the native builds for Linux stopped at once with `cannot update the lock file bindings/Cargo.lock because --locked was passed`.
+
+`scripts/set-bindings-version.py`, which a release runs before building, set the version of the bindings' crates (`kakemono-bindings`, `kakemono-c`, `kakemono-jni`, `kakemono-node`, `kakemono-wasm`) in their manifests but not in `bindings/Cargo.lock` and `bindings/wasm/Cargo.lock`. It now sets it there too; the library's own entry (`kakemono`) keeps its version. Pull requests never run this step, which is why their checks did not show it.
+
 ## [0.22.1](https://github.com/iamcaominhtien/kakemono/compare/v0.22.0...v0.22.1) - 2026-11-29
 
 ### Build and CI

@@ -80,6 +80,15 @@ def set_versions(root: pathlib.Path, version: str) -> list[pathlib.Path]:
     csproj = root / "dotnet" / "Kakemono" / "Kakemono.csproj"
     replace_once(csproj, r"<Version>[^<]*</Version>", f"<Version>{version}</Version>")
     changed.append(csproj)
+    # The lock files hold the versions of the bindings' own crates (kakemono-*, not the
+    # library `kakemono`): cargo build --locked refuses to update them.
+    for lock in (root / "Cargo.lock", root / "wasm" / "Cargo.lock"):
+        text = lock.read_text(encoding="utf-8")
+        new, count = re.subn(r'(name = "kakemono-[a-z]+"\nversion = ")[^"]*(")', rf"\g<1>{version}\g<2>", text)
+        if count == 0:
+            raise ValueError(f"no binding crate in {lock}")
+        lock.write_text(new, encoding="utf-8")
+        changed.append(lock)
     return changed
 
 
