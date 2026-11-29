@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.concurrent.TimeUnit;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -92,7 +93,7 @@ class NativeTest {
         Result result = java(dir, List.of("-Djava.library.path=" + dir, "-Dkakemono.cache.dir=" + dir.resolve("cache"),
                 "-Dkakemono.native.download=false"), null);
         assertNotEquals(0, result.code);
-        String version = Native.manifest().getProperty("version", "<version>");
+        String version = Native.releaseManifest().getProperty("version", "<version>");
         assertTrue(result.errors.contains("kakemono-native-" + version + "-" + Native.platform() + ".jar"), result.errors);
     }
 
@@ -104,7 +105,7 @@ class NativeTest {
         assertEquals(URI.create("https://mirror.example/kakemono/1.2.3/kakemono-native-1.2.3-macos-aarch64.jar"),
                 Native.nativeUri("https://mirror.example/kakemono/{version}", "1.2.3", "macos-aarch64"));
         // A development build has no release manifest; a release names every platform's library.
-        java.util.Properties manifest = Native.manifest();
+        java.util.Properties manifest = Native.releaseManifest();
         assertTrue(manifest.isEmpty() || manifest.getProperty(Native.platform(), "").matches("[0-9a-f]{64}"),
                 manifest.toString());
     }
@@ -202,7 +203,7 @@ class NativeTest {
         return server;
     }
 
-    private static String sha256(byte[] data) throws Exception {
+    private static String sha256(byte[] data) throws NoSuchAlgorithmException {
         return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(data));
     }
 

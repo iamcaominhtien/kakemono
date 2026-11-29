@@ -139,27 +139,10 @@ final class Native {
         } catch (IOException e) {
             throw linkError("cannot copy kakemono's JNI library out of its JAR: " + e, e);
         }
-        Properties manifest = manifest();
-        String digest = manifest.getProperty(platform, "");
-        String version = manifest.getProperty("version", "");
-        String why = "this JAR names no library for it (a development build)";
-        if (!digest.isEmpty() && !version.isEmpty()) {
-            Path cached = cached(cacheDir(), platform, file, digest);
-            if (cached != null) {
-                System.load(cached.toString());
-                return;
-            }
-            if ("false".equals(System.getProperty("kakemono.native.download", ""))) {
-                why = "-Dkakemono.native.download=false";
-            } else {
-                URI uri = nativeUri(System.getProperty("kakemono.native.url", ""), version, platform);
-                try {
-                    System.load(download(uri, cacheDir(), platform, file, digest).toString());
-                    return;
-                } catch (IOException | RuntimeException e) {
-                    why = "its download failed: " + e.getMessage();
-                }
-            }
+        String version = releaseManifest().getProperty("version", "");
+        String why = loadFromRelease(platform, file);
+        if (why == null) {
+            return;
         }
         try {
             System.loadLibrary("kakemono_jni");
@@ -170,6 +153,34 @@ final class Native {
                             + " (on the project's GitHub releases) on the class path, or set"
                             + " -Dkakemono.library.path to the library",
                     e);
+        }
+    }
+
+    /**
+     * Loads the library of this JAR's release ({@link #MANIFEST}) from the cache, else from its
+     * download: null when it is loaded, else why it is not.
+     */
+    private static String loadFromRelease(String platform, String file) {
+        Properties manifest = releaseManifest();
+        String digest = manifest.getProperty(platform, "");
+        String version = manifest.getProperty("version", "");
+        if (digest.isEmpty() || version.isEmpty()) {
+            return "this JAR names no library for it (a development build)";
+        }
+        Path cached = cached(cacheDir(), platform, file, digest);
+        if (cached != null) {
+            System.load(cached.toString());
+            return null;
+        }
+        if ("false".equals(System.getProperty("kakemono.native.download", ""))) {
+            return "-Dkakemono.native.download=false";
+        }
+        URI uri = nativeUri(System.getProperty("kakemono.native.url", ""), version, platform);
+        try {
+            System.load(download(uri, cacheDir(), platform, file, digest).toString());
+            return null;
+        } catch (IOException | RuntimeException e) {
+            return "its download failed: " + e.getMessage();
         }
     }
 
@@ -184,7 +195,7 @@ final class Native {
     }
 
     /** The release manifest ({@link #MANIFEST}), empty when this JAR has none. */
-    static Properties manifest() {
+    static Properties releaseManifest() {
         Properties manifest = new Properties();
         try (InputStream in = Native.class.getResourceAsStream(MANIFEST)) {
             if (in != null) {
@@ -249,10 +260,7 @@ final class Native {
             if (response.statusCode() != 200) {
                 throw new IOException("HTTP " + response.statusCode() + " for " + uri);
             }
-            byte[] data = library(body, entryName(platform, file));
-            if (data == null) {
-                throw new IOException(uri + " holds no " + entryName(platform, file));
-            }
+            byte[] data = library(body, uri, entryName(platform, file));
             String got = sha256(data);
             if (!got.equals(digest)) {
                 throw new IOException("the library of " + uri + " has the SHA-256 " + got + ", not " + digest);
@@ -261,8 +269,8 @@ final class Native {
         }
     }
 
-    /** The bytes of the entry {@code name} of the JAR {@code jar}, or null. */
-    private static byte[] library(InputStream jar, String name) throws IOException {
+    /** The bytes of the entry {@code name} of the JAR {@code jar}, downloaded from {@code uri}. */
+    private static byte[] library(InputStream jar, URI uri, String name) throws IOException {
         ZipInputStream zip = new ZipInputStream(jar);
         for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
             if (entry.getName().equals(name)) {
@@ -273,7 +281,7 @@ final class Native {
                 return data;
             }
         }
-        return null;
+        throw new IOException(uri + " holds no " + name);
     }
 
     /** An {@link UnsatisfiedLinkError} with a cause. */
