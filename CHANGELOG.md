@@ -6,6 +6,70 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.22.0](https://github.com/iamcaominhtien/kakemono/compare/v0.21.0...v0.22.0) - 2026-11-29
+
+### Added
+
+- PowerPoint presentations (.pptx) as input, with their slides as pages
+
+PowerPoint presentations (`.pptx`, and `.pptm`, `.ppsx`, `.ppsm`, `.potx`, `.potm`) become an input like Word and Excel. Every output works:
+
+- **The flowing outputs** (friendly HTML, Markdown, Word, LaTeX, Typst, EPUB, editable JSON, chunks): a section per visible slide, headed by its title; sections as headings above them; bullets as lists at their levels, tables with merged cells, pictures with their descriptions, charts with their data tables, SmartArt as lists, formulas as math; speaker notes after their slide.
+- **The pages** (`-o x.pdf`, and `hard`, `hard-95`, `medium` through the PDF pipeline): each visible slide is drawn as PowerPoint draws it.
+
+A new reader `src/powerpoint/` turns each slide, through its layout and master, into `word::ir`, which `word/build.rs` builds as it does for EPUB. A new `src/layout/slides/` draws the pages with the Word layout engine. `InputFormat::Pptx` is new; `InputFormat` is `#[non_exhaustive]`, so this is not a breaking change. The editable JSON's format version is unchanged.
+
+#### Reading rules
+
+- Titles come from the title placeholder. Without one, a large text box near the top of the slide is the title; failing that, the slide is headed "Slide N".
+- The first slide is front matter when it is a title slide. That includes corporate templates that set the title slide in body placeholders.
+- Reading order follows where shapes lie (cut into columns and rows), not the order of the shape tree.
+- Left out:
+  - hidden slides;
+  - placeholder prompts ("Click to add title");
+  - footers, dates and slide numbers;
+  - the layout's and master's shapes;
+  - banners repeated on many slides;
+  - PowerPoint's default title "PowerPoint Presentation";
+  - the heading of a deck's only section.
+- The thresholds are `PowerPointConfig`, re-exported by `config.rs`.
+
+#### The pages
+
+What is drawn:
+- backgrounds from the slide, layout or master;
+- outlines with solid, see-through, gradient and picture fills;
+- pictures, cropped and turned;
+- text frames with PowerPoint's line height (1.2 × size), insets, anchoring, autofit, bullets, unwrapped and vertical text;
+- links in the theme colour, and highlights;
+- tables with their table style (PowerPoint's default built in);
+- charts, SmartArt and OLE pictures.
+
+Measured against PowerPoint's own PDFs of the five corpus decks that publish one:
+- 91.6% of PowerPoint's lines break at the same words;
+- all five decks have the same page count.
+
+#### Fixes to shared code, found on the way
+
+Each is its own commit:
+
+- `fix(metafile)`: a WMF window with a negative extent is now mapped as GDI maps it. Such clip art was drawn empty.
+- `fix(drawing)`: tint and shade are computed in linear light, as Office does. Table bands and default outlines were too dark; this was checked against known Office colours.
+- `fix(layout)`: characters other fonts lack now fall back to Japanese fonts.
+- `feat(drawing)`: 11 more preset outlines.
+- `fix(chart)`: a plot area placed by hand (`c:manualLayout`) is drawn where the file puts it. Long category labels are no longer cut.
+- `fix(render)`: a table with no body rows no longer leaves `<thead>` open. That made the EPUB's XHTML malformed.
+
+#### Not done
+
+- `.ppt` (PowerPoint 97–2003) is not read.
+- Animations, media and effects are not drawn.
+- Curved connectors are drawn straight.
+- Some lines break one word earlier than PowerPoint's: its spaces are a little narrower than the open fonts' spaces.
+- Charts lack trend lines and error bars.
+
+See `docs/POWERPOINT-INPUT.md` for details.
+
 ## [0.21.0](https://github.com/iamcaominhtien/kakemono/compare/v0.20.0...v0.21.0) - 2026-11-28
 
 ### Added
