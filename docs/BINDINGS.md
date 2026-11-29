@@ -114,6 +114,13 @@ Each publishing job runs in an environment named after its registry (`npm`, `npm
 with a link to the published version (as `pypi` does for the Python package). The NuGet policy
 must leave its environment empty, or name `nuget`.
 
+Maven Central is published to only by hand, since its monthly limits allow about 7 releases an
+organization and this repository releases each pull request: in the Actions tab, run the
+`Bindings` workflow on `main` with **Also publish the Java packages to Maven Central** ticked
+(`gh workflow run bindings.yml --ref main -f maven=true`). It publishes the version of `main`,
+which must have been released (its tag `v<version>` exists). Every release still puts the
+native JARs on its GitHub release, and the other registries are published as usual.
+
 The JNI libraries are not uploaded to Maven Central: one release of them (8 platforms, about
 120 MB) is above Central's monthly publishing limits (about 78 MB, 1,167 files, 7 releases an
 organization). The Maven job puts them on the GitHub release as `kakemono-native-<version>-<platform>.jar`,
