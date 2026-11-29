@@ -8,7 +8,8 @@ name: Bindings
 #    for 8 platforms, the packages are assembled, and, when the repository variable
 #    BINDINGS_PUBLISH is 'true', published: npm (secret NPM_TOKEN), Maven Central
 #    (secrets MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD, MAVEN_GPG_PRIVATE_KEY,
-#    MAVEN_GPG_PASSPHRASE) and NuGet (secret NUGET_API_KEY). A package already
+#    MAVEN_GPG_PASSPHRASE) and NuGet (trusted publishing: no secret, a policy on
+#    nuget.org for this workflow file). A package already
 #    published at that version is skipped.
 # Tags pushed by the Release workflow do not start other workflows, hence the
 # `workflow_run` trigger (as in python.yml).
@@ -536,6 +537,9 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+      # Trusted publishing: the job's OIDC token is exchanged for a short-lived
+      # nuget.org key (the policy of nuget.org names this workflow file).
+      id-token: write
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -564,8 +568,15 @@ jobs:
           name: nuget
           path: packages/*.nupkg
           if-no-files-found: error
+      - name: Log in to nuget.org
+        if: needs.plan.outputs.publish == 'true'
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          # The nuget.org account that owns the trusted publishing policy.
+          user: iamcaominhtien
       - name: Publish
         if: needs.plan.outputs.publish == 'true'
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: dotnet nuget push "packages/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
