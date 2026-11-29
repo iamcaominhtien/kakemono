@@ -21,6 +21,8 @@ MANIFESTS = [
     "jvm/kakemono/pom.xml",
     "jvm/kakemono-langchain4j/pom.xml",
     "dotnet/Kakemono/Kakemono.csproj",
+    "Cargo.lock",
+    "wasm/Cargo.lock",
 ]
 
 
@@ -46,6 +48,10 @@ def test_every_manifest_gets_the_version(bindings):
     assert '"@napi-rs/cli": "3.11.1"' in node
     cargo = (bindings / "Cargo.toml").read_text(encoding="utf-8")
     assert 'serde = { version = "1"' in cargo
+    lock = (bindings / "Cargo.lock").read_text(encoding="utf-8")
+    assert 'name = "kakemono-jni"\nversion = "1.2.3"' in lock
+    # The library is not one of the bindings: it keeps its own version.
+    assert 'name = "kakemono"\nversion = "1.2.3"' not in lock
     loader = (bindings / "node/index.js").read_text(encoding="utf-8")
     assert "expected 1.2.3 but" in loader
     assert "'0.20.0'" not in loader
