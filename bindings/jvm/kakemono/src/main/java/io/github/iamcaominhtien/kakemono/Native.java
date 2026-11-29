@@ -1,7 +1,13 @@
 package io.github.iamcaominhtien.kakemono;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.ProxySelector;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,7 +16,11 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.util.Locale;
+import java.util.Properties;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 /**
  * The native methods of kakemono, and the loading of its JNI library.
@@ -19,12 +29,19 @@ import java.util.Locale;
  * <ol>
  *   <li>at the path of the system property {@code kakemono.library.path};
  *   <li>on the class path, at {@code /io/github/iamcaominhtien/kakemono/native/<platform>/<file>}
- *       (the artifact {@code io.github.iamcaominhtien:kakemono-native} with the platform as its
- *       classifier holds it), copied once to a cache folder named by its content
- *       ({@code kakemono.cache.dir}, by default the user's cache), since a library cannot be
- *       loaded from inside a JAR;
+ *       (the JAR {@code kakemono-native-<version>-<platform>.jar} of each GitHub release holds
+ *       it), copied once to a cache folder named by its content ({@code kakemono.cache.dir}, by
+ *       default the user's cache), since a library cannot be loaded from inside a JAR;
+ *   <li>in that cache folder, when a release JAR names the library's SHA-256 ({@link #MANIFEST})
+ *       and a copy with that SHA-256 is there;
+ *   <li>downloaded once from the GitHub release of this version (the same JAR), unless {@code
+ *       kakemono.native.download} is {@code false}; {@code kakemono.native.url} replaces the
+ *       address of the folder that holds the JARs ({@code {version}} in it is replaced). The
+ *       library is loaded only when its SHA-256 is the one this JAR names;
  *   <li>by {@link System#loadLibrary} ({@code kakemono_jni} on {@code java.library.path}).
  * </ol>
+ * The native libraries are not on Maven Central, whose publishing limits are far smaller than
+ * the eight of them (about 120 MB a version).
  * The platform is {@code linux-x86_64}, {@code linux-aarch64}, {@code linux-musl-x86_64},
  * {@code linux-musl-aarch64}, {@code macos-x86_64}, {@code macos-aarch64},
  * {@code windows-x86_64} or {@code windows-aarch64}.
@@ -32,6 +49,19 @@ import java.util.Locale;
 final class Native {
     /** The version of the native methods this class declares. */
     private static final int ABI_VERSION = 2;
+
+    /**
+     * The release manifest, written by the Bindings release workflow: {@code version=<version>},
+     * then {@code <platform>=<SHA-256 of its library>} for each platform. A development build
+     * has none, and then downloads nothing.
+     */
+    static final String MANIFEST = "/io/github/iamcaominhtien/kakemono/native/natives.properties";
+
+    /** The folder of the GitHub release that holds the native JARs. */
+    static final String RELEASE_URL = "https://github.com/iamcaominhtien/kakemono/releases/download/v{version}/";
+
+    /** The largest native JAR or library a download accepts. */
+    private static final long MAX_DOWNLOAD_BYTES = 512L << 20;
 
     static {
         load();
@@ -101,8 +131,7 @@ final class Native {
         }
         String platform = platform();
         String file = fileName(platform);
-        String resource = "/io/github/iamcaominhtien/kakemono/native/" + platform + "/" + file;
-        try (InputStream in = Native.class.getResourceAsStream(resource)) {
+        try (InputStream in = Native.class.getResourceAsStream("/" + entryName(platform, file))) {
             if (in != null) {
                 System.load(extract(in, platform, file).toString());
                 return;
@@ -110,15 +139,141 @@ final class Native {
         } catch (IOException e) {
             throw linkError("cannot copy kakemono's JNI library out of its JAR: " + e, e);
         }
+        Properties manifest = manifest();
+        String digest = manifest.getProperty(platform, "");
+        String version = manifest.getProperty("version", "");
+        String why = "this JAR names no library for it (a development build)";
+        if (!digest.isEmpty() && !version.isEmpty()) {
+            Path cached = cached(cacheDir(), platform, file, digest);
+            if (cached != null) {
+                System.load(cached.toString());
+                return;
+            }
+            if ("false".equals(System.getProperty("kakemono.native.download", ""))) {
+                why = "-Dkakemono.native.download=false";
+            } else {
+                URI uri = nativeUri(System.getProperty("kakemono.native.url", ""), version, platform);
+                try {
+                    System.load(download(uri, cacheDir(), platform, file, digest).toString());
+                    return;
+                } catch (IOException | RuntimeException e) {
+                    why = "its download failed: " + e.getMessage();
+                }
+            }
+        }
         try {
             System.loadLibrary("kakemono_jni");
         } catch (UnsatisfiedLinkError e) {
             throw linkError(
-                    "kakemono's JNI library for " + platform + " is not on the class path: add the"
-                            + " dependency io.github.iamcaominhtien:kakemono-native (classifier " + platform
-                            + "), or set -Dkakemono.library.path",
+                    "kakemono's JNI library for " + platform + " was not found, and " + why + ". Put "
+                            + nativeJar(version.isEmpty() ? "<version>" : version, platform)
+                            + " (on the project's GitHub releases) on the class path, or set"
+                            + " -Dkakemono.library.path to the library",
                     e);
         }
+    }
+
+    /** The path of the library inside a native JAR, without a leading slash. */
+    static String entryName(String platform, String file) {
+        return "io/github/iamcaominhtien/kakemono/native/" + platform + "/" + file;
+    }
+
+    /** The file name of the native JAR of {@code platform}. */
+    static String nativeJar(String version, String platform) {
+        return "kakemono-native-" + version + "-" + platform + ".jar";
+    }
+
+    /** The release manifest ({@link #MANIFEST}), empty when this JAR has none. */
+    static Properties manifest() {
+        Properties manifest = new Properties();
+        try (InputStream in = Native.class.getResourceAsStream(MANIFEST)) {
+            if (in != null) {
+                manifest.load(in);
+            }
+        } catch (IOException e) {
+            manifest.clear();
+        }
+        return manifest;
+    }
+
+    /**
+     * The address of the native JAR of {@code platform}: in the folder {@code base} (by default
+     * {@link #RELEASE_URL}), where {@code {version}} is replaced by the version.
+     */
+    static URI nativeUri(String base, String version, String platform) {
+        String folder = (base.isEmpty() ? RELEASE_URL : base).replace("{version}", version);
+        if (!folder.endsWith("/")) {
+            folder += "/";
+        }
+        return URI.create(folder).resolve(nativeJar(version, platform));
+    }
+
+    /**
+     * The copy of the library in {@code cache}, where {@link #extract} puts it, if it is there
+     * with the SHA-256 {@code digest}; else null.
+     */
+    static Path cached(Path cache, String platform, String file, String digest) {
+        Path target = cache.resolve("kakemono-" + digest.substring(0, Math.min(32, digest.length())))
+                .resolve(platform)
+                .resolve(file);
+        try {
+            if (Files.isRegularFile(target) && sha256(Files.readAllBytes(target)).equals(digest)) {
+                return target;
+            }
+        } catch (IOException e) {
+            return null;
+        }
+        return null;
+    }
+
+    /**
+     * Downloads the native JAR at {@code uri} (through the JVM's proxy settings, following
+     * redirects), takes the library out of it, and copies it to {@code cache} as {@link #extract}
+     * does, but only when its SHA-256 is {@code digest}.
+     */
+    static Path download(URI uri, Path cache, String platform, String file, String digest) throws IOException {
+        HttpClient client = HttpClient.newBuilder()
+                .followRedirects(HttpClient.Redirect.NORMAL)
+                .proxy(ProxySelector.getDefault())
+                .connectTimeout(Duration.ofSeconds(30))
+                .build();
+        HttpRequest request = HttpRequest.newBuilder(uri).timeout(Duration.ofMinutes(10)).GET().build();
+        HttpResponse<InputStream> response;
+        try {
+            response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("interrupted while downloading " + uri, e);
+        }
+        try (InputStream body = response.body()) {
+            if (response.statusCode() != 200) {
+                throw new IOException("HTTP " + response.statusCode() + " for " + uri);
+            }
+            byte[] data = library(body, entryName(platform, file));
+            if (data == null) {
+                throw new IOException(uri + " holds no " + entryName(platform, file));
+            }
+            String got = sha256(data);
+            if (!got.equals(digest)) {
+                throw new IOException("the library of " + uri + " has the SHA-256 " + got + ", not " + digest);
+            }
+            return extract(new ByteArrayInputStream(data), cache, platform, file);
+        }
+    }
+
+    /** The bytes of the entry {@code name} of the JAR {@code jar}, or null. */
+    private static byte[] library(InputStream jar, String name) throws IOException {
+        ZipInputStream zip = new ZipInputStream(jar);
+        for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
+            if (entry.getName().equals(name)) {
+                byte[] data = zip.readNBytes((int) MAX_DOWNLOAD_BYTES + 1);
+                if (data.length > MAX_DOWNLOAD_BYTES) {
+                    throw new IOException(name + " is larger than " + MAX_DOWNLOAD_BYTES + " bytes");
+                }
+                return data;
+            }
+        }
+        return null;
     }
 
     /** An {@link UnsatisfiedLinkError} with a cause. */

@@ -50,3 +50,6 @@ benchmark-results/
 
 # Maven
 /bindings/jvm/**/target/
+
+# JVM binding: the release manifest the Bindings workflow writes
+/bindings/jvm/kakemono/src/main/resources/io/github/iamcaominhtien/kakemono/native/natives.properties

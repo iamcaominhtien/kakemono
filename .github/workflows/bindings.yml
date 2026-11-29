@@ -8,7 +8,8 @@ name: Bindings
 #    for 8 platforms, the packages are assembled, and, when the repository variable
 #    BINDINGS_PUBLISH is 'true', published: npm (secret NPM_TOKEN), Maven Central
 #    (secrets MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD, MAVEN_GPG_PRIVATE_KEY,
-#    MAVEN_GPG_PASSPHRASE) and NuGet (trusted publishing: no secret, a policy on
+#    MAVEN_GPG_PASSPHRASE; only when started by hand with the input `maven`, for
+#    Central's monthly publishing limits) and NuGet (trusted publishing: no secret, a policy on
 #    nuget.org for this workflow file). A package already
 #    published at that version is skipped.
 # Tags pushed by the Release workflow do not start other workflows, hence the
@@ -20,6 +21,11 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      maven:
+        description: Also publish the Java packages to Maven Central (only by hand, for its monthly limits)
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -46,6 +52,7 @@ jobs:
       version: ${{ steps.plan.outputs.version }}
       release: ${{ steps.plan.outputs.release }}
       publish: ${{ steps.plan.outputs.publish }}
+      maven: ${{ steps.plan.outputs.maven }}
       code: ${{ steps.changes.outputs.code }}
     steps:
       # After a release, the commit it released (main may have moved on since).
@@ -58,6 +65,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           PUBLISH: ${{ vars.BINDINGS_PUBLISH }}
+          MAVEN: ${{ inputs.maven }}
         run: |
           version=$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)
           ref=$(git rev-parse HEAD)
@@ -73,13 +81,20 @@ jobs:
               fi
             fi
           fi
+          # Maven Central only when asked by hand: its monthly limits (about 7 releases) are
+          # far below a release a pull request.
+          maven=false
+          if [ "$publish" = true ] && [ "$EVENT" = workflow_dispatch ] && [ "$MAVEN" = true ]; then
+            maven=true
+          fi
           {
             echo "ref=$ref"
             echo "version=$version"
             echo "release=$release"
             echo "publish=$publish"
+            echo "maven=$maven"
           } >> "$GITHUB_OUTPUT"
-          echo "build $ref as version $version, release: $release, publish: $publish"
+          echo "build $ref as version $version, release: $release, publish: $publish, Maven Central: $maven"
       - id: changes
         env:
           EVENT: ${{ github.event_name }}
@@ -479,10 +494,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     environment:
-      name: ${{ needs.plan.outputs.publish == 'true' && 'maven-central' || '' }}
+      name: ${{ needs.plan.outputs.maven == 'true' && 'maven-central' || '' }}
       url: https://central.sonatype.com/artifact/io.github.iamcaominhtien/kakemono/${{ needs.plan.outputs.version }}
     permissions:
-      contents: read
+      # The native JARs go on the GitHub release (gh release upload).
+      contents: write
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -496,7 +512,7 @@ jobs:
           server-id: central
           server-username: MAVEN_CENTRAL_USERNAME
           server-password: MAVEN_CENTRAL_PASSWORD
-          gpg-private-key: ${{ needs.plan.outputs.publish == 'true' && secrets.MAVEN_GPG_PRIVATE_KEY || '' }}
+          gpg-private-key: ${{ needs.plan.outputs.maven == 'true' && secrets.MAVEN_GPG_PRIVATE_KEY || '' }}
           gpg-passphrase: MAVEN_GPG_PASSPHRASE
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
@@ -515,14 +531,58 @@ jobs:
             cp -R "$dir/jvm/." "jvm-natives/$platform/"
           done
           find jvm-natives -type f
+      # The JNI libraries are not on Maven Central (its monthly publishing limits are smaller
+      # than one release of them): each is a JAR on the GitHub release, which the Java code
+      # downloads once, checked against the SHA-256 that the kakemono JAR holds. A JAR already on
+      # the release (a run started again) is kept, and its library is the one named.
+      - name: Keep the native JARs already on the release
+        if: needs.plan.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          mkdir -p released
+          for dir in jvm-natives/*/; do
+            platform=$(basename "$dir")
+            jar="kakemono-native-$VERSION-$platform.jar"
+            if gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern "$jar" --dir released; then
+              echo "$jar is already on the release v$VERSION"
+              rm -rf "${dir:?}"*
+              unzip -q "released/$jar" -x 'META-INF/*' -d "$dir"
+            fi
+          done
+      - name: Name the libraries in the kakemono JAR
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          manifest=bindings/jvm/kakemono/src/main/resources/io/github/iamcaominhtien/kakemono/native/natives.properties
+          mkdir -p "$(dirname "$manifest")"
+          echo "version=$VERSION" > "$manifest"
+          for dir in jvm-natives/*/; do
+            platform=$(basename "$dir")
+            library=$(find "$dir" -type f)
+            echo "$platform=$(sha256sum "$library" | cut -d' ' -f1)" >> "$manifest"
+          done
+          cat "$manifest"
       - name: Package (tests use the Linux library)
-        if: needs.plan.outputs.publish != 'true'
         run: >
           mvn -B -f bindings/jvm/pom.xml -Prelease -Dgpg.skip package
           -Dnatives.dir="$PWD/jvm-natives"
           -Dkakemono.library.path="$PWD/jvm-natives/linux-x86_64/io/github/iamcaominhtien/kakemono/native/linux-x86_64/libkakemono_jni.so"
-      - name: Publish
+      - name: Put the native JARs on the release
         if: needs.plan.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          for dir in jvm-natives/*/; do
+            jar="kakemono-native-$VERSION-$(basename "$dir").jar"
+            if [ ! -f "released/$jar" ]; then
+              gh release upload "v$VERSION" --repo "$GITHUB_REPOSITORY" "bindings/jvm/kakemono-native/target/$jar"
+            fi
+          done
+      - name: Publish to Maven Central
+        if: needs.plan.outputs.maven == 'true'
         env:
           MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
@@ -537,7 +597,7 @@ jobs:
             echo "kakemono $VERSION is already on Maven Central"
             exit 0
           fi
-          mvn -B -f bindings/jvm/pom.xml -Prelease deploy \
+          mvn -B -f bindings/jvm/pom.xml -Prelease deploy -DskipTests \
             -Dcentral.autoPublish="$AUTO_PUBLISH" \
             -Dnatives.dir="$PWD/jvm-natives" \
             -Dkakemono.library.path="$PWD/jvm-natives/linux-x86_64/io/github/iamcaominhtien/kakemono/native/linux-x86_64/libkakemono_jni.so"

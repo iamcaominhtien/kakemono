@@ -6,7 +6,7 @@ kakemono is a Rust library; besides Python (`python/`), it is packaged for:
 | --- | --- | --- | --- |
 | JavaScript, TypeScript (Node.js, Bun) | `@kakemono/node` (npm) | `bindings/node/` | napi-rs 3, prebuilt for 8 platforms |
 | JavaScript, TypeScript (browsers, workers, edge) | `@kakemono/wasm` (npm, experimental) | `bindings/wasm/` | wasm-bindgen |
-| Java 17+, Kotlin | `io.github.iamcaominhtien:kakemono` (+ `kakemono-native`, `kakemono-langchain4j`) | `bindings/jvm/` | JNI |
+| Java 17+, Kotlin | `io.github.iamcaominhtien:kakemono` (+ `kakemono-langchain4j`); the native library is downloaded from the GitHub release | `bindings/jvm/` | JNI |
 | C#, F# (.NET 8+) | `Kakemono` (NuGet) | `bindings/dotnet/` | P/Invoke over the C ABI |
 | C, C++ | `include/kakemono.h` + `kakemono_ffi` | `bindings/c/` | the C ABI itself |
 
@@ -113,6 +113,20 @@ Each publishing job runs in an environment named after its registry (`npm`, `npm
 `maven-central`, `nuget`), so each publication shows as a deployment on the repository's page,
 with a link to the published version (as `pypi` does for the Python package). The NuGet policy
 must leave its environment empty, or name `nuget`.
+
+Maven Central is published to only by hand, since its monthly limits allow about 7 releases an
+organization and this repository releases each pull request: in the Actions tab, run the
+`Bindings` workflow on `main` with **Also publish the Java packages to Maven Central** ticked
+(`gh workflow run bindings.yml --ref main -f maven=true`). It publishes the version of `main`,
+which must have been released (its tag `v<version>` exists). Every release still puts the
+native JARs on its GitHub release, and the other registries are published as usual.
+
+The JNI libraries are not uploaded to Maven Central: one release of them (8 platforms, about
+120 MB) is above Central's monthly publishing limits (about 78 MB, 1,167 files, 7 releases an
+organization). The Maven job puts them on the GitHub release as `kakemono-native-<version>-<platform>.jar`,
+writes their SHA-256 into the `kakemono` JAR (`natives.properties`), and the Java code downloads
+the one it needs (`bindings/jvm/README.md`, "Native library"). The upload to Central also leaves
+out the SHA-256 and SHA-512 checksum files, which count against the limits.
 
 A version already published is skipped, so the workflow can be run again by hand. On Maven
 Central the upload is validated, then waits to be published by hand on central.sonatype.com,
