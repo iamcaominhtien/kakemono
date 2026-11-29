@@ -42,6 +42,9 @@ use text::{Body, Context};
 
 /// The deepest group of shapes drawn (a guard against a hostile file).
 const MAX_GROUP_DEPTH: usize = 64;
+/// How far below its baseline a run of text may reach, as a share of its
+/// size, when it is cropped to the page (descenders, underlines).
+const RUN_DESCENT_RATIO: f32 = 0.5;
 /// PowerPoint's distance between default tab stops (`defTabSz`), in points.
 const DEFAULT_TAB_PT: f32 = 72.0;
 /// The `uri` of the graphic data of a table.
@@ -123,6 +126,7 @@ fn draw(data: &[u8]) -> Result<Drawn> {
             items: Vec::new(),
         };
         painter.slide(&mut parts, &zip, slide, defaults, (width, height), &mut page.items);
+        crop_to_page(&mut page.items, width, height);
         page.compact();
         pages.push(page);
     }
@@ -139,6 +143,51 @@ fn draw(data: &[u8]) -> Result<Drawn> {
         fonts: painter.fonts,
         images: painter.images,
     })
+}
+
+/// Leaves out of `items` what lies wholly outside a page `width` ×
+/// `height`: it is not seen, as PowerPoint's PDF crops a slide to its page,
+/// and text that runs far below a frame (a deck of 20 MB of text in one
+/// box) would otherwise be drawn and read again, line by line, by the PDF
+/// pipeline of the page modes. What is turned is kept, since its place on
+/// the page is known only once turned.
+fn crop_to_page(items: &mut Vec<Item>, width: f32, height: f32) {
+    let outside =
+        |left: f32, top: f32, right: f32, bottom: f32| right < 0.0 || bottom < 0.0 || left > width || top > height;
+    let mut turned = 0_usize;
+    items.retain(|item| match item {
+        Item::Turn { .. } => {
+            turned += 1;
+            true
+        }
+        Item::EndTurn => {
+            turned = turned.saturating_sub(1);
+            true
+        }
+        _ if turned > 0 => true,
+        Item::Text(run) => {
+            let end = run
+                .glyphs
+                .last()
+                .map_or(0.0, |glyph| (glyph.x + glyph.advance) * run.scale.max(0.0));
+            !outside(
+                run.x,
+                run.y - run.size,
+                run.x + end,
+                run.y + run.size * RUN_DESCENT_RATIO,
+            )
+        }
+        Item::Rect {
+            x, y, width, height, ..
+        }
+        | Item::Image {
+            x, y, width, height, ..
+        }
+        | Item::Link {
+            x, y, width, height, ..
+        } => !outside(*x, *y, x + width, y + height),
+        Item::Line { x1, y1, x2, y2, .. } => !outside(x1.min(*x2), y1.min(*y2), x1.max(*x2), y1.max(*y2)),
+    });
 }
 
 /// What the slides are drawn with.

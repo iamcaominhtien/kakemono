@@ -312,3 +312,33 @@ fn links_take_the_theme_link_colour_and_highlights_show() {
         }
     )));
 }
+
+#[test]
+fn text_that_runs_off_the_slide_is_not_drawn() {
+    // A frame near the bottom of the slide with a thousand lines: only
+    // those on the slide are drawn; the first line is.
+    let paras: Vec<String> = (0..1000)
+        .map(|n| format!("<a:r><a:rPr sz=\"1800\"/><a:t>Line {n}</a:t></a:r>"))
+        .collect();
+    let paras: Vec<&str> = paras.iter().map(String::as_str).collect();
+    let body = shape([40.0, 400.0, 600.0, 100.0], "", &text("", &paras));
+    // Turned text is kept, wherever it lies.
+    let turned = shape(
+        [700.0, 100.0, 40.0, 200.0],
+        "",
+        &text("vert=\"vert270\"", &["<a:r><a:t>Up</a:t></a:r>"]),
+    );
+    let drawn = pages(&deck("", "", &[("", &format!("{body}{turned}"))]));
+    let found = runs(&drawn[0]);
+    assert!(found.iter().any(|run| run.text == "Up"), "the turned text");
+    let mut lines: Vec<f32> = found.iter().filter(|run| run.text != "Up").map(|run| run.y).collect();
+    lines.dedup();
+    // 18 pt lines from 400 pt down to the slide's bottom, 540 pt: a handful,
+    // the first line among them.
+    assert!(
+        found.iter().any(|run| run.text == "0" && run.y == lines[0]),
+        "the first line"
+    );
+    assert!(lines.len() < 10, "{} lines drawn", lines.len());
+    assert!(lines.iter().all(|y| y - 18.0 <= 540.0), "{lines:?}");
+}
