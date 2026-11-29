@@ -29,32 +29,34 @@
   --kk-accent-soft: #3a2a1a;
 }
 
-body { font-size: 1.6rem; }
-.content main { line-height: 1.7; }
+body { font-size: 1.5rem; }
+.content main { line-height: 1.6; }
+.content p { margin: 0 0 .9em; }
 
 /* Headings: a clear hierarchy, the first one with a rule under it. */
-.content h1 { font-size: 2.8rem; margin-top: 0; padding-bottom: .4em; border-bottom: 2px solid var(--kk-accent); }
-.content h2 { font-size: 2.1rem; margin-top: 2.2em; padding-bottom: .25em; border-bottom: 1px solid var(--table-border-color); }
-.content h3 { font-size: 1.75rem; margin-top: 1.8em; }
-.content h4 { font-size: 1.5rem; margin-top: 1.5em; color: var(--fg); opacity: .85; }
+.content h1 { font-size: 2.6rem; margin: 0 0 .7em; padding-bottom: .3em; border-bottom: 2px solid var(--kk-accent); }
+.content h2 { font-size: 2.1rem; margin: 1.8em 0 .6em; padding-bottom: .2em; border-bottom: 1px solid var(--table-border-color); }
+.content h3 { font-size: 1.7rem; margin: 1.5em 0 .5em; }
+.content h4 { font-size: 1.5rem; margin: 1.3em 0 .4em; color: var(--fg); opacity: .85; }
 .content h1 a.header, .content h2 a.header, .content h3 a.header, .content h4 a.header { color: inherit; }
 .content h1 a.header:target::before, .content h2 a.header:target::before,
 .content h3 a.header:target::before, .content h4 a.header:target::before { color: var(--kk-accent); }
 
 /* Prose */
 .content p, .content li { overflow-wrap: break-word; }
-.content li + li { margin-top: .25em; }
+.content li + li { margin-top: .15em; }
+.content ul, .content ol { margin: 0 0 .9em; }
 .content a { text-decoration-thickness: 1px; text-underline-offset: 2px; }
-.content hr { border: 0; border-top: 1px solid var(--table-border-color); margin: 2.4em 0; }
+.content hr { border: 0; border-top: 1px solid var(--table-border-color); margin: 1.8em 0; }
 
 /* Code */
 .content pre { border-radius: 8px; border: 1px solid var(--table-border-color); }
-.content pre > code { padding: 1.1rem 1.4rem; font-size: .88em; line-height: 1.55; }
+.content pre > code { padding: .9rem 1.2rem; font-size: .88em; line-height: 1.55; }
 .content :not(pre) > code { padding: .05em .2em; margin: 0; border-radius: 4px; font-size: .9em; }
 
 /* Tables: the width of the column, a header, light rows; long words and options wrap. */
-.content table { width: 100%; border-collapse: collapse; margin: 1.4em 0; font-size: .95em; }
-.content table th, .content table td { padding: .55em .8em; border: 1px solid var(--table-border-color); vertical-align: top; overflow-wrap: break-word; }
+.content table { width: 100%; border-collapse: collapse; margin: 1em 0; font-size: .95em; line-height: 1.45; }
+.content table th, .content table td { padding: .4em .7em; border: 1px solid var(--table-border-color); vertical-align: top; overflow-wrap: break-word; }
 .content table code { white-space: normal; overflow-wrap: break-word; }
 .content table td:first-child { min-width: 13rem; }
 .content table td:first-child code { overflow-wrap: anywhere; }
@@ -62,11 +64,12 @@ body { font-size: 1.6rem; }
 .content table tbody tr:nth-child(2n) { background: var(--table-alternate-bg); }
 
 /* Quotes read as notes. */
-.content blockquote { border-inline-start: 4px solid var(--kk-accent); border-radius: 0 6px 6px 0; margin: 1.4em 0; padding: .6em 1.2em; }
+.content blockquote { border-inline-start: 4px solid var(--kk-accent); border-radius: 0 6px 6px 0; margin: 1em 0; padding: .4em 1.1em; }
 
 /* The introduction's header (logo, title, tagline). */
-.content div[align="center"] { margin-bottom: 2.4rem; }
-.content div[align="center"] h1 { border: 0; margin-bottom: .2em; }
+.content div[align="center"] { margin-bottom: 1.6rem; }
+.content div[align="center"] p { margin: .3em 0; }
+.content div[align="center"] h1 { border: 0; margin: .15em 0 .1em; padding: 0; }
 .content div[align="center"] p { font-size: 1.15em; color: var(--fg); opacity: .85; }
 .content div[align="center"] strong { font-weight: 500; }
 .content img { max-width: 100%; height: auto; }
