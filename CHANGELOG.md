@@ -6,6 +6,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.22.3](https://github.com/iamcaominhtien/kakemono/compare/v0.22.2...v0.22.3) - 2026-11-29
+
+### Fixed
+
+- *(bindings)* Publish the npm packages, and show each publication as a deployment
+
+The first run of the `Bindings` workflow that published (v0.22.2) put the NuGet package on nuget.org, but both npm jobs failed:
+
+```
+npm error command git --no-replace-objects ls-remote ssh://git@github.com/packages/kakemono-wasm-0.22.2.tgz.git
+npm error git@github.com: Permission denied (publickey).
+```
+
+`npm publish packages/x.tgz` reads `packages/x.tgz` as the GitHub repository `packages/x`. The jobs now publish `./packages/x.tgz`.
+
+Each publishing job also runs in an environment named after its registry, so a publication shows as a deployment on the repository's page with a link to the published version, as `pypi` does for the Python package:
+
+| Job | Environment |
+| --- | --- |
+| npm `@kakemono/node` | `npm` |
+| npm `@kakemono/wasm` | `npm-wasm` |
+| Maven Central | `maven-central` |
+| NuGet | `nuget` |
+
+The environment is set only when the job publishes. `docs/BINDINGS.md` ("Releases") says so, and that the NuGet trusted publishing policy must leave its environment empty or name `nuget`.
+
+The Maven Central job of the same run failed when it imported the GPG key (`gpg` exit code 2). That is the content of the `MAVEN_GPG_PRIVATE_KEY` secret, not the workflow.
+
 ## [0.22.2](https://github.com/iamcaominhtien/kakemono/compare/v0.22.1...v0.22.2) - 2026-11-29
 
 ### Fixed
