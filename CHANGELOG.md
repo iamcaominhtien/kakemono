@@ -6,6 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.24.2](https://github.com/iamcaominhtien/kakemono/compare/v0.24.1...v0.24.2) - 2026-11-29
+
+### Documentation
+
+- Improve the SEO of the documentation site
+
+The documentation site now tells search engines and link previews what each page is, so it can be found and shared with a proper title, description and picture.
+
+#### What changes
+
+- **`sitemap.xml` and `robots.txt`**, written at the root of the site from the table of contents. (`robots.txt` is read by crawlers only when the site is on a custom domain; on `github.io` the sitemap is what counts, and it is submitted in Search Console.)
+- **A title and a description for every page.** `docs/site/seo.toml` holds titles with the words people search for ("Convert Word (.docx, .doc) to Markdown, HTML, PDF", "Convert PDF to LaTeX", ...) and descriptions of at most 160 characters. A page without an entry gets its sidebar title and the start of its first paragraph.
+- **Canonical addresses, Open Graph and Twitter card tags** on every page, with the logo as the picture of link previews (`docs/assets/logo-256.png`), and schema.org JSON-LD on the home page.
+- **`noindex` on the 404 page.**
+- **The tag of Google Search Console's ownership check** in the head of every page.
+- **The kakemono logo as the favicon** (it was mdBook's).
+
+The three titles of the design notes were all "Design notes"; they now say what they are about.
+
+#### How
+
+`scripts/build-docs.py` applies `seo.toml` to the pages after mdBook has built them. With a custom domain, change `site-url` in `seo.toml`. `CLAUDE.md` says that a new page needs an entry there. `scripts/tests/test_build_docs.py` tests the descriptions and the head tags.
+
 ## [0.24.1](https://github.com/iamcaominhtien/kakemono/compare/v0.24.0...v0.24.1) - 2026-11-29
 
 ### Documentation
