@@ -44,6 +44,7 @@ DESCRIPTION_LIMIT = 160
 #: A description cut at the end of a sentence is at least this long.
 DESCRIPTION_SENTENCE_MIN = 70
 SEO = "seo.toml"
+SUMMARY_FILE = "SUMMARY.md"
 
 
 def staged_files():
@@ -216,7 +217,7 @@ def seo(book, stage, summary):
 def main():
     check = "--check" in sys.argv[1:]
     files = staged_files()
-    summary = open(os.path.join(ROOT, SITE, "SUMMARY.md"), encoding="utf-8").read()
+    summary = open(os.path.join(ROOT, SITE, SUMMARY_FILE), encoding="utf-8").read()
     rendered = set(SUMMARY_LINK.findall(summary))
     missing = sorted(p for p in rendered if p not in files.values())
     if missing:
@@ -236,7 +237,7 @@ def main():
                 f.write(rewrite(text, source, files, rendered, broken))
         else:
             shutil.copyfile(os.path.join(ROOT, source), dest)
-    shutil.copyfile(os.path.join(ROOT, SITE, "SUMMARY.md"), os.path.join(STAGE, "SUMMARY.md"))
+    shutil.copyfile(os.path.join(ROOT, SITE, SUMMARY_FILE), os.path.join(STAGE, SUMMARY_FILE))
 
     if broken:
         print("Links to files that do not exist:", *broken, sep="\n  ", file=sys.stderr)
