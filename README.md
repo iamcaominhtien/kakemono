@@ -11,6 +11,7 @@
 [![crates.io](https://img.shields.io/crates/v/kakemono?logo=rust&logoColor=white)](https://crates.io/crates/kakemono)
 [![PyPI](https://img.shields.io/pypi/v/kakemono?logo=python&logoColor=white)](https://pypi.org/project/kakemono/)
 [![docs.rs](https://img.shields.io/docsrs/kakemono?label=docs.rs)](https://docs.rs/kakemono)
+[![Docs](https://img.shields.io/badge/docs-site-b5481c)](https://iamcaominhtien.github.io/kakemono/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2f9e44)](LICENSE)
 
 </div>
@@ -45,7 +46,7 @@ kakemono convert book.pdf -o book.typ        # Typst; then `typst compile book.t
 kakemono convert paper.pdf -o paper.jsonl    # chunks for retrieval
 ```
 
-Input can be a local PDF, `.docx`, `.doc`, `.xlsx`, `.pptx`, `.epub` or `.html`, an arXiv ID or an arXiv URL, or the `http(s)` address of a web page (its article is kept, without menus, sidebars or advertisements, and its pictures are fetched; see [web pages](docs/GUIDE.md#web-pages-as-input)). The output extension selects the format; use `--format` to choose explicitly. arXiv downloads are cached in `~/.cache/kakemono` (override with `KAKEMONO_CACHE`).
+Input can be a local PDF, `.docx`, `.doc`, `.xlsx`, `.pptx`, `.epub` or `.html`, an arXiv ID or an arXiv URL, or the `http(s)` address of a web page (its article is kept, without menus, sidebars or advertisements, and its pictures are fetched; see [web pages](docs/guide/input-web.md)). The output extension selects the format; use `--format` to choose explicitly. arXiv downloads are cached in `~/.cache/kakemono` (override with `KAKEMONO_CACHE`).
 
 For HTML, choose a layout with `--mode`:
 
@@ -63,7 +64,7 @@ kakemono convert paper.pdf -o paper.md --image-dir images
 kakemono convert paper.pdf -o paper.jsonl --chunk-tokens 512
 ```
 
-Markdown, LaTeX, Typst and JSON write image files alongside the output by default. The Typst output is laid out as a printed book (title page, chapters on right-hand pages, running heads, footnotes on the page of their call) when the document has chapters, as an article otherwise (`--layout` to choose); its settings, such as the page size and the fonts, are at the top of the `.typ` file. See the [guide](docs/GUIDE.md#typst). See `kakemono convert --help` for image handling, table and equation options, tokenizers and other settings. `kakemono inspect paper.pdf` prints the detected structure; `kakemono fetch <arxiv-id> -o paper.pdf` downloads a paper.
+Markdown, LaTeX, Typst and JSON write image files alongside the output by default. The Typst output is laid out as a printed book (title page, chapters on right-hand pages, running heads, footnotes on the page of their call) when the document has chapters, as an article otherwise (`--layout` to choose); its settings, such as the page size and the fonts, are at the top of the `.typ` file. See the [guide](docs/guide/output-typst.md). See `kakemono convert --help` for image handling, table and equation options, tokenizers and other settings. `kakemono inspect paper.pdf` prints the detected structure; `kakemono fetch <arxiv-id> -o paper.pdf` downloads a paper.
 
 ## Edit extracted content
 
@@ -75,7 +76,7 @@ kakemono convert paper.pdf -o paper.json
 kakemono convert paper.pdf --content paper.edited.json -o paper.edited.md
 ```
 
-This JSON is distinct from the full analysis written by `--json`. Edited text is supported in PDF-derived outputs except `hard`; for Word and PowerPoint input it does not reach page-layout outputs (PDF, `hard`, `hard-95` or `medium`). See the [editable JSON guide](docs/GUIDE.md#editable-json) for its schema and editing rules.
+This JSON is distinct from the full analysis written by `--json`. Edited text is supported in PDF-derived outputs except `hard`; for Word and PowerPoint input it does not reach page-layout outputs (PDF, `hard`, `hard-95` or `medium`). See the [editable JSON guide](docs/guide/json.md) for its schema and editing rules.
 
 ## Libraries
 
@@ -92,11 +93,11 @@ std::fs::write("paper.html", out.html)?;
 
 Any of this can be stopped from another thread, or after a time limit, with a `CancelToken`:
 `token.run(|| paper.analyze())` returns `Err(Cancelled)` soon after `token.cancel()`, normally
-within a page. The [API reference](https://docs.rs/kakemono) and [library guide](docs/GUIDE.md#use-as-a-library) cover other outputs. Python bindings and examples are documented in [python/README.md](python/README.md); Node.js, WebAssembly, the JVM, .NET and C in [docs/BINDINGS.md](docs/BINDINGS.md).
+within a page. The [API reference](https://docs.rs/kakemono) and [library guide](docs/guide/library.md) cover other outputs. Python bindings and examples are documented in [python/README.md](python/README.md); Node.js, WebAssembly, the JVM, .NET and C in [docs/BINDINGS.md](docs/BINDINGS.md).
 
 ## Limitations
 
-Scanned and encrypted PDFs are not supported. Complex tables and equations may be kept as images, and unusual layouts can affect reading order. Word 6/95, RTF and password-protected Word files are not supported, nor are PowerPoint 97–2003 (`.ppt`) files, EPUB books protected by DRM, nor web pages built by scripts in the browser or behind a login. See the [full limitations](docs/GUIDE.md#limitations), the [Word input guide](docs/WORD-INPUT.md), the [Excel input guide](docs/EXCEL-INPUT.md), the [PowerPoint input guide](docs/POWERPOINT-INPUT.md), [EPUB input](docs/GUIDE.md#epub-books-as-input) and [web pages](docs/GUIDE.md#web-pages-as-input).
+Scanned and encrypted PDFs are not supported. Complex tables and equations may be kept as images, and unusual layouts can affect reading order. Word 6/95, RTF and password-protected Word files are not supported, nor are PowerPoint 97–2003 (`.ppt`) files, EPUB books protected by DRM, nor web pages built by scripts in the browser or behind a login. See the [full limitations](docs/guide/limitations.md), the [Word input guide](docs/WORD-INPUT.md), the [Excel input guide](docs/EXCEL-INPUT.md), the [PowerPoint input guide](docs/POWERPOINT-INPUT.md), [EPUB input](docs/guide/input-epub.md) and [web pages](docs/guide/input-web.md).
 
 ## Development
 
@@ -104,7 +105,7 @@ Scanned and encrypted PDFs are not supported. Complex tables and equations may b
 cargo test --release
 ```
 
-Some real-paper tests require additional downloads; see the [testing guide](docs/GUIDE.md#testing). [CONTRIBUTING.md](CONTRIBUTING.md) explains the development workflow, and [ARCHITECTURE.md](ARCHITECTURE.md) describes the pipeline. See also the [detailed guide](docs/GUIDE.md), [benchmarks](docs/GUIDE.md#performance) and [changelog](CHANGELOG.md).
+Some real-paper tests require additional downloads; see the [testing guide](docs/guide/testing.md). [CONTRIBUTING.md](CONTRIBUTING.md) explains the development workflow, and [ARCHITECTURE.md](ARCHITECTURE.md) describes the pipeline. See also the [documentation site](https://iamcaominhtien.github.io/kakemono/), the [detailed guide](docs/GUIDE.md), [benchmarks](docs/guide/performance.md) and [changelog](CHANGELOG.md).
 
 ## License
 

@@ -1,0 +1,35 @@
+# The documentation site (https://iamcaominhtien.github.io/kakemono/).
+# Build it with `python3 scripts/build-docs.py`: it assembles the pages of docs/ and the
+# Markdown files at the root into target/book-src, then runs mdBook here.
+
+[book]
+title = "kakemono"
+description = "Convert PDF, Word, Excel, PowerPoint, EPUB and web pages to HTML, Markdown, Word, LaTeX, Typst, EPUB, JSON and chunks."
+authors = ["Cao Minh Tiến"]
+language = "en"
+src = "../../target/book-src"
+
+[build]
+build-dir = "../../target/book"
+
+[output.html]
+default-theme = "light"
+preferred-dark-theme = "navy"
+git-repository-url = "https://github.com/iamcaominhtien/kakemono"
+site-url = "/kakemono/"
+additional-css = ["theme/custom.css"]
+no-section-label = true
+
+[output.html.fold]
+enable = true
+level = 1
+
+[output.html.search]
+enable = true
+limit-results = 20
+use-boolean-and = true
+boost-title = 2
+boost-hierarchy = 2
+
+[output.html.print]
+enable = false
