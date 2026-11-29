@@ -353,6 +353,11 @@ jobs:
     needs: [plan, natives]
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # A deployment to the registry's environment, shown on the repository's page
+    # (as pypi for python.yml), only when the job publishes.
+    environment:
+      name: ${{ needs.plan.outputs.publish == 'true' && 'npm' || '' }}
+      url: https://www.npmjs.com/package/@kakemono/node/v/${{ needs.plan.outputs.version }}
     permissions:
       contents: read
     steps:
@@ -422,6 +427,9 @@ jobs:
     if: needs.plan.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    environment:
+      name: ${{ needs.plan.outputs.publish == 'true' && 'npm-wasm' || '' }}
+      url: https://www.npmjs.com/package/@kakemono/wasm/v/${{ needs.plan.outputs.version }}
     permissions:
       contents: read
     steps:
@@ -470,6 +478,9 @@ jobs:
     needs: [plan, natives]
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    environment:
+      name: ${{ needs.plan.outputs.publish == 'true' && 'maven-central' || '' }}
+      url: https://central.sonatype.com/artifact/io.github.iamcaominhtien/kakemono/${{ needs.plan.outputs.version }}
     permissions:
       contents: read
     steps:
@@ -536,6 +547,9 @@ jobs:
     needs: [plan, natives]
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    environment:
+      name: ${{ needs.plan.outputs.publish == 'true' && 'nuget' || '' }}
+      url: https://www.nuget.org/packages/Kakemono/${{ needs.plan.outputs.version }}
     permissions:
       contents: read
       # Trusted publishing: the job's OIDC token is exchanged for a short-lived

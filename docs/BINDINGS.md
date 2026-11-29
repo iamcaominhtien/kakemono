@@ -109,6 +109,11 @@ repository variable `BINDINGS_PUBLISH` is `true`, with these secrets:
 | Maven Central | `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD` (a Central Portal token), `MAVEN_GPG_PRIVATE_KEY`, `MAVEN_GPG_PASSPHRASE` | the namespace `io.github.iamcaominhtien`, verified on central.sonatype.com; a GPG key published on a key server |
 | NuGet | none (trusted publishing) | a trusted publishing policy on nuget.org (account `iamcaominhtien`): GitHub Actions, repository `iamcaominhtien/kakemono`, workflow file `bindings.yml` |
 
+Each publishing job runs in an environment named after its registry (`npm`, `npm-wasm`,
+`maven-central`, `nuget`), so each publication shows as a deployment on the repository's page,
+with a link to the published version (as `pypi` does for the Python package). The NuGet policy
+must leave its environment empty, or name `nuget`.
+
 A version already published is skipped, so the workflow can be run again by hand. On Maven
 Central the upload is validated, then waits to be published by hand on central.sonatype.com,
 unless the repository variable `BINDINGS_MAVEN_AUTO_PUBLISH` is `true`. Run the first release with
