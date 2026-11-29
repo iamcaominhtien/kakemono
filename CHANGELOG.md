@@ -6,6 +6,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.24.0](https://github.com/iamcaominhtien/kakemono/compare/v0.23.0...v0.24.0) - 2026-11-29
+
+### Added
+
+- *(bindings)* Download the JVM's native library from the GitHub release, and publish to Maven Central by hand
+
+Maven Central now publishes on its own monthly limits: about 78 MB, 1,167 files and 7 releases for an organization. One release of the Java packages was about 121 MB, almost all of it the 8 native JARs, and this repository released 35 versions in November. Central reported the release-size limit as reached, with 30 days of grace.
+
+The Java packages now fit under those limits, following what other projects with large native binaries do.
+
+#### Native libraries from the GitHub release
+
+- **Release job.** The Maven job of `Bindings` puts each platform's `kakemono-native-<version>-<platform>.jar` on the GitHub release of the version. It writes the SHA-256 of each library into the `kakemono` JAR (`natives.properties`). A JAR already on the release, from a run started again, is kept, and its library is the one named.
+- **Upload to Central.** It leaves out `kakemono-native` (`excludeArtifacts`) and the SHA-256 and SHA-512 checksum files (`checksums=required`). Built locally with `skipUpload`, the bundle is about 414 KB instead of about 120 MB.
+- **Loading in Java.** `Native` looks for the library at `-Dkakemono.library.path`, then on the class path, then in the cache. Otherwise it downloads the JAR of its version from the release, through the JVM's proxy settings. It loads the library only when its SHA-256 is the one the JAR names.
+  - `-Dkakemono.native.url` names a mirror.
+  - `-Dkakemono.native.download=false` turns the download off.
+  - The last place it looks is `java.library.path`.
+- **Older versions.** Up to 0.22.3 the native JARs stay on Central as `kakemono-native`.
+
+#### Maven Central only by hand
+
+The `Bindings` workflow publishes the Java packages to Central only when it is started by hand with the new input `maven`:
+
+```bash
+gh workflow run bindings.yml --ref main -f maven=true
+```
+
+Every release still puts the native JARs on its GitHub release. npm and NuGet are published as before. `docs/BINDINGS.md` ("Releases") and `bindings/jvm/README.md` ("Native library") describe both changes.
+
+No new secret is needed: the Maven job's own `GITHUB_TOKEN` gets `contents: write` to upload the JARs.
+
 ## [0.23.0](https://github.com/iamcaominhtien/kakemono/compare/v0.22.3...v0.23.0) - 2026-11-29
 
 ### Added
