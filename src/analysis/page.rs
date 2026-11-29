@@ -222,8 +222,8 @@ fn measure_body_size(pages: &[PageData], cfg: &PageConfig) -> f32 {
     )
 }
 
-/// Font with the most glyphs among the lines set in the body size, or 0 when
-/// there are no such lines.
+/// Font with the most glyphs among the lines set in the body size (the
+/// lower font number on a tie), or 0 when there are no such lines.
 fn find_body_font(pages: &[PageData], body_size: f32, cfg: &PageConfig) -> u16 {
     let mut fonts: HashMap<u16, usize> = HashMap::new();
     for line in pages.iter().flat_map(|page| page.lines.iter()) {
@@ -233,7 +233,7 @@ fn find_body_font(pages: &[PageData], body_size: f32, cfg: &PageConfig) -> u16 {
     }
     fonts
         .into_iter()
-        .max_by_key(|&(_, count)| count)
+        .max_by_key(|&(font, count)| (count, std::cmp::Reverse(font)))
         .map(|(font, _)| font)
         .unwrap_or(0)
 }

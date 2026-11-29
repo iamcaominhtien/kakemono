@@ -9,6 +9,7 @@
 //! draw them.
 
 use super::page::PageData;
+use crate::common::band::Band as BaselineBand;
 use crate::common::geom::{Rect, weighted_mode};
 use crate::model::{Line, LineGlyph};
 use regex::Regex;
@@ -440,22 +441,26 @@ fn take_placed_repeats(page: &mut PageData, repeats: &RepeatCounts, cfg: &Furnit
         })
         .collect();
     let same_row = |a: &Line, b: &Line| (a.baseline - b.baseline).abs() <= cfg.crowded_min_distance_pt;
+    // The lines that may be on a line's row, found by their baselines, not
+    // by looking at every line of the page for each.
+    let rows = BaselineBand::new(page.lines.iter().map(|line| line.baseline));
+    let row_of = |line: &Line| rows.around(line.baseline, cfg.crowded_min_distance_pt);
     let mut flags: Vec<bool> = page
         .lines
         .iter()
         .enumerate()
         .map(|(i, line)| {
             placed[i]
-                && !page
-                    .lines
+                && !row_of(line)
                     .iter()
-                    .enumerate()
-                    .any(|(j, other)| j != i && !placed[j] && !number[j] && same_row(other, line))
+                    .any(|&j| j != i && !placed[j] && !number[j] && same_row(&page.lines[j], line))
         })
         .collect();
     for j in 0..page.lines.len() {
         if number[j] && !flags[j] {
-            flags[j] = (0..page.lines.len()).any(|i| flags[i] && same_row(&page.lines[i], &page.lines[j]));
+            flags[j] = row_of(&page.lines[j])
+                .iter()
+                .any(|&i| flags[i] && same_row(&page.lines[i], &page.lines[j]));
         }
     }
     let mut taken = Vec::new();
@@ -772,11 +777,12 @@ fn mark_running_heads(
     cfg: &FurnitureConfig,
     drop: &mut [bool],
 ) {
+    let rows = Rows::new(page);
     let mut candidate: Vec<bool> = page
         .lines
         .iter()
         .zip(numbered)
-        .map(|(line, &head)| head || is_furniture_candidate(page, line, body, repeats, cfg))
+        .map(|(line, &head)| head || is_furniture_candidate(page, &rows, line, body, repeats, cfg))
         .collect();
     // A number right before other text on its row is the number of a
     // heading at the top of the page ("1   Introduction"), not a page number.
@@ -785,7 +791,8 @@ fn mark_running_heads(
         .iter()
         .map(|line| {
             PAGE_NUMBER.is_match(line.text().trim())
-                && page.lines.iter().zip(&candidate).any(|(other, &other_candidate)| {
+                && rows.near(line, cfg.crowded_min_distance_pt).iter().any(|&other| {
+                    let (other, other_candidate) = (&page.lines[other], candidate[other]);
                     !other_candidate
                         && (other.baseline - line.baseline).abs() <= cfg.crowded_min_distance_pt
                         && other.bbox.x0 >= line.bbox.x1
@@ -854,6 +861,7 @@ fn drop_apart(page: &PageData, candidate: &[bool], cfg: &FurnitureConfig) -> Vec
 /// number in a margin band, outside the text block.
 fn is_furniture_candidate(
     page: &PageData,
+    rows: &Rows<'_>,
     line: &Line,
     body: &BodyExtent,
     repeats: &RepeatCounts,
@@ -872,8 +880,8 @@ fn is_furniture_candidate(
             (is_page_no
                 && outside
                 && is_own_number(page, &text, repeats.number_offset)
-                && is_extreme_line(page, line, cfg)
-                && alone_on_row(page, line, cfg))
+                && is_extreme_line(rows, line, cfg)
+                && alone_on_row(rows, line, cfg))
                 || (PREPRINT_FOOT.is_match(text.trim())
                     && outside
                     && line.bbox.y0 >= body.bottom - cfg.body_edge_tolerance_pt)
@@ -898,10 +906,11 @@ fn is_own_number(page: &PageData, text: &str, offset: i64) -> bool {
 fn page_number_offset(pages: &[PageData], cfg: &FurnitureConfig) -> i64 {
     let mut votes: HashMap<i64, usize> = HashMap::new();
     for page in pages {
+        let rows = Rows::new(page);
         let offsets: HashSet<i64> = page
             .lines
             .iter()
-            .filter(|line| is_extreme_line(page, line, cfg) && alone_on_row(page, line, cfg))
+            .filter(|line| is_extreme_line(&rows, line, cfg) && alone_on_row(&rows, line, cfg))
             .filter_map(|line| line.text().trim().parse::<i64>().ok())
             .chain(
                 edge_rows(page, cfg)
@@ -1059,21 +1068,59 @@ fn numbered_heads(page: &PageData, offset: i64, cfg: &FurnitureConfig) -> Vec<bo
     heads
 }
 
+/// What the rules about rows and page edges read of a page's lines once,
+/// rather than looking at every line of the page for each line.
+struct Rows<'p> {
+    /// The lines.
+    lines: &'p [Line],
+    /// The lines by baseline.
+    band: BaselineBand,
+    /// The highest top of a line, when no top is a NaN.
+    top: Option<f32>,
+    /// The lowest bottom of a line, when no bottom is a NaN.
+    bottom: Option<f32>,
+}
+
+impl<'p> Rows<'p> {
+    fn new(page: &'p PageData) -> Self {
+        let lines = page.lines.as_slice();
+        let edge = |value: fn(&Line) -> f32, pick: fn(f32, f32) -> f32, start: f32| {
+            lines
+                .iter()
+                .map(value)
+                .try_fold(start, |edge, value| (!value.is_nan()).then(|| pick(edge, value)))
+        };
+        Self {
+            lines,
+            band: BaselineBand::new(lines.iter().map(|line| line.baseline)),
+            top: edge(|line| line.bbox.y0, f32::min, f32::INFINITY),
+            bottom: edge(|line| line.bbox.y1, f32::max, f32::NEG_INFINITY),
+        }
+    }
+
+    /// The indexes of the lines whose baseline may lie within `reach` of
+    /// `line`'s (the caller tests each).
+    fn near(&self, line: &Line, reach: f32) -> &[usize] {
+        self.band.around(line.baseline, reach)
+    }
+}
+
 /// Whether no other line shares the row of `line` (a footnote's number
 /// sits next to its text; a page number stands alone).
-fn alone_on_row(page: &PageData, line: &Line, cfg: &FurnitureConfig) -> bool {
-    page.lines
+fn alone_on_row(rows: &Rows<'_>, line: &Line, cfg: &FurnitureConfig) -> bool {
+    rows.near(line, cfg.crowded_min_distance_pt)
         .iter()
-        .filter(|other| (other.baseline - line.baseline).abs() <= cfg.crowded_min_distance_pt)
+        .filter(|&&other| (rows.lines[other].baseline - line.baseline).abs() <= cfg.crowded_min_distance_pt)
         .count()
         == 1
 }
 
-/// Whether `line` is the top or the bottom line of the page.
-fn is_extreme_line(page: &PageData, line: &Line, cfg: &FurnitureConfig) -> bool {
+/// Whether `line` is the top or the bottom line of the page: no line's top
+/// above its own, or no line's bottom below it (within a tolerance).
+fn is_extreme_line(rows: &Rows<'_>, line: &Line, cfg: &FurnitureConfig) -> bool {
     let tol = cfg.body_edge_tolerance_pt;
-    page.lines.iter().all(|other| other.bbox.y0 >= line.bbox.y0 - tol)
-        || page.lines.iter().all(|other| other.bbox.y1 <= line.bbox.y1 + tol)
+    rows.top.is_some_and(|top| top >= line.bbox.y0 - tol)
+        || rows.bottom.is_some_and(|bottom| bottom <= line.bbox.y1 + tol)
 }
 
 #[cfg(test)]

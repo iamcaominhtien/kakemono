@@ -62,7 +62,7 @@ const char *kk_version(size_t *len);
 size_t kk_add_font(const uint8_t *data, size_t len, struct KkError **err);
 
 // Reads and analyses the `len` bytes at `data` (a PDF, a Word document, an
-// Excel workbook, an EPUB book or a web page).
+// Excel workbook, a PowerPoint presentation, an EPUB book or a web page).
 //
 // # Safety
 // `data` points to `len` readable bytes (or `len` is 0); `options` is
@@ -106,7 +106,7 @@ struct KkDocument *kk_open_arxiv(const char *id,
                                  const struct KkCancel *cancel,
                                  struct KkError **err);
 
-// The input format of `doc`: `pdf`, `docx`, `doc`, `xlsx`, `epub` or
+// The input format of `doc`: `pdf`, `docx`, `doc`, `xlsx`, `pptx`, `epub` or
 // `html`.
 //
 // # Safety

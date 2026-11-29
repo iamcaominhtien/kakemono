@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 namespace Kakemono
 {
     /// <summary>
-    /// A PDF, Word document (<c>.docx</c>, <c>.doc</c>), Excel workbook (<c>.xlsx</c>), EPUB book or
+    /// A PDF, Word document (<c>.docx</c>, <c>.doc</c>), Excel workbook (<c>.xlsx</c>), PowerPoint presentation (<c>.pptx</c>), EPUB book or
     /// web page, read and analysed once: every output written from it shares that analysis.
     /// </summary>
     /// <example>
@@ -144,7 +144,7 @@ namespace Kakemono
         public static Task<Document> OpenAsync(string path, OpenOptions? options = null, CancellationToken cancellationToken = default) =>
             Run(() => Open(path, options, cancellationToken), cancellationToken);
 
-        /// <summary>The input format: <c>pdf</c>, <c>docx</c>, <c>doc</c>, <c>xlsx</c>, <c>epub</c> or <c>html</c>.</summary>
+        /// <summary>The input format: <c>pdf</c>, <c>docx</c>, <c>doc</c>, <c>xlsx</c>, <c>pptx</c>, <c>epub</c> or <c>html</c>.</summary>
         public string Format { get; }
 
         /// <summary>The number of pages of a PDF (0 for the formats that have none).</summary>

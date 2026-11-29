@@ -176,7 +176,7 @@ fn numbers(values: &[usize]) -> js_sys::Array {
     values.iter().map(|value| JsValue::from_f64(*value as f64)).collect()
 }
 
-/// A PDF, Word document, Excel workbook, EPUB book or web page, read and
+/// A PDF, Word document, Excel workbook, PowerPoint presentation, EPUB book or web page, read and
 /// analysed once: every output written from it shares that analysis.
 #[wasm_bindgen]
 pub struct Document {
@@ -187,7 +187,7 @@ pub struct Document {
 #[wasm_bindgen]
 impl Document {
     /// Reads and analyses the bytes of a document (a PDF, a Word document,
-    /// an Excel workbook, an EPUB book or a web page).
+    /// an Excel workbook, a PowerPoint presentation, an EPUB book or a web page).
     #[wasm_bindgen(js_name = fromBytes)]
     pub fn from_bytes(
         data: &[u8],
@@ -206,7 +206,7 @@ impl Document {
             .map_err(|err| js_error(&err))
     }
 
-    /// The input format: `'pdf'`, `'docx'`, `'doc'`, `'xlsx'`, `'epub'` or
+    /// The input format: `'pdf'`, `'docx'`, `'doc'`, `'xlsx'`, `'pptx'`, `'epub'` or
     /// `'html'`.
     #[wasm_bindgen(getter)]
     pub fn format(&self) -> String {

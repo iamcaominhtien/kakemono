@@ -12,7 +12,7 @@ import java.io.UncheckedIOException;
 
 /**
  * A LangChain4j {@link DocumentParser} that reads PDF papers, Word documents ({@code .docx},
- * {@code .doc}), Excel workbooks, EPUB books and web pages with kakemono, as Markdown: headings,
+ * {@code .doc}), Excel workbooks, PowerPoint presentations, EPUB books and web pages with kakemono, as Markdown: headings,
  * lists, tables, formulas ({@code $...$}) and links kept, pictures inline as data URIs or left
  * out.
  *

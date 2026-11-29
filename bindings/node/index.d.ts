@@ -10,7 +10,7 @@
 export declare const __napiBindingTarget: 'native' | 'wasm32-wasi' | 'wasm32-wasip1'
 
 /**
- * A PDF, Word document (`.docx`, `.doc`), Excel workbook (`.xlsx`), EPUB
+ * A PDF, Word document (`.docx`, `.doc`), Excel workbook (`.xlsx`), PowerPoint presentation (`.pptx`), EPUB
  * book or web page, read and analysed once: every output written from it
  * shares that analysis. Open one with `Document.fromBytes`, `fromFile`,
  * `fromUrl` or `fromArxiv`.
@@ -34,10 +34,10 @@ export declare class Document {
    */
   static fromArxiv(id: string, options?: OpenOptions | undefined | null): Promise<Document>
   /**
-   * The input format: `'pdf'`, `'docx'`, `'doc'`, `'xlsx'`, `'epub'` or
+   * The input format: `'pdf'`, `'docx'`, `'doc'`, `'xlsx'`, `'pptx'`, `'epub'` or
    * `'html'`.
    */
-  get format(): 'pdf' | 'docx' | 'doc' | 'xlsx' | 'epub' | 'html'
+  get format(): 'pdf' | 'docx' | 'doc' | 'xlsx' | 'pptx' | 'epub' | 'html'
   /** The number of pages of a PDF (0 for the formats that have none). */
   get pageCount(): number
   /** The title of the document, when it has one. */

@@ -98,6 +98,7 @@ fn word_and_excel_documents_stop_too() {
         "tests/data/word/sample.docx",
         "tests/data/word/sample.doc",
         "tests/data/excel/sample.xlsx",
+        "tests/data/powerpoint/sample.pptx",
         "tests/data/epub/sample.epub",
         "tests/data/html/sample.html",
     ] {

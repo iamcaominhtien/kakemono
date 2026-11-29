@@ -15,7 +15,7 @@
     <PackageId>Kakemono</PackageId>
     <Version>0.20.0</Version>
     <Authors>Cao Minh Tiến</Authors>
-    <Description>Convert PDF papers, Word documents, Excel workbooks, EPUB books and web pages to Markdown, HTML, Word, LaTeX, Typst, EPUB, editable JSON and chunks for RAG.</Description>
+    <Description>Convert PDF papers, Word documents, Excel workbooks, PowerPoint presentations, EPUB books and web pages to Markdown, HTML, Word, LaTeX, Typst, EPUB, editable JSON and chunks for RAG.</Description>
     <PackageTags>pdf;docx;xlsx;epub;markdown;html;rag;chunking;document-conversion</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/iamcaominhtien/kakemono</PackageProjectUrl>

@@ -293,7 +293,7 @@ pub unsafe extern "C" fn kk_add_font(data: *const u8, len: usize, err: *mut *mut
 }
 
 /// Reads and analyses the `len` bytes at `data` (a PDF, a Word document, an
-/// Excel workbook, an EPUB book or a web page).
+/// Excel workbook, a PowerPoint presentation, an EPUB book or a web page).
 ///
 /// # Safety
 /// `data` points to `len` readable bytes (or `len` is 0); `options` is
@@ -373,7 +373,7 @@ pub unsafe extern "C" fn kk_open_arxiv(
     })
 }
 
-/// The input format of `doc`: `pdf`, `docx`, `doc`, `xlsx`, `epub` or
+/// The input format of `doc`: `pdf`, `docx`, `doc`, `xlsx`, `pptx`, `epub` or
 /// `html`.
 ///
 /// # Safety

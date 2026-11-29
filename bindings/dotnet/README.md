@@ -1,6 +1,6 @@
 # Kakemono for .NET
 
-Convert PDF papers, Word documents (`.docx`, `.doc`), Excel workbooks, EPUB books and web pages to
+Convert PDF papers, Word documents (`.docx`, `.doc`), Excel workbooks, PowerPoint presentations, EPUB books and web pages to
 Markdown, HTML, Word, LaTeX, Typst, EPUB, editable JSON and chunks for RAG, from .NET (8+, and
 .NET Standard 2.0 hosts that load `runtimes/<rid>/native`: .NET Framework is not supported). The
 work is done by [kakemono](https://github.com/iamcaominhtien/kakemono), a Rust library, through

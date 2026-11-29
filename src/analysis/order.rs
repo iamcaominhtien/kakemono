@@ -428,13 +428,15 @@ fn bands(mut items: Vec<OrderItem>) -> Vec<Vec<OrderItem>> {
 /// A float always forms a row of its own.
 fn rows(mut items: Vec<OrderItem>, cfg: &OrderConfig) -> Vec<Vec<ItemRef>> {
     items.sort_by(|a, b| a.bbox.cy().total_cmp(&b.bbox.cy()));
-    let mut out: Vec<(Rect, Vec<OrderItem>)> = Vec::new();
+    // Each row with its box and whether it holds a float (known as it
+    // grows, not found again for every item it may take).
+    let mut out: Vec<(Rect, Vec<OrderItem>, bool)> = Vec::new();
     for item in items {
+        let item_is_float = matches!(item.item, ItemRef::Float(_));
         let joined = match out.last_mut() {
-            Some((row_box, row)) => {
+            Some((row_box, row, row_has_float)) => {
                 let overlap = row_box.y_overlap(&item.bbox);
-                let is_float = matches!(item.item, ItemRef::Float(_))
-                    || row.iter().any(|member| matches!(member.item, ItemRef::Float(_)));
+                let is_float = item_is_float || *row_has_float;
                 if !is_float && overlap >= cfg.row_overlap_ratio * row_box.height().min(item.bbox.height()) {
                     *row_box = row_box.union(&item.bbox);
                     row.push(item);
@@ -446,12 +448,12 @@ fn rows(mut items: Vec<OrderItem>, cfg: &OrderConfig) -> Vec<Vec<ItemRef>> {
             None => false,
         };
         if !joined {
-            out.push((item.bbox, vec![item]));
+            out.push((item.bbox, vec![item], item_is_float));
         }
     }
     out.sort_by(|a, b| a.0.y0.total_cmp(&b.0.y0));
     out.into_iter()
-        .map(|(_, mut row)| {
+        .map(|(_, mut row, _)| {
             row.sort_by(|a, b| a.bbox.x0.total_cmp(&b.bbox.x0));
             row.into_iter().map(|member| member.item).collect()
         })

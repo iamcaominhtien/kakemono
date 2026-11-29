@@ -13,7 +13,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.LongFunction;
 
 /**
- * A PDF, Word document ({@code .docx}, {@code .doc}), Excel workbook ({@code .xlsx}), EPUB book
+ * A PDF, Word document ({@code .docx}, {@code .doc}), Excel workbook ({@code .xlsx}), PowerPoint presentation ({@code .pptx}), EPUB book
  * or web page, read and analysed once: every output written from it shares that analysis.
  *
  * <pre>{@code
@@ -160,7 +160,7 @@ public final class Document implements AutoCloseable {
         return opened(options, (json, cancel, timeout) -> Native.openArxiv(id, json, cancel, timeout));
     }
 
-    /** The input format: {@code pdf}, {@code docx}, {@code doc}, {@code xlsx}, {@code epub} or {@code html}. */
+    /** The input format: {@code pdf}, {@code docx}, {@code doc}, {@code xlsx}, {@code pptx}, {@code epub} or {@code html}. */
     public String format() {
         return format;
     }

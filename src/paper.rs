@@ -31,6 +31,8 @@ pub enum InputFormat {
     Doc,
     /// An Excel workbook in Office Open XML (`.xlsx`).
     Xlsx,
+    /// A PowerPoint presentation in Office Open XML (`.pptx`).
+    Pptx,
     /// An EPUB book (`.epub`).
     Epub,
     /// A web page (`.html`, or an address of the Web).
@@ -38,7 +40,7 @@ pub enum InputFormat {
 }
 
 impl InputFormat {
-    /// The usual file extension (`pdf`, `docx`, `doc`, `xlsx`, `epub`, `html`), also the name of the
+    /// The usual file extension (`pdf`, `docx`, `doc`, `xlsx`, `pptx`, `epub`, `html`), also the name of the
     /// format in the JSON output.
     pub fn name(self) -> &'static str {
         match self {
@@ -46,6 +48,7 @@ impl InputFormat {
             InputFormat::Docx => "docx",
             InputFormat::Doc => "doc",
             InputFormat::Xlsx => "xlsx",
+            InputFormat::Pptx => "pptx",
             InputFormat::Epub => "epub",
             InputFormat::Html => "html",
         }
@@ -74,6 +77,9 @@ enum Source {
     /// An EPUB book or a web page (the format), read into its structure
     /// when loaded.
     Book(Box<Document>, InputFormat),
+    /// A PowerPoint presentation, read into its structure when loaded,
+    /// and the file, which its pages are drawn from.
+    Slides(Box<Document>, Vec<u8>),
 }
 
 /// A loaded PDF, Word document, Excel workbook, EPUB book or web page,
@@ -135,8 +141,14 @@ impl Paper {
             let doc = crate::epub::read(&data, None)?;
             return Ok(Self::loaded(Source::Book(Box::new(doc), InputFormat::Epub), sha256));
         }
-        // A workbook, a Word document and an EPUB book are ZIP packages:
-        // each looks for its own main part.
+        // A deck, a workbook, a Word document and an EPUB book are ZIP
+        // packages: each looks for its own main part. A deck is looked for
+        // before a Word document, whose test takes any package whose main
+        // part is there.
+        if crate::powerpoint::detect(&data) {
+            let doc = crate::powerpoint::read(&data, None)?;
+            return Ok(Self::loaded(Source::Slides(Box::new(doc), data), sha256));
+        }
         if excel::detect(&data) {
             let (doc, paper) = excel::read_with_paper(&data, excel, None)?;
             return Ok(Self::loaded(Source::Sheet(Box::new(doc), paper, data, *excel), sha256));
@@ -241,6 +253,7 @@ impl Paper {
             Source::Word(_, format, _) => *format,
             Source::Sheet(..) => InputFormat::Xlsx,
             Source::Book(_, format) => *format,
+            Source::Slides(..) => InputFormat::Pptx,
         }
     }
 
@@ -248,22 +261,25 @@ impl Paper {
     fn pdf(&self) -> Option<&PdfFile> {
         match &self.file {
             Source::Pdf(pdf) => Some(pdf),
-            Source::Word(..) | Source::Sheet(..) | Source::Book(..) => None,
+            Source::Word(..) | Source::Sheet(..) | Source::Book(..) | Source::Slides(..) => None,
         }
     }
 
     /// The format a Word document is read with.
     fn word_format(&self) -> Option<WordFormat> {
         match &self.file {
-            Source::Pdf(_) | Source::Sheet(..) | Source::Book(..) => None,
+            Source::Pdf(_) | Source::Sheet(..) | Source::Book(..) | Source::Slides(..) => None,
             Source::Word(_, InputFormat::Doc, _) => Some(WordFormat::Doc),
             Source::Word(..) => Some(WordFormat::Docx),
         }
     }
 
-    /// The Word document laid out in pages and analysed, made once.
+    /// The Word document laid out in pages, or the deck drawn in pages, and
+    /// analysed, made once.
     fn laid(&self) -> Option<&Laid> {
-        self.word_format()?;
+        if self.word_format().is_none() && !matches!(self.file, Source::Slides(..)) {
+            return None;
+        }
         self.laid
             .get_or_init(|| {
                 let pdf = PdfFile::open(self.to_pdf().ok()?).ok()?;
@@ -281,9 +297,17 @@ impl Paper {
     /// The HTML of a Word document in a mode that shows its layout: its
     /// pages (`hard`, `hard-95`), or Word's formatting in one continuous
     /// page (`medium`); of a workbook in a mode other than `friendly`, its
-    /// sheets as Excel shows them. `None` for a PDF, the `friendly` mode,
-    /// or when the layout failed.
+    /// sheets as Excel shows them; of a deck, its slides as pages (`medium`
+    /// reflows the text of each slide's page). `None` for a PDF, the
+    /// `friendly` mode, or when the layout failed.
     fn word_layout_html(&self, opts: &HtmlOptions) -> Option<HtmlOutput> {
+        if matches!(self.file, Source::Slides(..)) {
+            if opts.mode == Mode::Friendly {
+                return None;
+            }
+            let laid = self.laid()?;
+            return Some(render(&laid.analysis, Some(&laid.pdf), opts));
+        }
         if let Source::Sheet(_, _, data, config) = &self.file {
             if opts.mode == Mode::Friendly {
                 return None;
@@ -352,6 +376,7 @@ impl Paper {
                     crate::layout::workbook::print::to_pdf(&book, config, file)
                 }
             },
+            Source::Slides(_, data) => crate::layout::slides::to_pdf(data),
             Source::Book(..) => {
                 let docx = self.to_docx(&self.analyze(), &DocxOptions::default());
                 Paper::from_bytes(docx)?.to_pdf()
@@ -407,7 +432,7 @@ impl Paper {
     pub fn analyze_with(&self, opts: AnalyzeOptions) -> Analysis {
         let pdf = match &self.file {
             Source::Pdf(pdf) => pdf,
-            Source::Word(doc, _, _) | Source::Sheet(doc, ..) | Source::Book(doc, _) => {
+            Source::Word(doc, _, _) | Source::Sheet(doc, ..) | Source::Book(doc, _) | Source::Slides(doc, _) => {
                 crate::common::cancel::check();
                 let mut doc = doc.as_ref().clone();
                 doc.meta.source = self.source.clone();
@@ -449,8 +474,9 @@ impl Paper {
     /// show its pages, `medium` its formatting in one continuous page
     /// (neither shows text edited with [`Paper::apply_content`]); when the
     /// layout fails, they give the `friendly` page. A workbook shows its
-    /// sheets as Excel does, a tab per sheet, in every mode but `friendly`
-    /// (nor do they show edited text).
+    /// sheets as Excel does, a tab per sheet, in every mode but `friendly`;
+    /// a deck its slides drawn as pages, as PowerPoint draws them, in
+    /// `hard`, `hard-95` and `medium` (nor do they show edited text).
     pub fn to_html(&self, analysis: &Analysis, opts: &HtmlOptions) -> HtmlOutput {
         if let Some(output) = self.word_layout_html(opts) {
             return output;
@@ -487,8 +513,9 @@ impl Paper {
         file: &mut dyn FnMut(&str, &[u8]) -> std::io::Result<()>,
     ) -> std::io::Result<()> {
         let sheet = matches!(self.file, Source::Sheet(..));
-        if (self.word_format().is_some() || sheet) && opts.mode != Mode::Friendly {
-            if opts.mode == Mode::Medium || sheet {
+        let slides = matches!(self.file, Source::Slides(..));
+        if (self.word_format().is_some() || sheet || slides) && opts.mode != Mode::Friendly {
+            if (opts.mode == Mode::Medium && !slides) || sheet {
                 if let Some(output) = self.word_layout_html(opts) {
                     return out.write_all(output.html.as_bytes());
                 }

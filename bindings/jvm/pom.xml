@@ -11,7 +11,7 @@
   <version>0.20.0</version>
   <packaging>pom</packaging>
   <name>kakemono (parent)</name>
-  <description>Convert PDF papers, Word documents, Excel workbooks, EPUB books and web pages to Markdown, HTML, Word, LaTeX, Typst, EPUB, editable JSON and chunks for RAG</description>
+  <description>Convert PDF papers, Word documents, Excel workbooks, PowerPoint presentations, EPUB books and web pages to Markdown, HTML, Word, LaTeX, Typst, EPUB, editable JSON and chunks for RAG</description>
   <url>https://github.com/iamcaominhtien/kakemono</url>
 
   <licenses>

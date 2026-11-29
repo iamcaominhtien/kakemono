@@ -9,7 +9,7 @@
   </parent>
   <artifactId>kakemono</artifactId>
   <name>kakemono</name>
-  <description>Convert PDF papers, Word documents, Excel workbooks, EPUB books and web pages to Markdown, HTML, Word, LaTeX, Typst, EPUB, editable JSON and chunks for RAG (Java and Kotlin)</description>
+  <description>Convert PDF papers, Word documents, Excel workbooks, PowerPoint presentations, EPUB books and web pages to Markdown, HTML, Word, LaTeX, Typst, EPUB, editable JSON and chunks for RAG (Java and Kotlin)</description>
 
   <dependencies>
     <dependency>

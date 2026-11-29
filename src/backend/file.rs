@@ -175,7 +175,38 @@ fn unify_fonts(extracted: Vec<(RawPage, Vec<(u16, FontInfo)>)>) -> (Vec<RawPage>
 
 #[cfg(test)]
 mod tests {
-    use super::decode_text_string;
+    use super::{FontInfo, FontRegistry, PdfFile, decode_text_string, extract_page};
+    use hayro_interpret::{InterpreterCache, InterpreterSettings};
+
+    /// The font of each glyph of each page, read with one registry in the
+    /// order `pages`, listed by page.
+    fn glyph_fonts(pdf: &PdfFile, pages: impl Iterator<Item = usize>) -> Vec<Vec<FontInfo>> {
+        let all = pdf.pdf.pages();
+        let (mut fonts, cache, settings) = (
+            FontRegistry::new(),
+            InterpreterCache::new(),
+            InterpreterSettings::default(),
+        );
+        let mut by_page = vec![Vec::new(); all.len()];
+        for index in pages {
+            let page = extract_page(&all[index], index, &mut fonts, &cache, &settings);
+            by_page[index] = page
+                .glyphs
+                .iter()
+                .map(|glyph| fonts.infos[glyph.font as usize].clone())
+                .collect();
+        }
+        by_page
+    }
+
+    #[test]
+    fn a_glyphs_font_does_not_depend_on_the_pages_read_before() {
+        let data = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/1602.03837v1.pdf")).unwrap();
+        let pdf = PdfFile::open(data).unwrap();
+        let count = pdf.page_count();
+        // A worker reads some of the pages, in any order.
+        assert_eq!(glyph_fonts(&pdf, 0..count), glyph_fonts(&pdf, (0..count).rev()));
+    }
 
     #[test]
     fn text_strings_are_decoded() {

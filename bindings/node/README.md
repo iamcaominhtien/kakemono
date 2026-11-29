@@ -1,6 +1,6 @@
 # @kakemono/node
 
-Convert PDF papers, Word documents (`.docx`, `.doc`), Excel workbooks (`.xlsx`), EPUB books and
+Convert PDF papers, Word documents (`.docx`, `.doc`), Excel workbooks (`.xlsx`), PowerPoint presentations (`.pptx`), EPUB books and
 web pages to Markdown, HTML, Word, LaTeX, Typst, EPUB, editable JSON and chunks for RAG, from
 Node.js. The work is done by [kakemono](https://github.com/iamcaominhtien/kakemono), a Rust
 library, on threads of its own: the event loop and libuv's pool stay free.

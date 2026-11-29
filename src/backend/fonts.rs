@@ -166,7 +166,7 @@ const LIBERTINE_PATTERNS: &[&str] = &["linlibertine", "linbiolinum"];
 
 /// What the analysis needs to know about a font, inferred from its name and
 /// font descriptor.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct FontInfo {
     /// PostScript name without the subset prefix (`ABCDEF+`).
     pub name: String,
@@ -258,6 +258,8 @@ struct Candidate<'a> {
     font: Font<'a>,
     /// Index of the font in the registry's table.
     idx: u16,
+    /// The cache key of its font dictionary.
+    key: u128,
 }
 
 /// Document-wide registry of the fonts that were seen on any page.
@@ -269,11 +271,17 @@ pub struct FontRegistry<'a> {
     /// Font table: glyphs refer to fonts by index into it. Entry
     /// [`UNKNOWN_FONT`] is the placeholder for unidentified glyphs.
     pub infos: Vec<FontInfo>,
-    /// Font name -> index into `infos` (fonts are deduplicated by name).
-    by_name: HashMap<String, u16>,
+    /// Font description -> index into `infos`. Only fonts described alike
+    /// share an entry: fonts of the same name are merged later, in page
+    /// order, so that what a page gets does not depend on the pages this
+    /// registry saw before.
+    by_info: HashMap<FontInfo, u16>,
     /// Fonts already loaded, keyed by the font dictionary's cache key.
     loaded: HashMap<u128, Option<(u16, Font<'a>)>>,
-    /// Glyph identifier -> font index.
+    /// Glyph identifier -> font index, for the current page: the fonts of
+    /// two pages may produce the same glyph (two fonts that are not
+    /// embedded fall back to the same program), so what a page finds is
+    /// not kept for the next.
     glyph_cache: HashMap<u128, u16>,
     /// Glyph identifier -> outline bounding box in glyph units.
     outline_cache: HashMap<u128, Option<kurbo::Rect>>,
@@ -293,7 +301,7 @@ impl<'a> FontRegistry<'a> {
                 name: "unknown".into(),
                 ..Default::default()
             }],
-            by_name: HashMap::new(),
+            by_info: HashMap::new(),
             loaded: HashMap::new(),
             glyph_cache: HashMap::new(),
             outline_cache: HashMap::new(),
@@ -305,6 +313,7 @@ impl<'a> FontRegistry<'a> {
     /// the active candidate set for [`Self::identify`].
     pub fn begin_page(&mut self, page: &Page<'a>) {
         self.candidates.clear();
+        self.glyph_cache.clear();
         let mut seen_forms = HashSet::new();
         let resources = page.resources().clone();
         self.collect_fonts(&resources, &mut seen_forms, 0);
@@ -328,7 +337,8 @@ impl<'a> FontRegistry<'a> {
 
     /// Finds the font an outline glyph belongs to: the first candidate font
     /// of the current page that produces the same glyph. Returns
-    /// [`UNKNOWN_FONT`] when none does. Results are cached per glyph.
+    /// [`UNKNOWN_FONT`] when none does. Results are cached per glyph for
+    /// the page.
     pub fn identify(&mut self, glyph: &hayro_font::OutlineGlyph) -> u16 {
         let key = glyph.identifier().cache_key();
         if let Some(&idx) = self.glyph_cache.get(&key) {
@@ -336,27 +346,22 @@ impl<'a> FontRegistry<'a> {
         }
         let gid: GlyphId = glyph.glyph_id();
         let code = glyph.char_code();
-        let mut found = UNKNOWN_FONT;
-        for candidate in &self.candidates {
-            if let FontGlyph::Outline(outline) = candidate.font.glyph(gid, code)
-                && outline.identifier().cache_key() == key
-            {
-                found = candidate.idx;
-                break;
-            }
-        }
-        self.glyph_cache.insert(key, found);
-        found
+        let found = self.candidates.iter().find(|candidate| {
+            matches!(candidate.font.glyph(gid, code), FontGlyph::Outline(outline) if outline.identifier().cache_key() == key)
+        });
+        let idx = found.map_or(UNKNOWN_FONT, |candidate| candidate.idx);
+        self.glyph_cache.insert(key, idx);
+        idx
     }
 
-    /// Index of the font named like `info` in the table, adding `info` to the
-    /// table if no font of that name is there yet.
+    /// Index of the font described like `info` in the table, adding `info`
+    /// to the table if no such font is there yet.
     fn intern(&mut self, info: FontInfo) -> u16 {
-        if let Some(&idx) = self.by_name.get(&info.name) {
+        if let Some(&idx) = self.by_info.get(&info) {
             return idx;
         }
         let idx = self.infos.len() as u16;
-        self.by_name.insert(info.name.clone(), idx);
+        self.by_info.insert(info.clone(), idx);
         self.infos.push(info);
         idx
     }
@@ -406,11 +411,12 @@ impl<'a> FontRegistry<'a> {
         let key = dict.cache_key();
         if let Some(entry) = self.loaded.get(&key) {
             if let Some((idx, font)) = entry
-                && !self.candidates.iter().any(|candidate| candidate.idx == *idx)
+                && !self.candidates.iter().any(|candidate| candidate.key == key)
             {
                 self.candidates.push(Candidate {
                     font: font.clone(),
                     idx: *idx,
+                    key,
                 });
             }
             return;
@@ -428,6 +434,7 @@ impl<'a> FontRegistry<'a> {
             self.candidates.push(Candidate {
                 font: font.clone(),
                 idx: *idx,
+                key,
             });
         }
         self.loaded.insert(key, entry);

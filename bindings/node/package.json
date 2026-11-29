@@ -1,7 +1,7 @@
 {
   "name": "@kakemono/node",
   "version": "0.20.0",
-  "description": "Convert PDF papers, Word documents, Excel workbooks, EPUB books and web pages to Markdown, HTML, Word, LaTeX, Typst, EPUB, editable JSON and chunks for RAG",
+  "description": "Convert PDF papers, Word documents, Excel workbooks, PowerPoint presentations, EPUB books and web pages to Markdown, HTML, Word, LaTeX, Typst, EPUB, editable JSON and chunks for RAG",
   "license": "MIT",
   "repository": {
     "type": "git",

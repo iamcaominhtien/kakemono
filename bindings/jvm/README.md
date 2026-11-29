@@ -1,6 +1,6 @@
 # kakemono for Java and Kotlin
 
-Convert PDF papers, Word documents (`.docx`, `.doc`), Excel workbooks, EPUB books and web pages to
+Convert PDF papers, Word documents (`.docx`, `.doc`), Excel workbooks, PowerPoint presentations, EPUB books and web pages to
 Markdown, HTML, Word, LaTeX, Typst, EPUB, editable JSON and chunks for RAG, from the JVM (Java 17+,
 Kotlin). The work is done by [kakemono](https://github.com/iamcaominhtien/kakemono), a Rust
 library, through JNI.

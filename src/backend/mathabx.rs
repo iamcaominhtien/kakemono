@@ -6,7 +6,7 @@
 use serde::{Deserialize, Serialize};
 
 /// One of the three fonts of `mathabx`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum MathAbx {
     /// Binary operators, relations, small delimiters, arrows.
     Matha,

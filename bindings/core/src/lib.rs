@@ -246,7 +246,7 @@ pub fn is_url(text: &str) -> bool {
 /// Where a document is read from.
 #[derive(Debug, Clone)]
 pub enum Source {
-    /// The bytes of a PDF, a Word document, an Excel workbook, an EPUB book
+    /// The bytes of a PDF, a Word document, an Excel workbook, a PowerPoint presentation, an EPUB book
     /// or a web page.
     Data(Vec<u8>),
     /// The file at a path (a web page with its pictures next to it).
@@ -758,8 +758,8 @@ impl Document {
         })
     }
 
-    /// The input format: `"pdf"`, `"docx"`, `"doc"`, `"xlsx"`, `"epub"` or
-    /// `"html"`.
+    /// The input format: `"pdf"`, `"docx"`, `"doc"`, `"xlsx"`, `"pptx"`,
+    /// `"epub"` or `"html"`.
     pub fn format(&self) -> &'static str {
         self.paper.format().name()
     }
@@ -830,13 +830,14 @@ impl Document {
             Target::Html => {
                 let mode = parse_mode(opts.mode.as_deref().unwrap_or("friendly"))?;
                 // The modes that draw a layout do not show edited text: the
-                // pages of a PDF in hard mode, a Word document's or a
-                // workbook's own layout in every mode but friendly (an EPUB
-                // book and a web page have none: they are always friendly).
+                // pages of a PDF in hard mode, a Word document's, a
+                // workbook's or a presentation's own layout in every mode but
+                // friendly (an EPUB book and a web page have none: they are
+                // always friendly).
                 let layout_only = if paper.format().has_pages() {
                     mode == Mode::Hard
                 } else {
-                    mode != Mode::Friendly && matches!(self.format(), "docx" | "doc" | "xlsx")
+                    mode != Mode::Friendly && matches!(self.format(), "docx" | "doc" | "xlsx" | "pptx")
                 };
                 if self.edited && layout_only {
                     return Err(Error::invalid(format!(

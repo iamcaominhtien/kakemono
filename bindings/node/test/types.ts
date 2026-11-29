@@ -14,7 +14,7 @@ async function main(): Promise<void> {
   await doc.toJson({ timeout: 5000, signal: new AbortController().signal })
   // @ts-expect-error: a signal is an AbortSignal
   await doc.analyze({ signal: true })
-  const format: 'pdf' | 'docx' | 'doc' | 'xlsx' | 'epub' | 'html' = doc.format
+  const format: 'pdf' | 'docx' | 'doc' | 'xlsx' | 'pptx' | 'epub' | 'html' = doc.format
   const title: string | null = doc.title
   // @ts-expect-error: not a mode
   await doc.toHtml({ mode: 'pretty' })

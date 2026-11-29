@@ -670,7 +670,7 @@ fn binary_output(out: core::Output) -> BinaryOutput {
     }
 }
 
-/// A PDF, Word document (`.docx`, `.doc`), Excel workbook (`.xlsx`), EPUB
+/// A PDF, Word document (`.docx`, `.doc`), Excel workbook (`.xlsx`), PowerPoint presentation (`.pptx`), EPUB
 /// book or web page, read and analysed once: every output written from it
 /// shares that analysis. Open one with `Document.fromBytes`, `fromFile`,
 /// `fromUrl` or `fromArxiv`.
@@ -740,9 +740,12 @@ impl Document {
         Self::open(env, core::Source::Arxiv(id), options)
     }
 
-    /// The input format: `'pdf'`, `'docx'`, `'doc'`, `'xlsx'`, `'epub'` or
+    /// The input format: `'pdf'`, `'docx'`, `'doc'`, `'xlsx'`, `'pptx'`, `'epub'` or
     /// `'html'`.
-    #[napi(getter, ts_return_type = "'pdf' | 'docx' | 'doc' | 'xlsx' | 'epub' | 'html'")]
+    #[napi(
+        getter,
+        ts_return_type = "'pdf' | 'docx' | 'doc' | 'xlsx' | 'pptx' | 'epub' | 'html'"
+    )]
     pub fn format(&self) -> String {
         self.doc.format().to_string()
     }

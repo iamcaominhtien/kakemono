@@ -154,6 +154,36 @@ fn workbooks_and_web_pages_open() {
 }
 
 #[test]
+fn presentations_open_and_draw_their_slides() {
+    let deck = Document::open(Source::Data(data("powerpoint/sample.pptx")), &OpenOptions::default()).unwrap();
+    assert_eq!(deck.format(), "pptx");
+    assert_eq!(deck.page_count(), 0);
+    let markdown = deck.render(Target::Markdown, &RenderOptions::default()).unwrap();
+    assert!(markdown.text.unwrap().contains("# "));
+    let pdf = deck.render(Target::Pdf, &RenderOptions::default()).unwrap();
+    assert!(pdf.data.unwrap().starts_with(b"%PDF-"));
+}
+
+#[test]
+fn a_presentations_own_slides_do_not_show_edited_text() {
+    let path = format!("{}/../../tests/data/powerpoint/sample.pptx", env!("CARGO_MANIFEST_DIR"));
+    let deck = Document::open(Source::Path(path.clone()), &OpenOptions::default()).unwrap();
+    let json = deck
+        .render(Target::Json, &RenderOptions::default())
+        .unwrap()
+        .text
+        .unwrap();
+    let opts = OpenOptions {
+        content: Some(json),
+        ..Default::default()
+    };
+    let edited = Document::open(Source::Path(path), &opts).unwrap();
+    assert!(edited.render_json("html", Some(r#"{"mode":"friendly"}"#)).is_ok());
+    let err = edited.render_json("html", Some(r#"{"mode":"hard-95"}"#)).unwrap_err();
+    assert!(err.message().contains("cannot show edited text"), "{err}");
+}
+
+#[test]
 fn every_target_name_reads_back() {
     for (name, target) in Target::ALL {
         assert_eq!(name.parse::<Target>().unwrap(), target);

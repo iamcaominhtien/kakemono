@@ -1,7 +1,7 @@
 # @kakemono/wasm (experimental)
 
 [kakemono](https://github.com/iamcaominhtien/kakemono) in WebAssembly: convert PDF papers, Word
-documents, Excel workbooks, EPUB books and web pages to Markdown, HTML, Word, LaTeX, Typst, EPUB,
+documents, Excel workbooks, PowerPoint presentations, EPUB books and web pages to Markdown, HTML, Word, LaTeX, Typst, EPUB,
 editable JSON and chunks for RAG, in the browser, in a worker or at the edge, without a server.
 
 ```js

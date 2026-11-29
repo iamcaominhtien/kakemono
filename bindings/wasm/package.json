@@ -1,7 +1,7 @@
 {
   "name": "@kakemono/wasm",
   "version": "0.20.0",
-  "description": "kakemono in WebAssembly: PDF papers, Word documents, Excel workbooks, EPUB books and web pages to Markdown, HTML, Word, EPUB and chunks for RAG, in the browser (experimental)",
+  "description": "kakemono in WebAssembly: PDF papers, Word documents, Excel workbooks, PowerPoint presentations, EPUB books and web pages to Markdown, HTML, Word, EPUB and chunks for RAG, in the browser (experimental)",
   "license": "MIT",
   "repository": {
     "type": "git",
