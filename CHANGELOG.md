@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
-## [0.22.0](https://github.com/iamcaominhtien/kakemono/compare/v0.21.0...v0.22.0) - 2026-11-28
+## [0.22.0](https://github.com/iamcaominhtien/kakemono/compare/v0.21.0...v0.22.0) - 2026-11-29
 
 ### Added
 
@@ -73,6 +73,7 @@ Measured on 4 cores: 10 documents written as Markdown with `jobs = 1`, best of 3
 - After a release, it builds the native libraries for Linux (glibc 2.17 and musl), macOS and Windows, on x86_64 and arm64.
 - It then assembles the npm, Maven and NuGet packages.
 - It publishes them only when the repository variable `BINDINGS_PUBLISH` is `true` and the registry secrets are set (`docs/BINDINGS.md`, "Releases"). Until then, the packages are only workflow artifacts.
+- SonarQube now measures the JVM binding: the SonarQube job builds the JNI library and runs the JVM tests with JaCoCo (`mvn -Pcoverage verify`). Its configuration leaves out the files that tools write (napi's loader and typings, cbindgen's header), and the bindings' tests join the test code that is not measured for coverage.
 
 ## [0.21.0](https://github.com/iamcaominhtien/kakemono/compare/v0.20.0...v0.21.0) - 2026-11-28
 
