@@ -558,24 +558,30 @@ fn runs(
             }
             _ => continue,
         };
-        // A vertical tab in a run is a line break, as PowerPoint writes one.
-        for (index, piece) in text.split(['\u{b}', '\n']).enumerate() {
-            if index > 0 {
-                out.push(Inline::Break {
-                    kind: BreakKind::Line,
+        push_text(&text, &fmt, out);
+    }
+}
+
+/// Adds the text of a run in the format `fmt` to `out`: a vertical tab or
+/// a newline in it is a line break, as PowerPoint writes one, and a tab a
+/// tab.
+fn push_text(text: &str, fmt: &RunFmt, out: &mut Vec<Inline>) {
+    for (index, piece) in text.split(['\u{b}', '\n']).enumerate() {
+        if index > 0 {
+            out.push(Inline::Break {
+                kind: BreakKind::Line,
+                fmt: fmt.clone(),
+            });
+        }
+        for (at, words) in piece.split('\t').enumerate() {
+            if at > 0 {
+                out.push(Inline::Tab { fmt: fmt.clone() });
+            }
+            if !words.is_empty() {
+                out.push(Inline::Text {
+                    text: words.to_string(),
                     fmt: fmt.clone(),
                 });
-            }
-            for (at, words) in piece.split('\t').enumerate() {
-                if at > 0 {
-                    out.push(Inline::Tab { fmt: fmt.clone() });
-                }
-                if !words.is_empty() {
-                    out.push(Inline::Text {
-                        text: words.to_string(),
-                        fmt: fmt.clone(),
-                    });
-                }
             }
         }
     }

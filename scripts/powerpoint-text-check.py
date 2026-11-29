@@ -62,10 +62,12 @@ def shape_texts(shapes, out, furniture):
         if shape.has_text_frame:
             target.append(shape.text_frame.text)
         if getattr(shape, 'has_table', False) and shape.has_table:
-            for row in shape.table.rows:
-                for cell in row.cells:
-                    if not cell.is_spanned:
-                        target.append(cell.text)
+            target.extend(table_texts(shape.table))
+
+
+def table_texts(table):
+    """The text of each cell of `table` that is not covered by a merge."""
+    return [cell.text for row in table.rows for cell in row.cells if not cell.is_spanned]
 
 
 def reference(path):
