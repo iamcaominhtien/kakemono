@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.24.3](https://github.com/iamcaominhtien/kakemono/compare/v0.24.2...v0.24.3) - 2026-11-29
+
+### Changed
+
+- *(bindings)* Fix the SonarQube issues of the JVM's native download
+
+SonarQube Cloud reported four issues on #47 (the download of the JVM's native library from the GitHub release). This fixes all four, without a change in behaviour:
+
+- `java:S3776`: `Native.load()` had a cognitive complexity of 16, above the limit of 15. Loading the library of the release, from the cache or from its download, is now a method of its own, `loadFromRelease`.
+- `java:S1845`: the method `manifest()` was named like the field `MANIFEST`. It is now `releaseManifest()`.
+- `java:S1168`: the helper that reads the library out of a native JAR returned `null` when the JAR lacked it. It now throws the `IOException` the caller threw.
+- `java:S112`: a test helper declared `throws Exception`. It now declares `NoSuchAlgorithmException`.
+
 ## [0.24.2](https://github.com/iamcaominhtien/kakemono/compare/v0.24.1...v0.24.2) - 2026-11-29
 
 ### Documentation
