@@ -150,6 +150,7 @@ pub fn read(data: &[u8], source: Option<String>) -> Result<Document> {
     let shown: Vec<&SlideRef> = presentation.visible().collect();
     let mut slides = Vec::with_capacity(shown.len());
     for slide in &shown {
+        crate::common::cancel::check();
         slides.push(parts.slide(slide, defaults, &mut media, config.reading_overlap_pt)?);
     }
     // Titles first: a title repeated on every slide is no furniture.

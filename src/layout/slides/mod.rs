@@ -116,6 +116,7 @@ fn draw(data: &[u8]) -> Result<Drawn> {
     let (width, height) = presentation.size_pt;
     let mut pages = Vec::new();
     for slide in presentation.visible() {
+        crate::common::cancel::check();
         let mut page = Page {
             width,
             height,
