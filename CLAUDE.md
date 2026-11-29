@@ -51,6 +51,7 @@ scripts/fetch-test-pages.sh                           # download the test web pa
 python3 scripts/web-bench/fetch.py && /root/.venvs/web-bench/bin/python scripts/web-bench/evaluate.py   # web benchmark (~330 pages)
 /root/.venvs/web-bench/bin/python scripts/web-bench/report.py   # its review PDFs (out/web-bench/review/)
 python3 scripts/web-bench/perf.py stress --pdf                  # speed and memory on web pages (also sweep, parallel N, formats)
+python3 scripts/build-docs.py --check                 # the documentation site (target/book/; needs mdbook 0.5; fails on a broken link)
 cargo test --release                                  # unit tests + 8 real papers + snapshots
 KAKEMONO_UPDATE_SNAPSHOTS=1 cargo test --release --test real_papers --test word --test excel --test epub   # when output changes ON PURPOSE
 KAKEMONO_PRINT_METRICS=1 cargo test --release --test real_papers -- --nocapture  # print each paper's metrics
@@ -268,6 +269,17 @@ committing.
   it. Its version is set from the release tag when wheels are built
   (`scripts/set-python-version.py`).
 - The package on crates.io holds only what `include` in `Cargo.toml` lists.
+
+## Documentation site (`docs/site/`)
+
+- The site (mdBook, published to GitHub Pages by `.github/workflows/docs.yml`) is built from the
+  Markdown files of `docs/` and `ARCHITECTURE.md`, `CONTRIBUTING.md` and `CHANGELOG.md` by
+  `scripts/build-docs.py`; `docs/site/SUMMARY.md` is its table of contents, `docs/site/theme/custom.css`
+  its style. A new page must be listed in `SUMMARY.md` to appear.
+- Write links as relative paths that work on GitHub (`../ARCHITECTURE.md`, `../python/README.md`):
+  the script turns them into site links, or GitHub addresses for files outside the site, and
+  `--check` fails on a link to a file that does not exist.
+- The guide is one page per topic in `docs/guide/` (`docs/GUIDE.md` lists them); the README links to those pages.
 
 ## Renderer JS and CSS
 
