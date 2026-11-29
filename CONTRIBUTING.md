@@ -29,13 +29,19 @@ puts them in the right group.
 
 ## Releases
 
-**Every merge into `main` is a release, and the merged commit is the release commit.** PRs are
-squash-merged, so the PR title (a Conventional Commits subject, checked by
-`.github/workflows/pr.yml`) is the commit, and it sets the version: `feat` → minor, breaking
-(`!` before the colon, or `BREAKING CHANGE:` in the description) → major (minor while 0.x),
-anything else → patch.
+**Every merge into `main` is a release, and the merged commit is the release commit, except a
+PR that changes nothing built or tested.** PRs are squash-merged, so the PR title (a Conventional
+Commits subject, checked by `.github/workflows/pr.yml`) is the commit, and it sets the version:
+`feat` → minor, breaking (`!` before the colon, or `BREAKING CHANGE:` in the description) → major
+(minor while 0.x), anything else → patch.
 
-A PR therefore carries its own version and changelog entry:
+**A PR of kind `docs`, `ci`, `test`, `style` or `chore` that is not breaking is not released:** it
+keeps the version of the last release, has no CHANGELOG.md entry, and its merge makes no tag, no
+GitHub release and no package. `bump` leaves its version as it is. When such a PR must be
+published all the same (a `docs` change to `README.md`, which crates.io and PyPI show), run
+`python3 scripts/release.py bump --pr <number> --release`.
+
+A PR that is released therefore carries its own version and changelog entry:
 
 1. Open the PR, then run on its branch:
 
@@ -70,7 +76,8 @@ So write the description for users: what changed and why, with numbers where the
 
 `scripts/ci_changes.py` decides whether a PR changes anything the build or the tests read. When
 it does not, CI (lint, tests, Word fidelity), SonarQube and the Python tests and wheels are
-skipped; the "Title and version" check still runs, since such a PR is released too. A PR counts
+skipped; the "Title and version" check still runs, and such a PR is released unless its kind is
+one that is not (above). A PR counts
 as documentation only when every file it changes is a Markdown file at the root, a file under
 `docs/`, `python/README.md` or `LICENSE`, apart from `Cargo.toml` and `python/pyproject.toml`
 changed only in their package metadata (version, description, keywords, ...) and `Cargo.lock`

@@ -28,7 +28,7 @@ def test_the_title_sets_the_version():
         return release.bump("0.13.1", release.level(release.parse(title)))
 
     assert want("fix(book): x") == "0.13.2"
-    assert want("docs: x") == "0.13.2"  # every PR is released
+    assert want("docs: x") == "0.13.2"  # if a docs PR is released (`bump --release`)
     assert want("feat: x") == "0.14.0"
     assert want("feat!: x") == "0.14.0"  # 0.x: breaking bumps the minor
     assert release.bump("1.2.3", release.level(release.parse("fix: x", "BREAKING CHANGE: y"))) == "2.0.0"
@@ -118,4 +118,63 @@ def test_bump_and_check_read_the_description_file(tmp_path, monkeypatch):
     assert release.cmd_bump(args) == 0
     assert set(release.versions(tmp_path).values()) == {"0.2.0"}
     assert "The cover turns." in (tmp_path / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert release.cmd_check(args) == 0
+
+
+def test_docs_ci_test_style_and_chore_changes_are_not_released_unless_breaking():
+    for kind in ["docs", "ci", "test", "style", "chore"]:
+        assert not release.releases(release.parse(f"{kind}(x): y")), kind
+        assert release.releases(release.parse(f"{kind}!: y")), kind
+    assert release.releases(release.parse("docs: y", "BREAKING CHANGE: z"))
+    for kind in ["feat", "fix", "perf", "refactor", "build", "revert"]:
+        assert release.releases(release.parse(f"{kind}: y")), kind
+
+
+def test_a_pull_request_that_is_not_released_keeps_the_last_version():
+    docs = release.parse("docs: x")
+    assert release.verdict("0.13.1", "0.13.1", docs) is None
+    assert release.verdict("0.13.1", "0.13.2", docs) is None  # released anyway
+    assert release.verdict("0.13.1", "0.13.0", docs) is not None
+    assert "0.13.2" in release.verdict("0.13.1", "0.13.1", release.parse("fix: x"))
+
+
+def _repository(tmp_path, monkeypatch):
+    import shutil
+
+    for name in release.VERSION_FILES:
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(release.ROOT / name, tmp_path / name)
+    release.set_version(tmp_path, "0.1.0")
+    (tmp_path / "CHANGELOG.md").write_text(
+        "# Changelog\n\n## [Unreleased]\n## [0.1.0](link) - 2026-01-01\n\n### Added\n\n- first\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(release, "ROOT", tmp_path)
+    monkeypatch.setattr(release, "last_release", lambda ref=release.MAIN: "0.1.0")
+
+
+def test_bump_writes_nothing_for_a_pull_request_that_is_not_released(tmp_path, monkeypatch):
+    import argparse
+
+    _repository(tmp_path, monkeypatch)
+    before = (tmp_path / "CHANGELOG.md").read_text(encoding="utf-8")
+    released = argparse.Namespace(title="feat: a", body_file=None, pr=1, release=False)
+    docs = argparse.Namespace(title="docs: a", body_file=None, pr=1, release=False)
+    assert release.cmd_bump(released) == 0
+    assert set(release.versions(tmp_path).values()) == {"0.2.0"}
+    assert release.cmd_check(docs) == 0  # a bumped version is accepted too
+    assert release.cmd_bump(docs) == 0  # the title changed to docs: back to the last release
+    assert set(release.versions(tmp_path).values()) == {"0.1.0"}
+    assert (tmp_path / "CHANGELOG.md").read_text(encoding="utf-8") == before
+    assert release.cmd_check(docs) == 0  # no CHANGELOG.md entry needed
+    assert release.cmd_check(released) == 1
+
+
+def test_bump_release_releases_a_docs_pull_request(tmp_path, monkeypatch):
+    import argparse
+
+    _repository(tmp_path, monkeypatch)
+    args = argparse.Namespace(title="docs: the README", body_file=None, pr=2, release=True)
+    assert release.cmd_bump(args) == 0
+    assert set(release.versions(tmp_path).values()) == {"0.1.1"}
+    assert "### Documentation" in (tmp_path / "CHANGELOG.md").read_text(encoding="utf-8")
     assert release.cmd_check(args) == 0
