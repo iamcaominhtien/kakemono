@@ -1,0 +1,606 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>How kakemono reads Excel workbooks: design notes</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The design of Excel input: how a workbook becomes tables, header rows and notes, what it becomes in each output, and what it leaves out.">
+        <link rel="canonical" href="https://iamcaominhtien.github.io/kakemono/EXCEL-INPUT.html">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="kakemono">
+        <meta property="og:title" content="How kakemono reads Excel workbooks: design notes">
+        <meta property="og:description" content="The design of Excel input: how a workbook becomes tables, header rows and notes, what it becomes in each output, and what it leaves out.">
+        <meta property="og:url" content="https://iamcaominhtien.github.io/kakemono/EXCEL-INPUT.html">
+        <meta property="og:image" content="https://iamcaominhtien.github.io/kakemono/assets/logo-256.png">
+        <meta name="twitter:card" content="summary">
+        <meta name="google-site-verification" content="LNzWgFOMCpRb9bcbs_Q6Zno4CYbfP0jZF7qOS9DK-YM">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-eb4d0dbe.svg">
+        <link rel="shortcut icon" href="favicon-d1790956.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/custom-a93f0673.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "light";
+            window.path_to_searchindex_js = "searchindex-556cfd6b.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-42850878.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">kakemono</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/iamcaominhtien/kakemono" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="excel-input-xlsx"><a class="header" href="#excel-input-xlsx">Excel input (<code>.xlsx</code>)</a></h1>
+<p>Status: implemented. This note describes how kakemono reads an Excel workbook, what it becomes in
+each output, and what it leaves out. The reader is <code>src/excel/</code>; the thresholds are the fields of
+<code>ExcelConfig</code> (<code>src/excel/mod.rs</code>, re-exported as <code>kakemono::config::ExcelConfig</code>).</p>
+<h2 id="why"><a class="header" href="#why">Why</a></h2>
+<p>A spreadsheet is read in a grid that few people like to read in. Read as a document, its sheets
+become headed sections with tables, which any output of kakemono can show: friendly HTML,
+Markdown, Word, LaTeX, EPUB. The same structure feeds an AI: the editable JSON and the chunks for
+retrieval keep the sheet name and the column names with the rows.</p>
+<pre><code class="language-bash">kakemono convert sales.xlsx -o sales.md                  # Markdown, one table per region of each sheet
+kakemono convert sales.xlsx -o sales.jsonl               # chunks: every chunk of a table repeats its header rows
+kakemono convert sales.xlsx --header-rows 1 -o sales.md  # say how many header rows the tables have
+kakemono convert sales.xlsx                              # friendly HTML
+</code></pre>
+<p>The format is recognised from the file’s bytes (a ZIP package whose main part is a workbook), as
+for Word documents; <code>.xlsm</code> files are the same format. Excel 97–2003 files (<code>.xls</code>), <code>.ods</code> and
+<code>.csv</code> are not read.</p>
+<h2 id="what-a-workbook-becomes"><a class="header" href="#what-a-workbook-becomes">What a workbook becomes</a></h2>
+<p>A workbook has no pages, like a Word document: <code>Document::pages</code> is empty. The HTML modes other
+than friendly show the sheets as Excel does (see <a href="#the-sheet-view">The sheet view</a>), and the PDF is
+laid out from the document (see <a href="#the-pdf">The PDF</a>).</p>
+<p>Each <strong>visible</strong> sheet, in workbook order, becomes a section. Hidden and very hidden sheets, hidden
+rows and hidden columns are left out; an empty sheet gives nothing, not even a heading.</p>
+<ol>
+<li>
+<p>A level 1 heading with the name of the sheet.</p>
+</li>
+<li>
+<p>The cells, cut into <strong>regions</strong>. The used cells are trimmed of empty outer rows and columns, then
+split where at least <code>region_gap_rows</code> (2) empty rows, or <code>region_gap_cols</code> (1) empty columns,
+separate two blocks of cells. Two tables side by side are two regions. Regions come in reading
+order, top to bottom, then left to right.</p>
+</li>
+<li>
+<p>Each region is read from top to bottom as, in this order:</p>
+<ul>
+<li><strong>caption rows</strong>: up to <code>max_caption_rows</code> rows of one text cell right above the table (a
+title, a unit line such as <code>(in euros)</code>) are its caption; single-cell rows above those are
+paragraphs before the table;</li>
+<li><strong>header rows</strong> (below);</li>
+<li><strong>body rows</strong>;</li>
+<li><strong>note rows</strong>: the single-cell rows after the body (<code>Source: ...</code>, <code>Note: ...</code>) are
+paragraphs after the table.</li>
+</ul>
+</li>
+<li>
+<p>The pictures <strong>placed in cells</strong> (Excel 365’s “Place in cell”: a cell’s <code>vm</code> attribute, through
+<code>xl/metadata.xml</code> and <code>xl/richData/</code> to the picture’s file) follow the table of their cell, in
+cell order, as figures with their alternative text; their cell, which holds <code>#VALUE!</code> for older
+readers, is left empty.</p>
+</li>
+<li>
+<p>The <strong>drawn objects</strong> of the sheet’s drawing (<code>xl/drawings/</code>), after the cells, in the order of
+their anchors (row, then column), those of a group (<code>xdr:grpSp</code>) included:</p>
+<ul>
+<li>the text of <strong>shapes and text boxes</strong> (Japanese workbooks often put text, flows and org
+charts in shapes) becomes paragraphs, one per line;</li>
+<li>a <strong>picture</strong> becomes a figure with its alternative text;</li>
+<li>a <strong>chart</strong> (a <code>graphicFrame</code> of a <code>c:chart</code>, or of an Office 2016 <code>cx:chart</code>) becomes a
+figure of the chart drawn as SVG by kakemono (<code>src/chart/</code>), captioned with its title, else
+“Chart N” (the Nth chart of the sheet), <strong>followed by a table of its data</strong>: the categories as
+rows, a column per series, the series names as the header row, with the same caption. Only the
+values the chart part caches are read (formulas are not computed): a chart without them gives
+its caption and a note. A chart of a type that is not drawn (stock, bubble, surface, the
+Office 2016 types such as waterfall or treemap) gives its data table alone. The chart is drawn
+at the size of its anchor: the widths of its columns and the heights of its rows
+(<code>col width</code>, <code>row ht</code>, <code>sheetFormatPr</code>), or its <code>ext</code>, within 72 × 54 pt to 1440 × 1440 pt.
+Its series take the colours of the file, else the accent colours of the workbook’s theme
+(<code>xl/theme/theme1.xml</code>); the values or shares of <code>c:dLbls</code> are shown on bars, points and
+slices.</li>
+</ul>
+<p>Connectors and form controls are not read.</p>
+</li>
+</ol>
+<p>A region with fewer than two columns of data (no row with two cells or more), such as a cover or a
+list of notes, becomes <strong>paragraphs</strong>, one per row. (When <code>table_min_fill_ratio</code> is raised above 0,
+a sparse region becomes paragraphs too, one per row, the text of its cells joined by a space.)</p>
+<h3 id="forms"><a class="header" href="#forms">Forms</a></h3>
+<p>Forms drawn on a grid (Japanese 方眼紙 sheets, application forms) are not rebuilt: only the text
+is kept, in reading order. A form whose cells hold more than a label and a value stays a sparse
+table. <code>table_min_fill_ratio</code> (the share of the positions of a region that must hold a cell, below
+which it becomes paragraphs) exists but is 0, which keeps every region a table: on the test
+corpus, the fill of forms and prose sheets (0.29 to 0.50) is the fill of many sparse financial
+tables (0.11 to 0.60), so no value tells them apart.</p>
+<h3 id="header-rows"><a class="header" href="#header-rows">Header rows</a></h3>
+<p>They are decided in this order; the first rule that applies wins.</p>
+<ol>
+<li><strong><code>--header-rows N</code></strong> on the command line (<code>header_rows</code> in Python, <code>ExcelConfig::header_rows</code>
+in Rust), for every table of the workbook; <code>0</code> means no header. It only applies to workbooks.</li>
+<li><strong>What the file declares</strong>: the <code>headerRowCount</code> of an Excel Table, the first row of an
+auto-filter, the frozen rows of the pane, the print titles. The header is the rows of the region
+down to the last declared header row, minus its caption rows.</li>
+<li><strong>The types of the columns</strong>: the first row whose cells, in at least
+<code>header_type_match_ratio</code> (0.75) of them, have the commonest type (number, date, text, boolean)
+of their column in the next <code>header_lookahead_rows</code> (20) rows is the first body row; the rows
+above it are the header, from none to many. A merge that reaches into the header makes the
+header go down to the end of the merge.</li>
+<li><strong>Otherwise</strong>, a table of text only with nothing declared: the first row.</li>
+</ol>
+<p>A region of one row has no header. A column is right-aligned when more than <code>numeric_column_ratio</code>
+(0.5) of its body cells are numbers or dates, left-aligned otherwise. Merged cells become cells
+with a column or row span (the other cells of the merge are dropped); a text centred across a
+selection spans the empty cells to its right.</p>
+<h3 id="cell-text"><a class="header" href="#cell-text">Cell text</a></h3>
+<p>The text is the value <strong>as Excel shows it</strong>, not the stored number:</p>
+<ul>
+<li><strong>Dates and times are always ISO</strong>, whatever the cell’s format: <code>2024-01-31</code>, <code>14:05</code>,
+<code>2024-01-31 14:05</code> (with seconds, <code>14:05:09</code>, only when the format shows seconds). The 1900 and
+1904 date systems are both read. A time format without hours (<code>mm:ss</code>, <code>mm:ss.0</code>) gives the
+minutes and seconds, <code>05:08</code> or <code>05:08.4</code>; a date cell stored as ISO text (<code>t="d"</code>) gives
+<code>2024-01-31 14:05</code> too, without the time at midnight.</li>
+<li><strong>Numbers</strong> follow the cell’s format code, with <code>.</code> as decimal separator and <code>,</code> as thousands
+separator: <code>1,234.50</code>, <code>12.5%</code>, <code>1.5E+3</code>, negative and zero sections, fractions. Conditions
+in a format code (<code>[&gt;100]</code>) are ignored; its colours (<code>[Red]</code>, <code>[Color10]</code>) colour the number
+in the sheet view and the PDF, not in the text outputs. A code kakemono cannot read falls
+back to the general format.</li>
+<li><strong>A currency symbol</strong> is kept only when a custom format code writes it (<code>"¥"#,##0</code>, <code>[$€-407]</code>);
+the built-in currency formats (ids 5 to 8) give the number alone.</li>
+<li>Strings keep bold, italic, subscript, superscript and the colour of their rich-text runs (and
+their underline in the sheet view and the PDF); a run
+with its own properties (<code>rPr</code>) sets its own font, so it is plain in a bold cell unless it is
+bold itself, while a run without them takes the cell’s font. <strong>Furigana</strong>
+(phonetic runs, in nearly every Japanese workbook) never reaches the text.</li>
+<li>Booleans are <code>TRUE</code> and <code>FALSE</code>; errors are written as in the cell (<code>#N/A</code>); a formula gives
+the value saved in the file (kakemono does not recompute): empty when the file has none.</li>
+<li>A cell with a hyperlink keeps its target as a link.</li>
+</ul>
+<h3 id="limits"><a class="header" href="#limits">Limits</a></h3>
+<p>A sheet is read as a stream, not as a tree, so a large sheet does not take many times its size in
+memory. At most <code>max_rows</code> (100,000) rows and <code>max_cols</code> (1,000) columns are read from a sheet,
+and at most <code>max_cells</code> (2,500,000) cells: rows are read whole, and once a row takes the count of
+cells to the limit, the rows after it are left out. What is left out is said in a paragraph at the
+end of the sheet: <code>N more rows are not shown.</code>, <code>N more columns are not shown.</code> The cell limit
+bounds the memory (a cell takes a few hundred bytes from the reading to the outputs; the largest
+sheet of the corpus, 2.12 million cells, is read whole). The declared size of a sheet is not
+trusted, and the ZIP and XML limits are those of the Word reader. A part that is damaged but
+optional (the styles, whose cells then get the General format; a drawing; a table part) is skipped
+rather than failing the whole file. Damaged shared strings fail it: the text of every string cell
+would be lost without a word.</p>
+<h2 id="outputs"><a class="header" href="#outputs">Outputs</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Output</th><th>A workbook gives</th></tr>
+</thead>
+<tbody>
+<tr><td>friendly HTML (<code>-m friendly</code>, the default)</td><td>headings, captioned tables, notes and paragraphs</td></tr>
+<tr><td><code>-m medium</code>, <code>hard</code>, <code>hard-95</code> (<code>--all</code>)</td><td>the sheet view: the sheets as Excel shows them (see <a href="#the-sheet-view">The sheet view</a>); it does not show text edited with <code>--content</code></td></tr>
+<tr><td>Word, Markdown, LaTeX, EPUB</td><td>the same document; with <code>-m medium</code>, Markdown keeps HTML tables</td></tr>
+<tr><td>editable JSON (<code>--content</code> applies it back)</td><td>the blocks and tables; <code>source.format</code> is <code>xlsx</code></td></tr>
+<tr><td>chunks (<code>.jsonl</code>)</td><td>the text cut along the sheets; a table is cut only between rows, and <strong>every chunk of a table repeats its caption and header rows</strong>, unless together they would take more than half of a chunk: then no chunk of the table has them</td></tr>
+<tr><td>PDF (<code>-o x.pdf</code>)</td><td>the document laid out in pages, without TeX (see <a href="#the-pdf">The PDF</a>)</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>kakemono inspect book.xlsx</code> prints the blocks found; it takes <code>--header-rows</code> too.</p>
+<h2 id="the-sheet-view"><a class="header" href="#the-sheet-view">The sheet view</a></h2>
+<p><code>-m medium</code> (also <code>hard</code> and <code>hard-95</code>, which have no pages to copy) reads the workbook a second
+time, with the look of every cell (<code>src/excel/view.rs</code>), as the medium mode of a Word document reads
+its formatting:</p>
+<ul>
+<li>a tab per visible sheet (without scripts, the sheets follow each other, each under its name);</li>
+<li>the grid from A1 to the last cell with a value, a format, a merge or a drawn object: the column
+widths (in digits of the workbook’s default font, as Excel measures them: a Western font’s
+digit rounded to whole pixels, 7 for Calibri 11 or Arial 10, 8 for Calibri or Corbel 12, half
+the font’s size in whole pixels, rounded up, for an East Asian font, 8 for MS P Mincho
+11, 0.55 of it, rounded, for Yu Gothic, 9 at 12 points) and row heights of the file, on the screen the workbook was saved on: with an East Asian
+default font, the widths written as whole numbers of pixels of a larger screen (9 for an 11-point
+Mincho at 120 dots per inch, 125 %, 12 for an 11-point Yu Gothic at 144) are that screen’s, whose pixels are smaller, and its rows
+are whole numbers of its pixels; Excel prints them so, and a sheet set to fit a page at a given
+scale there fits it here too, hidden rows and columns left out, merged cells spanning their
+area, the column letters and row numbers kept in view when scrolling, the gridlines unless the
+sheet hides them;</li>
+<li>each cell’s font (family with fallbacks of its kind, Japanese ones included: the MS fonts of
+Windows fall back on the IPA fonts of their metrics, the P fonts’ Latin letters and digits on
+Arial or Times New Roman, as in the PDF; size, colour, bold,
+italic, underline, strike), fill (solid and shaded patterns; a gradient’s first colour), borders
+(thin, medium, thick, dashed, dotted, double), alignment (numbers right, text left unless the
+cell says otherwise; distributed, 均等割付, spread over the cell’s width; vertical; indent;
+wrapped text; text turned or stacked, a stacked text that wraps going on in columns to the left; a
+number format’s fill, <code>*x</code>, sets the text before it at the cell’s left edge and the text after it
+at the right, as an accounting format sets <code>$</code> apart from the amount), with theme colours
+and tints and the legacy palette; formats of whole rows and columns too;</li>
+<li>text wider than its cell runs over the empty cells beside it, as in Excel, and is cut at the
+next cell with a value; a text centred across the selection (<code>centerContinuous</code>) is centred over
+the blank cells after it that are centred so too, and wrapped in their width when it wraps; a merged range takes its right and bottom borders from its right column
+and bottom row;</li>
+<li>links: to a web page (http, https, mailto, ftp), and to a place in the workbook
+(<code>'Sheet'!A1</code>), which shows that sheet’s tab;</li>
+<li>charts (SVG; dashed and smoothed lines, a legend placed by hand on its side), pictures, pictures
+placed in cells, embedded objects (a Word document, …) by the picture the file keeps of them,
+shapes (preset outlines such as arrows, bent arrows, triangles, brackets, braces, cylinders,
+callouts with their wedge to the tip they point at; arrow heads and the corners of brackets and
+braces sized by the shape’s shorter side, as Excel draws them; drawn outlines, <code>custGeom</code>, of
+lines and curves whose points are numbers; fill, outline, text with
+the look of each run, its insets (within its outline’s text box: a cylinder’s below its lid),
+cut at the bottom edge when the shape says so, on lines as
+long as they are when it is not wrapped, <code>wrap="none"</code>) and connectors (straight and elbow, with arrow heads, at least 5 points long on thin lines) at the place and size
+of their anchors, groups included, turned and mirrored with their groups; a hidden shape
+(<code>cNvPr hidden</code>) only as the form control the sheet’s VML drawing shows (<code>visibility</code>), a check
+box or option button with its box or circle (ticked or filled when <code>x:Checked</code>) before its
+label;</li>
+<li>conditional formats (<code>src/excel/conditional.rs</code>), tested on the values read: a cell compared
+with numbers, texts or another cell (<code>cellIs</code>), containing, beginning or ending with a text,
+empty or not, a duplicate or unique value, each with the font colour and style, fill and
+borders of its format, the first rule over the others, a rule that stops (<code>stopIfTrue</code>) ending
+them; and data bars, from their colour to white, as long as the value between their bounds;</li>
+<li>the built-in styles of Excel Tables (<code>src/excel/table_style.rs</code>; <code>tableStyleInfo</code>, Light 1 to 21
+and Medium 1 to 28): the header row in the style’s colour (white bold text) or underlined,
+banded rows and columns, lines, the first and last columns bold, a total row under a double
+line, under the cells’ own formats (a cell’s own fill, borders and font colour, other than the
+Normal style’s, win).</li>
+</ul>
+<p>Not drawn: the dark table styles and a workbook’s own table styles, conditional formats on a
+formula of their own (<code>expression</code>), colour scales, icon
+sets, top or bottom values, above or below average, sparklines, comments, text turned by an angle other than ±90°, and the curves of curved connectors
+(drawn straight). A sheet is drawn up to 200 000 cells read and 600 000 positions (rows × columns)
+and 300 columns, the rows past them left out with a note.</p>
+<h2 id="the-pdf"><a class="header" href="#the-pdf">The PDF</a></h2>
+<p><code>kakemono convert book.xlsx -o book.pdf</code> (<code>Paper::to_pdf</code>) has two styles, both drawn with the Word
+layout engine’s fonts and PDF writer (krilla), not with TeX: <code>--pdf-style print</code>, the default, and
+<code>--pdf-style document</code> (<code>WorkbookPdfConfig::style</code>).</p>
+<h3 id="printed-as-excel-prints-it---pdf-style-print"><a class="header" href="#printed-as-excel-prints-it---pdf-style-print">Printed as Excel prints it (<code>--pdf-style print</code>)</a></h3>
+<p><code>src/layout/workbook/print.rs</code> prints each visible sheet from the same reading as the sheet view
+(<code>excel::read_book</code>):</p>
+<ul>
+<li>what prints: the sheet’s print area (<code>_xlnm.Print_Area</code>), else from A1 to the last cell with a
+value, a fill or a border, a merge or a drawn object; hidden rows and columns left out; sheet
+names are not printed (Excel prints none);</li>
+<li>the pages: the paper of <code>pageSetup paperSize</code> (Letter when the sheet names none, as Excel’s
+default), turned for <code>orientation="landscape"</code>, within <code>pageMargins</code>; at <code>scale</code>, or fitted to
+<code>fitToWidth</code> × <code>fitToHeight</code> pages (<code>pageSetUpPr fitToPage</code>, never larger than 100 %, at least
+10 %); cut between columns, then rows, where a page is full and at the manual breaks
+(<code>rowBreaks</code>, <code>colBreaks</code>; those of a side fitted to a number of pages are left out, as Excel
+does, those of a side not fitted kept, as LibreOffice does); the rows repeated at the top
+and the columns at the left (<code>_xlnm.Print_Titles</code>) on every later page; a text that runs over
+empty cells past a page’s columns going on on the page of the next columns, the letter on the
+edge kept on the first; pages down then over, or over then down
+(<code>pageOrder</code>); centred when <code>printOptions</code> says so; gridlines only when it asks for them;</li>
+<li>row heights as on the screen the workbook was saved on (see the sheet view); column widths as
+the printer draws them: Excel keeps a width in digits of the default font, which the screen
+measures in whole pixels and the printer nearly exactly (Microsoft’s KB 214394), so a digit of
+an 11-point MS P Gothic prints 5.5 points wide, not the screen’s 8 pixels. The digit is half an
+em in MS Gothic and MS Mincho, P or not, and measured in a Western default font when it (or a
+font of its metrics) is installed; other fonts keep the screen’s widths. The scales Excel
+stores for sheets fitted to a page agree with this for Calibri, Arial and MS P Gothic, and with
+the screen for Yu Gothic and MS P Mincho;
+row heights as Excel draws them, a whole number of pixels at 96 per inch (<code>ht="12.95"</code> is 17
+pixels, 12.75 points; a workbook saved on a screen of another resolution prints a little longer
+or shorter than Excel printed it there); a row whose height is not set by hand (no
+<code>customHeight</code>), which Excel fits to its text, grows by the lines its wrapped text lacks in the
+font set in its place, so that no line is cut, and the drawn objects below it move down with
+their cells (it never shrinks: LibreOffice, which fits such rows both ways, can print fewer
+pages);</li>
+<li>on each page: cell fills, borders (thin, medium, thick, dashed, dotted, double; a hairline, dotted
+on the screen, as a thin solid line, as Excel prints it), the text in the
+cell’s font (its family or a font with its metrics: Calibri as Carlito, Century Gothic as URW
+Gothic…; MS Mincho and MS Gothic, P or not, as the IPA fonts, their Latin letters and digits
+in Times New Roman or Arial when they are not installed, since the IPA P fonts’ digits are wider
+than half an em; Japanese text of a Western font in a Japanese font), size, colour, bold, italic, underline, strike,
+aligned as Excel aligns it (centred across the selection too, wrapped in its width), wrapped when the cell wraps,
+running over the empty cells beside it and cut at the next value or the page’s edge; a distributed
+text (均等割付) spread over the cell, its words, spaces and Japanese letters apart by even gaps,
+each of its lines so when it is wider than the cell; superscripts and subscripts of rich-text
+runs smaller and raised or lowered; a sheet printed in black and white (<code>blackAndWhite</code>)
+without cell fills, its text and borders black; the row numbers and column letters when the
+sheet prints them (<code>printOptions headings</code>), in boxes at the left and top of each page;
+lines broken by Word’s Japanese rules (no line ends with an opening bracket, none starts with a
+closing one or 、。); text turned 90° or stacked is set a letter a line, a stacked text that
+wraps going on in columns to the left; a number format’s fill (<code>*x</code>) setting the text before it
+at the cell’s left edge and the text after it at the right, whatever the cell’s alignment and
+wrapping;
+links kept (http, https, mailto, ftp);</li>
+<li>charts (vector), pictures, pictures in cells, embedded objects by their picture (placed by the
+VML drawing for objects written before Excel 2010; a metafile preview as vector), shapes (preset
+outlines as vector, their text as text, run by run) and connectors with their arrow heads, where they are anchored; one across a page break
+is cut, its parts on their pages;</li>
+<li>a merged range cut by a page break shows its part on each page, its borders and fill cut at
+the page’s edge;</li>
+<li>the headers and footers of the sheet (left, centre and right sections; the page number and
+count, the sheet’s name, the file’s name, the date (ISO) and time of printing; font, size, bold,
+italic, underline, strike and colour codes; their own first and even pages), at their distances
+from the paper’s edges, scaled with the sheet unless they are set not to be; pictures in them are
+left out;</li>
+<li>a page with nothing to print is left out, as Excel does;</li>
+<li>at most <code>print_max_pages</code> (2,000) pages.</li>
+</ul>
+<p>Conditional formats print as the sheet view draws them, data bars in one colour.</p>
+<p>Not printed: pictures of headers and footers, the conditional formats the sheet view leaves out, comments, the curves of curved connectors
+(drawn straight), text turned by another angle. The text stays text: it can be selected and
+searched.</p>
+<h3 id="as-a-document---pdf-style-document"><a class="header" href="#as-a-document---pdf-style-document">As a document (<code>--pdf-style document</code>)</a></h3>
+<p><code>src/layout/workbook/</code> lays the document out in pages with the
+Word layout engine (<code>src/layout/</code>: line breaking, fonts, tables, pages, krilla), not with TeX:
+<code>src/layout/workbook/</code> turns the blocks into the engine’s formatted document (<code>FDoc</code>), as the Word
+reader does for a <code>.docx</code>. The look is that of the LaTeX output compiled with LuaLaTeX:</p>
+<ul>
+<li>one sheet after another, each starting with its heading (kept with what follows), page numbers
+at the bottom;</li>
+<li>tables centred, with a heavy rule above and below and a light one under the header (the
+rules the document gives, as in Word and LaTeX); a caption above its table is kept with it;</li>
+<li>the columns are as wide as their text when the table fits the width of the text; otherwise each
+column keeps at least its typical cell (the mean width of its body cells, at most
+<code>typical_cell_max_em</code>, and its widest word, and its header on at most <code>header_max_lines</code>
+lines), the columns that need little more get it, and the long ones share the rest and wrap;</li>
+<li>a table that does not fit is set smaller (from <code>table_size_pt</code> down to <code>min_table_size_pt</code>),
+then on landscape pages (from <code>table_size_pt</code> down again), then in groups of columns that each
+repeat the first column, at <code>min_table_size_pt</code>: no column is ever cut off; the text after a
+turned table stays on its pages until the next heading or float;</li>
+<li>a long table breaks between rows, with its header rows repeated at the top of each page (when
+they take at most <code>max_head_ratio</code> of the page); a table of at most <code>max_unbroken_body_rows</code>
+body rows moves whole to the next page; a row is kept whole unless it is taller than
+<code>max_unsplit_row_ratio</code> of the page, then it breaks between lines;</li>
+<li>at most <code>max_cells</code> (500,000) cells of tables are laid out in one PDF, some 3,000 pages: the
+rows past them are left out, with a paragraph saying how many (laying out takes 2 to 3 KB a
+cell at its peak; the 18,035-row Toronto budget, 144,000 cells, is whole: 420 pages, 4.4 s,
+0.6 GB);</li>
+<li>figures (PNG, JPEG, and SVG pictures and charts drawn as vector) at their size, made smaller to
+fit the text width and <code>figure_max_height_ratio</code> of its height, with their caption;</li>
+<li>the text in a serif font (Liberation Serif, else Times New Roman or another installed serif),
+CJK text in a CJK font (Noto Serif CJK JP, else IPAex/IPA Mincho, Yu Mincho, MS Mincho, Hiragino,
+Noto Sans CJK…), links in blue.</li>
+</ul>
+<p>The page is A4 with 2.5 cm margins, unless the first visible sheet whose print settings
+(<code>pageSetup paperSize</code>) name a known paper (Letter, Legal, Tabloid, Executive, A3, A4, A5, B4, B5)
+asks for another. Every threshold is a field of <code>WorkbookPdfConfig</code> (<code>config.rs</code>):
+<code>Paper::to_pdf_with</code> takes one. The PDF is the same from one run to the next on one computer, but
+depends on the fonts installed, so it has no snapshot: <code>tests/excel.rs</code> checks that every cell and
+the last row of each table are in its text.</p>
+<p>Not done: <code>--content</code> does not apply to either PDF; in the document style, the sheet’s own column
+widths, fonts, colours, borders, number alignment of a cell, and print areas are not used (the look
+is the LaTeX output’s).</p>
+<h2 id="in-the-other-interfaces"><a class="header" href="#in-the-other-interfaces">In the other interfaces</a></h2>
+<ul>
+<li>Rust: <code>Paper::from_bytes_with(data, &amp;ExcelConfig { header_rows: Some(1), ..Default::default() })</code>;
+<code>Paper::from_bytes</code> reads a workbook with the default <code>ExcelConfig</code>. <code>InputFormat::Xlsx</code> is
+<code>"xlsx"</code> by <code>name()</code> and has no pages; <code>Paper::to_pdf</code> prints it as Excel does, <code>to_pdf_with</code> and a
+<code>WorkbookPdfConfig</code> with <code>style: WorkbookPdfStyle::Document</code> lays it out as a document.</li>
+<li>Python: <code>header_rows=</code> on <code>convert</code>, <code>convert_all</code>, <code>to_docx</code>, <code>to_markdown</code>, <code>to_json</code>,
+<code>to_latex</code>, <code>to_epub</code>, <code>to_chunks</code> and <code>analyze</code>.</li>
+</ul>
+<h2 id="tests-and-corpus"><a class="header" href="#tests-and-corpus">Tests and corpus</a></h2>
+<ul>
+<li><code>tests/excel.rs</code>: <code>tests/data/excel/sample.xlsx</code>, saved by LibreOffice from the hand-written
+<code>sample.fods</code> (sheets with a captioned table and a note, a merged header, dates and currency, two
+tables, a form, links, frozen header rows, a hidden sheet), is read and written to every
+format; the snapshot is <code>tests/data/snapshots/excel-sample.txt</code>. To make the workbook again:
+<code>soffice --headless --convert-to xlsx --outdir tests/data/excel tests/data/excel/sample.fods</code>.</li>
+<li><code>tests/data/excel-corpus.tsv</code>: public workbooks (statistics offices, regulators, companies,
+Japanese government forms, templates) to try the reader on; downloaded
+(<code>scripts/fetch-excel-corpus.sh</code>), never committed.</li>
+<li><code>scripts/excel-report.py DIR... [--out FILE]</code> converts every workbook found to JSON and writes a
+TSV, one line per sheet: the file, the sheet, its tables, the header rows of each table and its
+paragraphs. Run it before and after a change of the header or region rules, on the corpus, and
+compare the two reports. It does not say yet where each header came from (the file’s
+declaration, the types of the columns, or the default of one row): that needs the reader to
+record it, a follow-up.</li>
+</ul>
+<h2 id="left-out"><a class="header" href="#left-out">Left out</a></h2>
+<p>Excel 97–2003 (<code>.xls</code>), <code>.ods</code> and <code>.csv</code> files; pivot tables, comments, conditional formatting,
+cell colours and form controls; recomputing formulas (a chart shows the values its part caches);
+rebuilding the look of a form drawn on a grid; pictures placed in cells shown inside their table
+cell (they follow the table); the data labels of area, radar and scatter charts.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="guide/input-excel.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="guide/input-powerpoint.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="guide/input-excel.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="guide/input-powerpoint.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

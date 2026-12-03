@@ -1,0 +1,632 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Possible improvements - kakemono</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Points that were measured but not fixed yet, with the numbers and the options considered, so they can be taken up later.">
+        <link rel="canonical" href="https://iamcaominhtien.github.io/kakemono/IMPROVEMENTS.html">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="kakemono">
+        <meta property="og:title" content="Possible improvements - kakemono">
+        <meta property="og:description" content="Points that were measured but not fixed yet, with the numbers and the options considered, so they can be taken up later.">
+        <meta property="og:url" content="https://iamcaominhtien.github.io/kakemono/IMPROVEMENTS.html">
+        <meta property="og:image" content="https://iamcaominhtien.github.io/kakemono/assets/logo-256.png">
+        <meta name="twitter:card" content="summary">
+        <meta name="google-site-verification" content="LNzWgFOMCpRb9bcbs_Q6Zno4CYbfP0jZF7qOS9DK-YM">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-eb4d0dbe.svg">
+        <link rel="shortcut icon" href="favicon-d1790956.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/custom-a93f0673.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "light";
+            window.path_to_searchindex_js = "searchindex-556cfd6b.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-42850878.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">kakemono</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/iamcaominhtien/kakemono" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="possible-improvements-not-done-yet"><a class="header" href="#possible-improvements-not-done-yet">Possible improvements (not done yet)</a></h1>
+<p>Notes on points that were measured or found but not fixed, with the numbers and the options
+considered, so we can come back to them later.</p>
+<h2 id="1-photos-are-compressed-twice-in-hard--hard-95"><a class="header" href="#1-photos-are-compressed-twice-in-hard--hard-95">1. Photos are compressed twice in <code>hard</code> / <code>hard-95</code></a></h2>
+<p><strong>Current state.</strong> The page background of <code>hard</code> and <code>hard-95</code> is an SVG drawn by the <code>hayro-svg</code>
+library. The library decodes every image in the PDF to pixels and writes it back as PNG (safe for
+every image format, color space and transparency mask in PDF). Because PNGs of photos are very
+large, <code>compact_images</code> in <code>src/pdf/render.rs</code> decodes the large PNGs again and compresses them to
+JPEG (quality 88, longest side at most 2600 px). The result: an image that is already a JPEG in the
+PDF gets JPEG-compressed a second time, and goes through the loop
+JPEG → pixels → PNG → pixels → JPEG.</p>
+<p><strong>Numbers</strong> (Faster R-CNN paper, 1506.01497, measured with callgrind, one thread): about 70% of the
+<code>hard-95</code> convert time goes into this loop: PNG encoding in the library ≈ 12%, PNG decoding ≈ 16%,
+JPEG encoding ≈ 40%. Time: 2.4 s (1 thread), 1.2 s (4 threads); <code>medium</code>/<code>friendly</code> take only
+0.7–0.8 s.</p>
+<p>Number of images that could keep their original JPEG (JPEG, RGB or gray, no transparency mask):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Paper</th><th>Eligible images / total</th></tr>
+</thead>
+<tbody>
+<tr><td>Faster R-CNN (1506.01497)</td><td>about 520 / 681</td></tr>
+<tr><td>ViT (2010.11929)</td><td>254 / 304</td></tr>
+<tr><td>GPT-4 (2303.08774)</td><td>7 / 13</td></tr>
+<tr><td>BERT (1810.04805)</td><td>0 / 68 (all JPEG images have a transparency mask)</td></tr>
+<tr><td>Attention, Adam, ResNet, LIGO</td><td>no JPEG images</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Why we cannot do it from outside the library.</strong> <code>hayro-svg</code> does not expose its image drawing
+(<code>SvgRenderer</code> is an internal type, and images are decoded before they reach any place we can hook
+into). <code>hayro-interpret</code> does let us get the raw data: <code>RasterImage::stream()</code>.</p>
+<p><strong>Options:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>Approach</th><th>Patch the library?</th><th>Pros</th><th>Cons</th></tr>
+</thead>
+<tbody>
+<tr><td>A</td><td>Use a faster JPEG encoder for the recompression step</td><td>No</td><td>Estimated 20–30% faster on image-heavy papers</td><td>Still compresses twice</td></tr>
+<tr><td>B</td><td>Before drawing, replace each JPEG image in the PDF with a 1-pixel image that carries an ID (using an incremental update), draw the SVG, then swap the original JPEG back in</td><td>No</td><td>Close to D</td><td>Complex, fragile with unusual PDFs, hard to maintain</td></tr>
+<tr><td>C</td><td>Send hayro a pull request: an option to embed the original JPEG when possible</td><td>No (fix goes upstream)</td><td>Cleanest</td><td>Depends on whether they accept it</td></tr>
+<tr><td>D</td><td>Copy <code>hayro-svg</code> into the repo (<code>[patch.crates-io]</code>), change about 30 lines in <code>draw_image</code></td><td>Yes</td><td>Fast, images identical to the PDF, smaller files</td><td>Must reapply the patch on every hayro upgrade</td></tr>
+</tbody>
+</table>
+</div>
+<p>The license of <code>hayro-svg</code> is <code>Apache-2.0 OR MIT</code>, so D is allowed if we keep the copyright notice,
+include <code>LICENSE-MIT</code>/<code>LICENSE-APACHE</code> and state clearly which files were changed.</p>
+<p>Two trade-offs apply to every way of embedding the original JPEG: colors may shift very slightly when
+the PDF attaches an ICC color profile to the image (browsers ignore that profile); CMYK JPEGs must be
+excluded (browsers often show wrong colors).</p>
+<p><strong>Current decision:</strong> leave as is. Preferred direction when we come back: A + C.</p>
+<h2 id="2-parallelism-is-incomplete"><a class="header" href="#2-parallelism-is-incomplete">2. Parallelism is incomplete</a></h2>
+<p><code>-j/--jobs</code> runs page reading, line building and page/image drawing in parallel. The rest of the
+layout analysis and HTML building still run on one thread, so on 4 cores the speedup is only
+about 2.5x (see section 10). A paper with a few image-heavy
+pages has uneven load (one thread takes the heaviest page).</p>
+<h2 id="3-printing-pages-whose-size-differs-from-the-paper"><a class="header" href="#3-printing-pages-whose-size-differs-from-the-paper">3. Printing pages whose size differs from the paper</a></h2>
+<p>When printing <code>hard</code>/<code>hard-95</code> (Ctrl+P), each page is stretched to the paper width. A page with a
+narrower aspect ratio than Letter (for example Faster R-CNN, 567 × 774 pt) is taller than the sheet,
+so it spills onto the next sheet: 14 pages become 28 sheets. Fix: in <code>@media print</code>, limit the page
+by height as well, or set <code>@page { size: &lt;PDF page size&gt; }</code>.</p>
+<h2 id="4-leftovers-in-hard-95"><a class="header" href="#4-leftovers-in-hard-95">4. Leftovers in <code>hard-95</code></a></h2>
+<ul>
+<li>The ViT paper (2010.11929) still has about 2381 characters left in the background image instead of
+being HTML text; the cause has not been investigated. Other papers: BERT 0, LIGO 3, Attention 85,
+Faster R-CNN 188.</li>
+<li>Some lines placed by position (<code>.pl</code>) do not yet match the original width (Adam 49 lines, ViT 36
+lines).</li>
+</ul>
+<h2 id="5-medium--friendly"><a class="header" href="#5-medium--friendly">5. <code>medium</code> / <code>friendly</code></a></h2>
+<ul>
+<li>Display equations whose structure cannot be rebuilt stay images (about 7% of them, see section 8).</li>
+</ul>
+<h2 id="6-very-long-documents-about-1000-pages"><a class="header" href="#6-very-long-documents-about-1000-pages">6. Very long documents (about 1000 pages)</a></h2>
+<p>Tested with “Dive into Deep Learning” (arXiv 2106.11342, 1185 pages, 39.5 MB PDF), on a 4 vCPU
+machine:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Mode</th><th>4 threads</th><th>1 thread</th><th>Peak RAM</th><th>Output file</th><th>Open in Chromium</th></tr>
+</thead>
+<tbody>
+<tr><td><code>friendly</code></td><td>7.9 s</td><td>20.5 s</td><td>0.9–1.1 GB</td><td>105 MB</td><td>5.4 s</td></tr>
+<tr><td><code>medium</code></td><td>7.5 s</td><td>–</td><td>1.1 GB</td><td>105 MB</td><td>–</td></tr>
+<tr><td><code>hard-95</code></td><td>10.9 s</td><td>25.1 s</td><td>1.0–1.2 GB</td><td>142 MB</td><td>9.7 s</td></tr>
+<tr><td><code>hard</code></td><td>10.3 s</td><td>–</td><td>1.7 GB</td><td>481 MB</td><td>13.7 s</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>RAM:</strong> (since about halved, see section 10) reading and analysis alone need about 900 MB,
+because all characters of all pages are kept in memory at once (each character is a struct with its own <code>String</code>). Possible fixes: a more
+compact character representation; drop the raw page data right after the lines are built; write the
+HTML to the file in pieces instead of holding the whole string.</li>
+<li><strong>Opening the file:</strong> an HTML file of 100–500 MB opens slowly (5–14 s). Possible fix: split a long
+document into several files by chapter, with a table of contents.</li>
+</ul>
+<h2 id="7-batch-processing"><a class="header" href="#7-batch-processing">7. Batch processing</a></h2>
+<ul>
+<li>There is no command for processing many documents. For now you need an outside script, for example
+<code>ls *.pdf | xargs -P 2 -I{} kakemono convert {} -m hard-95 -j 1 -o out/</code>.
+We should add a <code>batch</code> command: run N documents in parallel, skip documents that are already done,
+log errors.</li>
+<li>Downloads from arXiv are not rate-limited. arXiv asks automated tools to download slowly (their API
+guidelines say about 1 request every 3 seconds); downloading thousands of papers in a row may get
+blocked. We need to add rate limiting, or use arXiv’s bulk data store.</li>
+</ul>
+<h2 id="8-formulas-rebuilt-as-mathml-from-pdfs"><a class="header" href="#8-formulas-rebuilt-as-mathml-from-pdfs">8. Formulas rebuilt as MathML from PDFs</a></h2>
+<p><strong>Current state.</strong> On 73 arXiv papers, 2607 of 2822 display formulas are written as MathML. They
+were checked by overlaying each MathML rendering on the picture of the formula (see “How to measure”
+below): 31 formulas score under 0.5 (from 106 before the fixes of that work), median 0.917.</p>
+<p><strong>Errors seen but not fixed:</strong></p>
+<ul>
+<li><code>\underbrace</code> and brace pieces (<code>⎪</code>) are not supported (the formula stays a picture).</li>
+<li><code>argmin</code> with a long limit under it: part of the limit is read as a subscript.</li>
+<li>A <code>∑</code> limit merged with text next to it.</li>
+<li>A hyphen in a word inside a formula (<code>log-sum-exp</code>) is read as a minus sign.</li>
+<li>Short explanation lines (<code>where m̃ = m + max{sᵢ}</code>, <code>when z = g(…)</code>) still join the display above
+them: they have too few sentence words (the rule needs four) to be told from a formula.</li>
+<li>Inline fractions in a sentence: the numerators are given back to the sentence, but their text is
+interleaved with the denominators (<code>v1/2 αt,t i</code>).</li>
+<li>The picture of some formulas is cropped too tightly (the top of the formula is cut).</li>
+</ul>
+<p><strong>How to measure (scripts kept outside the repository).</strong> Convert many papers twice, with
+<code>--equations mathml</code> and with <code>--equations image</code> (<code>medium</code>, <code>--images files</code>). Pair the
+equations of the two outputs by order. Take a screenshot of each <code>&lt;math&gt;</code> in Chromium with the
+embedded math font at 20 px, crop the ink of both pictures, scale the screenshot to the box of the
+picture, and score how much ink of each is covered by ink of the other, with each 40 px tile
+allowed to shift ±30 px sideways and ±4 px vertically (spacing drifts; misplaced scripts do not).
+Sort by score, look at the worst, fix by kind of error, run again and compare with the previous
+run by picture (only formulas whose MathML changed need new screenshots). Pairing breaks when the
+number of equation blocks changes, so pictures must be rebuilt in the same run.</p>
+<h2 id="9-formulas-from-pictures-kakemono-formula"><a class="header" href="#9-formulas-from-pictures-kakemono-formula">9. Formulas from pictures (<code>kakemono formula</code>)</a></h2>
+<p><strong>Current state.</strong> Experimental. The ink of the picture is cut into pieces and each is compared
+with glyphs of the TeX fonts (Computer Modern at 10/7/5 pt, AMS fonts, <code>dsfont</code>, <code>rsfs</code>), then the
+glyphs go through the same builder as formulas of PDFs. On the 2607 formula pictures of 73 papers
+(the answer being the MathML rebuilt from the PDF text): 58% read, 30% give exactly the same text,
+93% of the characters of the pictures read are right. Steps that made a difference: shapes from the
+grey level of pixels; boxes from the dark core of the ink (the anti-aliased edge shifted thin
+glyphs); templates from the real TeX fonts at their optical sizes (from 44%/22% with Latin Modern);
+advance boxes from the font metrics; size of flat symbols (<code>=</code>, <code>→</code>) from their width.</p>
+<p><strong>Confidence.</strong> Each reading has a confidence (likeness of its least sure glyph, lead over the
+best other glyph; <code>formula --scores</code>). It does not separate right from wrong readings yet: with
+thresholds chosen on half the papers for 95%, the other half gets 77% at 5% of the pictures; for
+80%, 74% at 19%. So no threshold is applied. The goal was 95% right among the readings given.</p>
+<p><strong>Most frequent misreadings:</strong> <code>|</code> read as <code>]</code> (56), comma read as <code>.</code> (51) or <code>′</code> (40), <code>D</code> as
+<code>𝒟</code> (42), <code>.</code> as <code>·</code> (37), <code>F</code> as <code>Γ</code> (25), <code>1</code> as <code>I</code> (25), <code>)</code> as <code>⟩</code> (18), <code>f</code> as <code>∫</code> (17). The
+paper 1303.5113 (Fraktur, unusual symbols) makes up much of the unread pictures. Pictures in other
+fonts (Times, as in the LIGO paper) are not read.</p>
+<p><strong>Ideas, not done:</strong></p>
+<ul>
+<li>Tell <code>|</code> from <code>]</code> by the rows of the piece: a straight stroke has rows of equal width centred at
+the same place. A first try made <code>;</code> and <code>]</code> read as <code>!</code>, and was dropped.</li>
+<li>Use context more: <code>1</code> against <code>I</code>, <code>D</code> against <code>𝒟</code> by the letters around them; a comma on the
+baseline after a subscript.</li>
+<li>A stronger confidence: draw the glyphs read at their place and compare with the picture, or
+render the MathML and overlay it on the picture (as in section 8, which needs a browser).</li>
+<li>For pictures not set in TeX fonts, a learned model (pix2tex, Texify) would do better than
+templates.</li>
+</ul>
+<p><strong>How to measure (scripts kept outside the repository).</strong> Run <code>kakemono formula</code> on the
+equation pictures of the papers of section 8 (several pictures per call; one line per picture),
+compare the text of the <code>mi</code>/<code>mn</code>/<code>mo</code> elements with that of the MathML from the PDF, counting
+look-alikes as equal (<code>∆</code>/<code>Δ</code>, <code>φ</code>/<code>ϕ</code>, <code>‖</code>/<code>||</code>), and list the confusions of readings of the
+same length.</p>
+<h2 id="10-benchmark-november-2026-and-leads-for-speed-and-memory"><a class="header" href="#10-benchmark-november-2026-and-leads-for-speed-and-memory">10. Benchmark (November 2026) and leads for speed and memory</a></h2>
+<p>Measured with <code>scripts/benchmark.py</code> (release build) on a 4-core Xeon at 2.1 GHz with 16 GB of RAM.
+Inputs: the 8 test papers, three books (Pride and Prejudice, The Great Gatsby, Think Python 2),
+“Mathematics for Machine Learning” (<code>mml</code>, 417 pages), “Dive into Deep Learning” (<code>d2l</code>, 1151
+pages) and <code>d2l</code> joined to itself with <code>pdfunite</code> (<code>d2l-x2</code>, 2302 pages, 93 MB) as a stress test.
+To run it again:</p>
+<pre><code class="language-bash">scripts/benchmark.py formats tests/data/*.pdf book.pdf --formats friendly,medium,hard,hard-95,epub,docx,md,tex --csv
+scripts/benchmark.py threads big.pdf
+scripts/benchmark.py concurrent paper.pdf --max 32 --jobs 1
+</code></pre>
+<h3 id="one-file-at-a-time-default--j-ie-4-threads"><a class="header" href="#one-file-at-a-time-default--j-ie-4-threads">One file at a time (default <code>-j</code>, i.e. 4 threads)</a></h3>
+<p>Wall time / peak resident memory. “Analysis” is the time the CLI reports for reading and analysis;
+the rest is rendering and writing.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>PDF</th><th style="text-align: right">Pages</th><th style="text-align: right">Analysis</th><th>friendly</th><th>epub</th><th>docx</th><th>md / tex</th><th>hard</th><th>hard-95</th></tr>
+</thead>
+<tbody>
+<tr><td>Adam (1412.6980)</td><td style="text-align: right">15</td><td style="text-align: right">0.14 s</td><td>0.22 s / 54 MB</td><td>0.38 s / 86 MB</td><td>0.31 s / 57 MB</td><td>0.2 s / 57 MB</td><td>0.2 s / 48 MB</td><td>0.22 s / 44 MB</td></tr>
+<tr><td>Faster R-CNN (1506.01497)</td><td style="text-align: right">14</td><td style="text-align: right">0.25 s</td><td>0.64 s / 101 MB</td><td>0.6 s / 112 MB</td><td>0.59 s / 103 MB</td><td>0.6 s / 103 MB</td><td>1.5 s / 159 MB</td><td>1.68 s / 158 MB</td></tr>
+<tr><td>Attention (1706.03762)</td><td style="text-align: right">15</td><td style="text-align: right">0.13 s</td><td>0.39 s / 91 MB</td><td>0.38 s / 119 MB</td><td>0.41 s / 88 MB</td><td>0.43 s / 89 MB</td><td>0.21 s / 77 MB</td><td>0.24 s / 79 MB</td></tr>
+<tr><td>GPT-4 (2303.08774)</td><td style="text-align: right">100</td><td style="text-align: right">0.85 s</td><td>1.32 s / 239 MB</td><td>1.34 s / 250 MB</td><td>1.3 s / 240 MB</td><td>1.2 s / 240 MB</td><td>1.3 s / 209 MB</td><td>1.34 s / 163 MB</td></tr>
+<tr><td>Gatsby</td><td style="text-align: right">193</td><td style="text-align: right">0.63 s</td><td>0.69 s / 113 MB</td><td>0.72 s / 124 MB</td><td>0.71 s / 111 MB</td><td>0.72 s / 111 MB</td><td>0.87 s / 175 MB</td><td>1.01 s / 113 MB</td></tr>
+<tr><td>Pride and Prejudice</td><td style="text-align: right">479</td><td style="text-align: right">1.7 s</td><td>1.91 s / 248 MB</td><td>1.89 s / 260 MB</td><td>1.84 s / 247 MB</td><td>1.74 s / 247 MB</td><td>2.71 s / 418 MB</td><td>2.64 s / 254 MB</td></tr>
+<tr><td>Think Python 2</td><td style="text-align: right">244</td><td style="text-align: right">1.1 s</td><td>1.22 s / 194 MB</td><td>1.4 s / 225 MB</td><td>1.13 s / 191 MB</td><td>1.2 s / 189 MB</td><td>1.71 s / 291 MB</td><td>1.81 s / 196 MB</td></tr>
+<tr><td>mml</td><td style="text-align: right">417</td><td style="text-align: right">2.9 s</td><td>3.94 s / 509 MB</td><td>5.02 s / 533 MB</td><td>4.04 s / 515 MB</td><td>4.05 s / 483 MB</td><td>5.15 s / 794 MB</td><td>6.05 s / 651 MB</td></tr>
+<tr><td>d2l</td><td style="text-align: right">1151</td><td style="text-align: right">8.1 s</td><td>10.18 s / 1.20 GB</td><td>10.99 s / 1.24 GB</td><td>10.7 s / 1.24 GB</td><td>10.45 s / 1.14 GB</td><td>12.73 s / 1.76 GB</td><td>13.37 s / 1.36 GB</td></tr>
+<tr><td>d2l-x2</td><td style="text-align: right">2302</td><td style="text-align: right">20.3 s</td><td>24.44 s / 2.36 GB</td><td>26.12 s / 2.36 GB</td><td>25.5 s / 2.40 GB</td><td>25 s / 2.23 GB</td><td>30.42 s / 3.45 GB</td><td>33.34 s / 2.58 GB</td></tr>
+</tbody>
+</table>
+</div>
+<p>The full table (every paper, CPU share, output size) is printed by the <code>formats</code> experiment.</p>
+<h3 id="threads-for-one-file--j-friendly"><a class="header" href="#threads-for-one-file--j-friendly">Threads for one file (<code>-j</code>, <code>friendly</code>)</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>PDF</th><th>-j 1</th><th>-j 2</th><th>-j 4</th></tr>
+</thead>
+<tbody>
+<tr><td>GPT-4, 100 pages</td><td>2.33 s (analysis 0.99 s), 143 MB</td><td>1.57 s (×1.48)</td><td>1.30 s (×1.79, analysis 0.87 s), 257 MB</td></tr>
+<tr><td>d2l, 1151 pages</td><td>17.2 s (analysis 9.4 s), 0.92 GB</td><td>12.5 s (×1.38)</td><td>10.3 s (×1.68, analysis 8.0 s), 1.21 GB</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="several-files-at-once-friendly"><a class="header" href="#several-files-at-once-friendly">Several files at once (<code>friendly</code>)</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>PDF</th><th style="text-align: right">At once</th><th><code>-j</code> each</th><th style="text-align: right">Total</th><th>Throughput</th><th style="text-align: right">Memory of the machine</th></tr>
+</thead>
+<tbody>
+<tr><td>Attention, 15 pages</td><td style="text-align: right">1 / 4 / 8 / 16 / 32</td><td>1</td><td style="text-align: right">0.75 / 0.86 / 1.69 / 3.19 / 6.5 s</td><td>80 / 278 / 284 / 301 / 296 files/min</td><td style="text-align: right">~52 MB per process</td></tr>
+<tr><td>Attention, 15 pages</td><td style="text-align: right">1 / 4 / 16</td><td>auto</td><td style="text-align: right">0.45 / 0.96 / 3.5 s</td><td>134 / 249 / 274 files/min</td><td style="text-align: right">~95 MB per process</td></tr>
+<tr><td>d2l, 1151 pages</td><td style="text-align: right">1 / 2 / 4 / 8</td><td>auto</td><td style="text-align: right">11.1 / 12.8 / 17.2 / 35.6 s</td><td>103 / 179 / 268 / 259 pages/s</td><td style="text-align: right">1.2 / 2.1 / 4.4 / 8.9 GB</td></tr>
+<tr><td>d2l-x2, 2302 pages</td><td style="text-align: right">1 / 2 / 4</td><td>auto</td><td style="text-align: right">24.7 / 29.3 / 38.9 s</td><td>93 / 157 / 237 pages/s</td><td style="text-align: right">2.2 / 4.5 / 8.9 GB</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>Throughput stops growing at the number of cores (4); more processes only queue and add memory.</li>
+<li>For many small files, one process per core with <code>-j 1</code> is best (~300 papers a minute on 4 cores).</li>
+<li>16 GB holds about 12 conversions of a 1000-page book at once, but on 4 cores more than 4 bring
+nothing.</li>
+</ul>
+<h3 id="done-after-this-benchmark"><a class="header" href="#done-after-this-benchmark">Done after this benchmark</a></h3>
+<p>Measured on a 4-vCPU cloud machine (slower than the Xeon above, and noisy: each number is the best
+of two runs, old and new build alternating). <code>d2l</code> is the 1185-page version of the book (39.5 MB),
+<code>d2l-x2</code> the same joined to itself (2370 pages). Every output stays byte for byte the same (the
+snapshots did not change).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>PDF, mode</th><th>Before</th><th>After</th></tr>
+</thead>
+<tbody>
+<tr><td>d2l, <code>friendly</code></td><td>10.6 s / 1.20 GB</td><td>6.3 s / 645 MB</td></tr>
+<tr><td>d2l-x2, <code>friendly</code></td><td>25.3 s / 2.32 GB</td><td>13.1 s / 1.24 GB</td></tr>
+<tr><td>d2l, <code>hard</code></td><td>13.6 s / 1.73 GB</td><td>8.9 s / 1.28 GB</td></tr>
+<tr><td>d2l, <code>friendly</code>, <code>-j 1</code></td><td>18.8 s / 919 MB</td><td>16.6 s / 574 MB</td></tr>
+<tr><td>GPT-4, <code>friendly</code></td><td>1.33 s / 245 MB</td><td>0.93 s / 208 MB</td></tr>
+<tr><td>Attention, <code>friendly</code></td><td>0.43 s / 95 MB</td><td>0.39 s / 78 MB</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>
+<p><strong>The super-linear part was <code>fit_equation_crops</code></strong> (<code>analysis/crops.rs</code>), not the stages
+suspected below: for each page it went through every line of every block of the document to
+find the glyphs of that page (3.3 s on d2l, 9.9 s on d2l-x2). The blocks of each page are now
+indexed once (0.08 s and 0.15 s). Time per page is now the same for d2l and d2l-x2.</p>
+</li>
+<li>
+<p><strong>Lines are built on <code>-j</code> threads</strong> (<code>build_lines</code>, <code>join_math_letters</code>, <code>take_ruby</code>: 3.1 s
+on one thread, 0.9 s on four), each worker freeing the raw glyphs of its page.</p>
+</li>
+<li>
+<p><strong>The lines of a page are dropped once it is laid out</strong>: its blocks hold copies of the lines
+they need, and the later stages only read the page’s line count and its glyphs per math font.</p>
+</li>
+<li>
+<p><strong>mimalloc in the command line.</strong> With glibc, memory freed by another thread than the one that
+allocated it stays reserved: dropping the lines built on the workers gave nothing back
+(<code>MALLOC_ARENA_MAX=1</code> showed the gain, at twice the time). mimalloc v2 with an immediate purge
+(<code>purge_delay</code> 0, set in <code>main.rs</code>) gives the memory back and is faster. mimalloc v3, or v2
+with its default delay, made small papers take up to three times the memory of glibc.</p>
+</li>
+<li>
+<p><strong>The HTML is written as its pictures are drawn</strong> (<code>Paper::write_html</code>, used by the command
+line). Before, every picture was drawn into memory, then the whole page was built as one more
+string: <code>hard</code> on d2l held 348 MB of page pictures and a 472 MB page at once. Now the workers
+draw at most 4 pictures per thread ahead of the one the HTML is written up to
+(<code>parallel::map_ordered</code>), and the page goes straight to the file. Peak memory of d2l with
+4 threads: <code>hard</code> 1.31 GB → 640 MB, <code>hard-95</code> 877 → 680 MB, <code>friendly</code> 656 → 582 MB; the time
+does not change. Markdown, LaTeX and EPUB draw their pictures the same way, but still build
+their output in memory.</p>
+</li>
+</ul>
+<p>Where the time of d2l goes now (4 threads, analysis 3.6 s of 6.3 s): reading the PDF 0.45 s,
+lines 0.85 s, furniture 0.5 s, floats/reading order/blocks 0.75 s (one thread), classification
+0.3 s, building the document 0.4 s, then 2.3 s of rendering.</p>
+<h3 id="the-benchmark-again-v090-against-these-changes"><a class="header" href="#the-benchmark-again-v090-against-these-changes">The benchmark again: v0.9.0 against these changes</a></h3>
+<p>The three experiments of <code>scripts/benchmark.py</code>, run with the v0.9.0 binary and then with the new
+one, on the same 4-vCPU cloud machine (16 GB), one run each: differences of 0.1–0.2 s on the
+papers are noise. Wall time / peak resident memory, v0.9.0 → now:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>PDF</th><th style="text-align: right">Pages</th><th>friendly</th><th>hard</th><th>hard-95</th><th>epub</th><th>docx</th><th>md</th></tr>
+</thead>
+<tbody>
+<tr><td>GPT-4</td><td style="text-align: right">100</td><td>1.86 → 1.06 s / 250 → 203 MB</td><td>1.22 → 1.02 s / 213 → 126 MB</td><td>1.83 → 1.10 s / 170 → 125 MB</td><td>1.89 → 1.13 s / 250 → 235 MB</td><td>1.97 → 0.99 s / 240 → 204 MB</td><td>1.76 → 0.97 s / 238 → 202 MB</td></tr>
+<tr><td>d2l</td><td style="text-align: right">1185</td><td>13.9 → 7.3 s / 1198 → 573 MB</td><td>14.8 → 9.9 s / 1747 → 631 MB</td><td>17.6 → 10.6 s / 1352 → 655 MB</td><td>13.3 → 8.2 s / 1232 → 894 MB</td><td>13.3 → 7.1 s / 1234 → 633 MB</td><td>12.6 → 6.8 s / 1138 → 615 MB</td></tr>
+<tr><td>d2l-x2</td><td style="text-align: right">2370</td><td>30.1 → 13.8 s / 2328 → 1020 MB</td><td>35.1 → 19.9 s / 3426 → 1089 MB</td><td>39.2 → 24.5 s / 2505 → 1170 MB</td><td>28.5 → 16.2 s / 2332 → 1712 MB</td><td>29.5 → 13.5 s / 2370 → 1232 MB</td><td>28.7 → 14.1 s / 2196 → 1099 MB</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>All 80 conversions (the 8 test papers, d2l and d2l-x2, in the 8 formats): 400 s → 227 s.
+Summed over the 8 formats: d2l-x2 1.9× faster, d2l 1.7×, GPT-4 1.6×, the 15-page papers
+1.05–1.5×. The memory of the papers stays within about 10 MB of v0.9.0.</li>
+<li><code>medium</code> and <code>tex</code> are like <code>md</code> (d2l: 7.7 s / 564 MB and 7.2 s / 611 MB).</li>
+<li>EPUB now takes the most memory (894 MB on d2l): the book and the Word document are still built
+in memory, not written as they are drawn like the HTML.</li>
+</ul>
+<p>Threads for one file (d2l, <code>friendly</code>):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Build</th><th><code>-j 1</code></th><th><code>-j 2</code></th><th><code>-j 4</code></th><th>Speedup at <code>-j 4</code></th></tr>
+</thead>
+<tbody>
+<tr><td>v0.9.0</td><td>22.9 s / 912 MB</td><td>15.4 s</td><td>12.2 s / 1203 MB</td><td>1.87×</td></tr>
+<tr><td>now</td><td>16.9 s / 499 MB</td><td>11.0 s</td><td>6.9 s / 572 MB</td><td>2.44×</td></tr>
+</tbody>
+</table>
+</div>
+<p>Several files at once:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>v0.9.0</th><th>now</th></tr>
+</thead>
+<tbody>
+<tr><td>Attention, 4 processes with <code>-j 1</code></td><td>207 papers a minute</td><td>283 papers a minute</td></tr>
+<tr><td>Attention, 8 processes with <code>-j 1</code></td><td>264 papers a minute</td><td>295 papers a minute</td></tr>
+<tr><td>d2l, 4 at once (default <code>-j</code>)</td><td>21.8 s, 4.4 GB</td><td>18.6 s, 3.1 GB</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>A small machine:</strong> one core (<code>taskset -c 0</code>) and a hard limit of 512 MB without swap (a cgroup
+v1 memory limit: past it, the kernel kills the process).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>PDF</th><th><code>friendly</code></th><th><code>hard</code></th></tr>
+</thead>
+<tbody>
+<tr><td>Attention, GPT-4</td><td>both builds</td><td>both builds</td></tr>
+<tr><td>d2l (1185 pages)</td><td>v0.9.0 killed; now done in 18.4 s</td><td>both killed</td></tr>
+<tr><td>d2l-x2 (2370 pages)</td><td>both killed</td><td>both killed</td></tr>
+</tbody>
+</table>
+</div>
+<p>A 1000-page book in <code>friendly</code> now fits in 512 MB, but only just; longer books, and <code>hard</code>, do
+not yet. The leads below on memory (glyphs kept in the <code>Document</code>, EPUB and Word written as they
+are drawn, a memory limit with glyphs written to a temporary file) are what is still needed.</p>
+<h3 id="leads-not-done-yet"><a class="header" href="#leads-not-done-yet">Leads (not done yet)</a></h3>
+<ul>
+<li><strong>Drawing the pictures is the rendering.</strong> Writing the HTML of d2l takes 0.15 s; drawing its
+651 pictures takes 9.4 s on one thread (2.4 s on four): 5.1 s to rasterize, 3.0 s to compress
+the PNGs with the <code>png</code> crate’s default (<code>Balanced</code>) level, the rest to try JPEG for photos.
+The <code>Fast</code> level (fdeflate) compresses the same PNGs in 0.75 s, but they are 28% larger
+(59 MB instead of 46 MB); <code>High</code> takes 26 s for 9% less. The default stays <code>Balanced</code>, since
+a file is converted once and read many times; <code>--png-compression fast</code> (<code>Paper:: with_png_compression</code>) is there for converting many documents on a slow machine: d2l in
+<code>friendly</code> on one thread takes 14.8 s instead of 18.3 s, for an HTML file of 70.7 MB instead of
+55.3 MB. A few more photographs become JPEG with it, since the JPEG is compared with a larger
+PNG. Page backgrounds drawn through resvg (an SVG too large to keep) still use its own encoder.</li>
+<li><strong>The rest of the per-page analysis</strong> (<code>layout_page</code>: floats, reading order, blocks; 0.75 s on
+d2l) could run on <code>-j</code> threads like the lines; only the document-wide passes need one thread.</li>
+<li><strong>EPUB and Word built in memory.</strong> They draw their pictures a few at a time like the HTML, but
+build the whole book or document (and its ZIP) in memory before writing it: EPUB takes 894 MB
+on d2l against 573 MB for <code>friendly</code>. Writing the ZIP entries to the file as they are made
+(with data descriptors, and ZIP64 past 4 GB) would bring them to the level of the HTML.</li>
+<li><strong>Memory of the analysis</strong> is now most of the peak. The <code>Document</code> of d2l holds 1.9 million
+glyphs (<code>Block.lines</code>, <code>inner_lines</code>, <code>loose</code>), which only <code>hard</code>/<code>hard-95</code> read: about 250 of
+its 463 MB (one thread), about 107 bytes a glyph with its <code>String</code>. A compact glyph type, and a <code>Document</code> without glyphs for the
+reflowed outputs, are the next steps; <code>model::Line</code> is public API, so this needs care.</li>
+<li><strong>Machines with little memory</strong> (for example 512 MB, one core) and documents of any size: a
+memory limit (<code>--memory-limit</code>, detected from cgroups and the free memory when not given) that
+picks fewer threads, streamed output and, as a last resort, glyphs of finished pages written
+to a temporary file. Splitting the analysis into chunks of pages was considered and set aside:
+several passes are document-wide (the vocabulary used to remove hyphens, heading levels from
+the table of contents, paragraphs that run over several pages), so chunks could not give the
+same output.</li>
+<li><strong>EPUB on mml is 1.1 s slower than <code>friendly</code></strong> (5.0 s vs 3.9 s): probably the pictures drawn for
+formulas wider than <code>max_math_width_em</code>. Worth checking with a profile.</li>
+<li><strong><code>hard</code> / <code>hard-95</code> on photo-heavy papers</strong> (Faster R-CNN: 1.5–1.7 s vs 0.6 s): the double image
+compression of section 1.</li>
+<li><strong>Batch command</strong> (section 7): the numbers above give its default, one process per core with
+<code>-j 1</code>; with a memory limit it should also run no more processes than fit in memory.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="guide/performance.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ARCHITECTURE.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="guide/performance.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ARCHITECTURE.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

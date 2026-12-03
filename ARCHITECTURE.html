@@ -1,0 +1,421 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>kakemono architecture: the conversion pipeline</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="How kakemono works: the pipeline from a PDF, Word, Excel, PowerPoint, EPUB or web page to a Document, then to each output, and the coding conventions.">
+        <link rel="canonical" href="https://iamcaominhtien.github.io/kakemono/ARCHITECTURE.html">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="kakemono">
+        <meta property="og:title" content="kakemono architecture: the conversion pipeline">
+        <meta property="og:description" content="How kakemono works: the pipeline from a PDF, Word, Excel, PowerPoint, EPUB or web page to a Document, then to each output, and the coding conventions.">
+        <meta property="og:url" content="https://iamcaominhtien.github.io/kakemono/ARCHITECTURE.html">
+        <meta property="og:image" content="https://iamcaominhtien.github.io/kakemono/assets/logo-256.png">
+        <meta name="twitter:card" content="summary">
+        <meta name="google-site-verification" content="LNzWgFOMCpRb9bcbs_Q6Zno4CYbfP0jZF7qOS9DK-YM">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-eb4d0dbe.svg">
+        <link rel="shortcut icon" href="favicon-d1790956.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/custom-a93f0673.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "light";
+            window.path_to_searchindex_js = "searchindex-556cfd6b.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-42850878.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">kakemono</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/iamcaominhtien/kakemono" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="architecture"><a class="header" href="#architecture">Architecture</a></h1>
+<p><code>kakemono</code> is a <strong>pipeline</strong>: a PDF passes through a chain of stages. Each stage takes one clearly
+defined form of data and returns the next. The analysis side (PDF → <code>Document</code>) and the output side
+(<code>Document</code> → HTML, Word, Markdown, LaTeX, Typst, EPUB, JSON or chunks) meet at exactly one place: the <code>Document</code> model in <code>model</code>.
+A Word document (<code>.docx</code>, <code>.doc</code>), an Excel workbook (<code>.xlsx</code>) or a PowerPoint presentation (<code>.pptx</code>) skips the analysis: <code>word/</code>, <code>excel/</code> or <code>powerpoint/</code> reads it straight into a <code>Document</code>.
+So does an EPUB book: <code>epub/</code> reads its XHTML into the intermediate form of <code>word/</code>, which builds the <code>Document</code>.
+So does a web page: <code>html/</code> parses it as a browser does, keeps its article and writes it as XHTML for the reader of <code>epub/</code>.
+An edited JSON file is applied to the <code>Document</code> (<code>render/json/apply.rs</code>; a figure’s <code>replace_image</code> by <code>render/json/replace.rs</code>) before any output is written.</p>
+<pre><code> PDF bytes
+    │
+    ▼  backend/          Adapter around the hayro library: the only code that knows about hayro
+ RawPage[] + FontInfo[]  (characters, images, strokes of each page; font table)
+    │
+    ▼  analysis/pipeline.rs   one function; read it top to bottom to see the whole flow
+    │   page        PageData, document-wide font size / line spacing statistics
+    │   lines       characters → lines (superscript/subscript, inline fractions, drop caps, accents, rotated text)
+    │   furniture   remove repeated headers/footers/page numbers (by band, or at the same place)
+    │   floats      figures, tables, algorithms + captions
+    │   tables      row/column grid of tables
+    │   order       reading order (columns, regions)
+    │   blocks      lines → raw blocks (paragraphs, equations, footnotes, margin notes)
+    │   semantics/  classification (title, authors, contents, headings, code listings, …), paragraph joining,
+    │               reference linking, building the Document
+    │   crops       equation pictures that do not cut glyphs
+    │   math        structure of display formulas (MathNode trees: matrices, cases, dots)
+    ▼
+ Document (model)       fixed boundary between analysis and output
+    ▲
+    │  word/          DOCX/DOC bytes → the same Document: docx.rs (OOXML) or doc/ (Word 97–2003)
+    │                 → ir.rs (paragraphs, runs, tables, notes) → build.rs (styles → block kinds)
+    │  epub/          EPUB bytes → the package and spine → html.rs (XHTML → word's ir.rs) → build.rs
+    │  html/          a web page (file, bytes or address) → html5ever → the article (clutter removed,
+    │                 notes marked) → XHTML → epub's html.rs → build.rs
+    │
+    │  excel/         XLSX bytes → the same Document: sheet.rs (a streamed sheet → Grid) →
+    │                 regions.rs (the cells cut into tables) → build.rs (captions, header rows, notes)
+    │  powerpoint/    PPTX bytes → each visible slide through its layout and master → word's ir.rs
+    │                 (titles as headings, lists, tables, notes) → word's build.rs
+    │
+    │  chart/         a chart part of either (c:chartSpace, cx:chartSpace) → Chart → an SVG
+    │                 picture and a data table, placed by word/ and excel/ (and word/fmt/ for the layout)
+    │
+    │  word/fmt/      DOCX/DOC bytes → FDoc, every formatting property resolved
+    │   └► layout/    FDoc laid out in pages as Word does → a PDF (`-f pdf`); for the hard and
+    │                 hard-95 modes that PDF goes through the PDF pipeline above; medium is
+    │                 layout/html.rs (Word's formatting in one continuous page)
+    │      layout/workbook/  a workbook's Document → FDoc (tables fitted to the page) → the
+    │                 same engine → a PDF
+    │      layout/slides/    PPTX bytes → each visible slide drawn as PowerPoint draws it →
+    │                 display pages → a PDF; hard, hard-95 and medium go through the PDF pipeline
+    │
+    ▼  render/        trait Renderer: one implementation per mode
+ hard │ hard-95 │ medium │ friendly        shared: assets, escape, flow, mathml, table
+    │
+    ├► render/docx/      the same Document as a Word file (.docx): no Renderer, its own writer
+    ├► render/markdown/  the same Document as Markdown (.md): pictures through the assets store
+    ├► render/latex/     the same Document as LaTeX (.tex): pictures through the assets store
+    ├► render/typst/     the same Document as Typst (.typ), an article or a book: pictures through the assets store
+    ├► render/epub/      the same Document as an EPUB book (.epub): the flowing HTML as XHTML
+    ├► render/chunks/    the text cut into chunks for retrieval (.jsonl)
+    └► render/json/      the content as editable JSON (.json) ─┐
+                                                               │ edited, applied back to the Document
+ Document ◄────────────────────────── render/json/apply.rs ◄───┘ (--content), then any output above
+</code></pre>
+<h2 id="modules"><a class="header" href="#modules">Modules</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Module</th><th>Role</th></tr>
+</thead>
+<tbody>
+<tr><td><code>lib.rs</code></td><td>Public API (the semver promise of the crate on crates.io): <code>Paper</code>, <code>convert</code>, <code>Analysis</code>, the Options types, <code>config</code>, <code>model</code>, <code>source</code>. The other modules are <code>#[doc(hidden)]</code> internals, public only for the CLI, examples and tests</td></tr>
+<tr><td><code>main.rs</code></td><td>CLI: only reads the arguments, then calls the API</td></tr>
+<tr><td><code>paper.rs</code></td><td><code>Paper</code>: loads the PDF, Word document, workbook, presentation, book or web page (<code>from_bytes</code>, <code>from_bytes_with</code>, <code>from_path</code>, <code>from_url</code>; and its SHA-256), runs the analysis, outputs HTML (<code>to_html</code>), Word (<code>to_docx</code>, <code>to_docx_with_images</code>), Markdown (<code>to_markdown</code>), LaTeX (<code>to_latex</code>), Typst (<code>to_typst</code>), EPUB (<code>to_epub</code>), editable JSON (<code>to_json</code>) chunks (<code>to_chunks</code>) or, for a Word document, a book, a workbook or a presentation, a PDF of its pages (<code>to_pdf</code>, <code>to_pdf_with</code>), and applies an edited JSON file (<code>apply_content</code>)</td></tr>
+<tr><td><code>config.rs</code></td><td><code>AnalyzeOptions</code> and <code>LayoutConfig</code> (every threshold of the algorithm), <code>ExcelConfig</code> (the thresholds of the Excel reader, re-exported from <code>excel/</code>), <code>PowerPointConfig</code> (those of the PowerPoint reader, from <code>powerpoint/</code>)</td></tr>
+<tr><td><code>source/</code></td><td>Where documents come from: <code>arxiv</code> (ID recognition, download, cache), <code>web</code> (a document at an <code>http(s)</code> address, and the pictures of a page, fetched several at a time, with limits on size, number and time). The downloads need the <code>net</code> cargo feature (on by default); without it, as for WebAssembly, they fail with an error and a page’s remote pictures are left out</td></tr>
+<tr><td><code>word/</code></td><td>Word documents as input, read without layout analysis: <code>zip</code> (a minimal ZIP reader), <code>docx</code> (the parts of a <code>.docx</code>: document, styles, numbering, notes, relationships, pictures, fields), <code>doc/</code> (the binary <code>.doc</code> in its compound file, with <code>cfb</code>: <code>fib</code> the File Information Block and the piece table, <code>props</code> sprms, property pages, style sheet, fonts, lists, bookmarks, <code>picture</code> pictures in the <code>Data</code> stream), <code>styles</code> (style inheritance and list markers, shared by both), <code>omml</code> (Office Math → <code>MathNode</code>), <code>pictures</code> (pictures made ready: PNG and JPEG as they are, other bitmaps made PNG, SVG and metafiles kept as SVG written again by usvg, made ready once for the text and the page layout; a <code>asvg:svgBlip</code> is taken over the PNG beside it; a chart’s SVG stored as it is), charts of a <code>.docx</code> (<code>w:drawing</code> of a chart part, through <code>chart/</code>: a figure and its data table; an Office 2016 chart shows the fallback picture of its <code>mc:AlternateContent</code> when there is one; <code>.doc</code> charts are left out), <code>ir</code> (what both readers fill in), <code>build</code> (<code>ir</code> → <code>Document</code>: block kinds from styles, captions given to floats, notes after their paragraph, links)</td></tr>
+<tr><td><code>excel/</code></td><td>Excel workbooks as input, read without layout analysis (a workbook has no pages; <code>Source::Sheet</code> keeps the file for the sheet view): <code>workbook</code> (sheets in order, date system, print titles, title), <code>strings</code> (shared strings with rich-text runs, furigana left out), <code>styles</code> (cell formats: number format, bold and italic, and the look the sheet view draws: font, fill, borders, alignment), <code>numfmt</code> (a number or date as Excel shows it; dates always ISO), <code>pull</code> (a pull reader of XML, so a sheet is never held as a tree), <code>sheet</code> (a worksheet part → <code>Grid</code>: cells, merges, hyperlinks, hidden rows and columns, declared tables), <code>grid</code>, <code>regions</code> (blocks of cells cut by empty rows and columns), <code>drawing</code> (text and look of shapes, text boxes and connectors, pictures and charts of the sheet’s drawing, with their anchors and frames), <code>richdata</code> (pictures placed in cells: <code>vm</code> → <code>xl/metadata.xml</code> → <code>xl/richData/</code>), <code>build</code> (<code>Grid</code> → blocks: sheet heading, captioned tables with their header rows, notes, or paragraphs for a form; pictures; charts as figure and data table), <code>view</code> (the sheet view, the medium mode: the sheets as Excel shows them, read again with every cell’s look); the thresholds are <code>ExcelConfig</code> (<code>config.rs</code>)</td></tr>
+<tr><td><code>powerpoint/</code></td><td>PowerPoint presentations as input, read without layout analysis (a deck read so has no pages; <code>Source::Slides</code> keeps the file to draw them): <code>package</code> (the presentation part: slide size, slides in order, hidden slides, sections), <code>inherit</code> (placeholders matched with their layout’s and master’s by <code>idx</code> and type; the list styles a shape’s text takes its properties from, slide → layout → master → <code>p:txStyles</code> → <code>p:defaultTextStyle</code>), <code>text</code> (a text body → paragraphs, list items at their levels with their markers, runs, links, fields, formulas), <code>build</code> (a slide’s shapes → its title and content: tables, pictures, charts, groups), <code>media</code> (pictures, charts and the text of SmartArt), <code>order</code> (reading order by position: shapes cut into columns or rows), <code>rules</code> (titles found in text boxes, title slides, page furniture); the thresholds are <code>PowerPointConfig</code> (<code>config.rs</code>). <code>word/build</code> then makes the <code>Document</code></td></tr>
+<tr><td><code>chart/</code></td><td>Charts of workbooks, Word documents and presentations (<code>pub(crate)</code>): <code>read</code> (<code>c:chartSpace</code> → <code>Chart</code>: plot groups, series with their cached values, colours, data labels, axes, legend; formulas are not computed), <code>chartex</code> (Office 2016 <code>cx:chartSpace</code>: title and data, not drawn), <code>theme</code> (accent colours of the theme part), <code>table</code> (<code>data_table</code>: the categories as rows, a column per series), <code>svg/</code> (our renderer: <code>plane</code> bars, lines, areas, scatter; <code>round</code> pies, doughnuts, radars; <code>axis</code> nice ticks; <code>labels</code> data labels; <code>write</code> escaped SVG text), <code>place</code> (<code>Charts</code>: a chart part read and drawn at a size, within <code>ChartConfig</code>’s limits; <code>blocks</code>: the figure, then the data table with the same caption, or a note). A chart SVG is ours, made of numbers and escaped text: it is stored as an SVG picture without usvg’s rewriting (<code>word::pictures::store_chart</code>), within the SVG byte cap</td></tr>
+<tr><td><code>epub/</code></td><td>EPUB books as input, read without layout analysis: <code>mod.rs</code> (the package: <code>META-INF/container.xml</code>, the package document’s metadata and spine, paths inside the archive, read with <code>word/zip</code>), <code>html</code> (XHTML → the <code>word/ir</code> form, with Word style names: <code>&lt;h2&gt;</code> → “heading 2”, <code>&lt;pre&gt;</code> → “Source Code”, <code>&lt;figcaption&gt;</code> → “Caption”; lists, tables with merged cells, pictures, notes called by <code>noteref</code> links, bookmarks for every <code>id</code>), <code>css</code> (simple rules of the style sheets that give runs their style), <code>mathml</code> (MathML → <code>MathNode</code>), <code>entities</code> (HTML’s named character references for the XML parser). <code>word/build</code> then makes the <code>Document</code></td></tr>
+<tr><td><code>html/</code></td><td>Web pages as input (<code>.html</code>, <code>.htm</code>, <code>.xhtml</code>, or an address): <code>decode</code> (the encoding: byte order mark, HTTP <code>charset</code>, <code>&lt;meta&gt;</code>, else UTF-8 or Windows-1252), <code>dom</code> (html5ever’s tree copied into a vector of nodes, edited, then written as well-formed XHTML with the SVG and MathML namespaces), <code>clean</code> (the article: elements, roles, hidden elements and classes or <code>id</code>s of clutter removed, the element that holds the text found as Readability does, the title (<code>&lt;h1&gt;</code>, else the metadata), authors from <code>&lt;meta&gt;</code>, lazy pictures and <code>srcset</code>s resolved, icons removed, links made absolute, <code>&lt;br&gt;&lt;br&gt;</code> made a paragraph break), <code>notes</code> (superscript links to a list item become notes; LaTeXML’s notes, authors and abstract; MediaWiki’s links back). The XHTML is read by <code>epub/html</code> as a book of one document, its pictures from <code>file:</code> URLs, <code>data:</code> URLs or fetched (<code>source/web</code>)</td></tr>
+<tr><td><code>word/fmt/</code></td><td>A Word document with all its formatting, for the layout engine (<code>FDoc</code>, <code>model</code>): <code>docx</code> and <code>doc</code> read sections, headers and footers, resolved paragraph, run, table and cell properties (<code>props</code>, <code>styles</code>; <code>sprm</code> for <code>.doc</code>), lists, notes, fields, pictures, shapes and embedded fonts; <code>drawing</code> the floating shapes and text boxes of a <code>.doc</code> (OfficeArt), <code>frames</code> frames placed like text boxes, <code>contrast</code> automatic text colour</td></tr>
+<tr><td><code>word/metafile/</code></td><td>EMF and WMF pictures replayed on a small model of a Windows device context (<code>dc</code>) and written as SVG</td></tr>
+<tr><td><code>word/mtef.rs</code></td><td>MathType and Equation Editor formulas (MTEF 3 and 5, the <code>Equation Native</code> stream of an OLE object) → <code>MathNode</code></td></tr>
+<tr><td><code>layout/</code></td><td>The Word layout engine (SVG pictures drawn as vector): <code>fonts</code> (embedded, installed, metric-compatible open fonts, and the built-in metrics of <code>metrics.txt</code> for fonts with no open match), <code>shape</code> (glyphs with Word’s defaults), <code>para</code> (line breaking, tabs, justification, line heights), <code>flow</code> (sections, columns, pages: spacing, widows and orphans, keep-with-next, tables, headers and footers, footnotes, floating objects), <code>display</code> (what is drawn where: the runs of a line in one face are joined as they are placed, and each glyph takes 28 bytes, since every page is held until the PDF is written), <code>pdf</code> (written with krilla, each page dropped once drawn), <code>html</code> (the medium mode for Word), <code>lines</code> (text lines of a PDF with their baselines, to compare a layout with Word’s), <code>workbook</code> (a workbook’s <code>Document</code> as an <code>FDoc</code>: headings, paragraphs, figures, and tables whose columns are measured with the engine’s fonts and fitted to the page, smaller, on landscape pages or in groups of columns; <code>WorkbookPdfConfig</code>), <code>workbook/print</code> (the default PDF of a workbook: each sheet printed as Excel prints it, from the sheet view’s reading, as display pages), <code>slides</code> (a presentation’s PDF: each visible slide as a display page, as PowerPoint draws it: background, the master’s and layout’s shapes, outlines through <code>excel::view::shape_svg</code>, pictures, text frames laid out by <code>para</code> (insets, anchoring, autofit, bullets, vertical text), <code>table</code> (tables with their table style), charts, SmartArt; <code>display::Item::Turn</code> turns what a shape turns)</td></tr>
+<tr><td><code>backend/</code></td><td>Adapter around hayro: reads pages (<code>extract</code>), recognizes fonts (<code>fonts</code>), draws pages/regions (<code>render</code>; resvg turns a very large SVG page into a PNG; a photograph is cut out as a JPEG); <code>svg</code>: a foreign SVG picture parsed by usvg and written back by usvg’s writer (no script, event handler, <code>foreignObject</code>, style sheet or link survives; only data pictures within the pixel cap), once: what it asks for (text, elements, path data, with the copies <code>&lt;use&gt;</code> makes) is counted before it is read and capped, and one too large to write as SVG (nodes, points, filters, bytes, or not well-formed once written) is kept as a PNG; drawn into a PDF as vector by krilla-svg (as a capped PNG when it has filters). The caps are constants next to <code>MAX_RASTER_PIXELS</code> in <code>render</code></td></tr>
+<tr><td><code>common/</code></td><td>Shared code with no dependency on any other module: geometry, text patterns (caption labels), parallel execution, stopping a conversion (<code>cancel.rs</code>: <code>CancelToken</code>)</td></tr>
+<tr><td><code>analysis/</code></td><td>The analysis stages, orchestrated by <code>analysis/pipeline.rs</code></td></tr>
+<tr><td><code>model/</code></td><td><code>Document</code> and its sub-types: the output of analysis, the input of HTML output, and also JSON</td></tr>
+<tr><td><code>render/</code></td><td>HTML output: a <code>Renderer</code> for each mode, the <code>assets</code> image store (pictures drawn from the pages of the PDF, or stored in the document for a Word input: <code>Pictures</code>, PNG, JPEG or SVG — an SVG is always an <code>&lt;img&gt;</code>, never inline SVG), shared HTML parts</td></tr>
+<tr><td><code>render/docx/</code></td><td>Word output: <code>body</code> (blocks → <code>word/document.xml</code>), <code>omml</code> (<code>MathNode</code> → Office Math), <code>table</code> (Word tables), <code>parts</code> (styles, relationships, page); the package is written by <code>render/zip.rs</code> (a minimal ZIP writer shared with EPUB). Pictures are placeholders drawn afterwards on several threads, as in <code>assets</code>; an SVG picture is written as Word writes one, a PNG drawn of it with the SVG beside it (<code>asvg:svgBlip</code>); <code>to_docx_with_images</code> also returns them as files</td></tr>
+<tr><td><code>render/inline_math.rs</code></td><td>Formulas inside running text: runs of math-font spans, their scripts and the symbols between them, rebuilt as <code>MathNode</code> trees; shared by the medium and friendly modes (MathML), Word (Office Math), Markdown, LaTeX and Typst (<code>$…$</code>)</td></tr>
+<tr><td><code>render/notes.rs</code></td><td>Added notes (<code>Span::note</code>, the <code>&lt;note&gt;</code> tag of the editable JSON) in the outputs: the HTML modes, Markdown and EPUB number a copy of the document (the call’s text becomes its number, its link the note’s anchor); the call and the asides of the flowing modes and EPUB. Word, LaTeX and Typst let the format number them (footnotes). <code>footnotes_attached</code> makes the footnote blocks with a single call (Word, EPUB, PDF) notes of their calls, for Word, LaTeX and Typst</td></tr>
+<tr><td><code>render/markdown/</code></td><td>Markdown output: <code>inline</code> (spans → emphasis, code, links; escaping), tables as pipe tables (friendly: header rows joined, spanning cells repeated) or, in medium, HTML tables when cells span. Pictures go through the <code>assets</code> store, as files or data URIs</td></tr>
+<tr><td><code>render/formula.rs</code></td><td>What the writers of formulas as text (LaTeX, Typst) read alike from a <code>MathNode</code>: accents, primes, stretchy delimiters, big operators, upright function names, and the matrices and <code>cases</code> a table between tall delimiters is; each writer names them in its own syntax</td></tr>
+<tr><td><code>render/runs.rs</code></td><td>Spans as the markup of a text format (LaTeX, Typst): cut at the calls of notes, neighbouring spans of the same style joined, the spaces around a link kept outside it (<code>RunMarkup</code>), and the names of labels</td></tr>
+<tr><td><code>render/sequence.rs</code></td><td>The order in which LaTeX and Typst write the blocks (<code>steps</code>: code runs as one listing, title and author runs, the abstract’s heading, an equation with its stray number, contents runs, the arXiv link after the front matter), and the author cards they set alike (<code>write_authors</code>)</td></tr>
+<tr><td><code>render/latex/</code></td><td>LaTeX output: <code>math</code> (<code>MathNode</code> → LaTeX, also used by Markdown for <code>$$</code>), <code>text</code> (spans → escaped text, <code>\textbf</code>, links, symbols in math mode), <code>preamble.tex</code> (packages and the commands for pictures and wide tables), tables as <code>tabular</code>. Pictures go through the <code>assets</code> store, always as files; characters pdfLaTeX has no glyph for are declared in the preamble</td></tr>
+<tr><td><code>render/typst/</code></td><td>Typst output: <code>template.typ</code> (the layout: the functions <code>kakemono-…</code> that the text calls, the <code>kakemono</code> show rule with the article and the book layouts), <code>mod.rs</code> (the settings at the top of the file, the layout chosen from the document, blocks as calls of the template, tables as <code>table</code>s with each cell at its place), <code>math</code> (<code>MathNode</code> → Typst math: tokens apart, delimiters and separators escaped, words as strings), <code>text</code> (spans → escaped markup, <code>#emph</code>, links, notes as <code>#footnote</code>; a mark after each call becomes <code>;</code> where the text would continue it). Pictures go through the <code>assets</code> store, always as files</td></tr>
+<tr><td><code>render/epub/</code></td><td>EPUB output: the blocks written by the shared flow (<code>render_flow</code>, with the friendly-mode markup) and turned into XHTML (<code>xhtml</code>: closed void elements, MathML namespace, links between chapters), one content document per top-level section; <code>package</code> writes the package document, the navigation document and the NCX; <code>epub.css</code> is the style sheet. Pictures go through the <code>assets</code> store and are stored in the book</td></tr>
+<tr><td><code>render/json/</code></td><td>Editable JSON output: <code>markup</code> (spans ↔ one string with HTML-like tags; a formula in running text becomes <code>&lt;m id&gt;</code> and comes back as its original spans), <code>mod.rs</code> (the file: source, blocks with their section, layout, LaTeX/MathML, pictures through the <code>assets</code> store), <code>apply</code> (an edited file back into the <code>Document</code>: only text that differs from what would be written is applied; edited blocks lose their per-line text — <code>hlines</code>, <code>line_texts</code>, a table’s <code>inner_spans</code> — which is how hard-95 knows to flow them in their box); read-only fields derived from the text: <code>plain_text</code> (<code>plain</code>: no tags, formulas as <code>$LaTeX$</code>), <code>citation</code> (a reference’s authors, title, venue, year, identifiers, by the shapes of the usual citation styles), <code>front</code> (<code>meta</code>: authors with affiliations, e-mail addresses and notes, arXiv category, date, DOI, keywords, abstract)</td></tr>
+<tr><td><code>render/chunks/</code></td><td>Chunks for retrieval (RAG): <code>mod.rs</code> groups the blocks by section (text as the JSON’s <code>plain</code>, tables as rows), cuts a block that does not fit at sentence ends, heads each chunk with its section path; <code>tokens</code> counts tokens, by an estimate fitted on two tokenizers or by a real tokenizer (Hugging Face <code>tokenizers</code>, OpenAI’s through <code>tiktoken-rs</code>; optional cargo features)</td></tr>
+<tr><td><code>bindings/</code></td><td>The bindings for other languages (<a href="BINDINGS.html">docs/BINDINGS.md</a>), a Cargo workspace of its own: <code>core</code> (the façade every binding shares: a <code>Document</code> opened once and rendered to any target, options as plain data or JSON with the Python package’s checks and defaults, work on a thread with a 16 MB stack, panics turned into errors of a kind), <code>c</code> (its C ABI, <code>include/kakemono.h</code>), <code>node</code> (napi-rs), <code>wasm</code> (wasm-bindgen, a workspace of its own), <code>jvm</code> (JNI and the Maven project), <code>dotnet</code> (C# over the C ABI)</td></tr>
+<tr><td><code>python/</code></td><td>The Python package (separate crate, built with maturin): <code>src/lib.rs</code> binds <code>Paper</code> and its analysis as one <code>Document</code> class with PyO3 (analysed once, written in any format) and releases the GIL, and binds <code>render-svg</code> and <code>formula</code>; <code>kakemono/__init__.py</code> adds paths and arXiv ids, <code>kakemono/aio.py</code> the same functions awaited (in worker threads)</td></tr>
+<tr><td><code>raster/</code></td><td>Formulas from pictures (<code>kakemono formula</code>): pieces of ink recognised against the TeX fonts (<code>tex</code>, <code>templates</code>, <code>shape</code>, <code>recognize</code>), then rebuilt by <code>analysis::math</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Dependencies run in one direction only:</p>
+<pre><code>main → paper → analysis → backend → common
+              → word    → analysis (the linking of `semantics`)
+              → excel   → word (`zip`, `docx` for parts and relationships, `xml`), chart, model
+              → powerpoint → word (`zip`, `docx`, `ir`, `build`, `omml`, pictures), excel (`drawing`), chart, model
+              → chart   → word (`docx::parse`, `xml`), excel (`numfmt`), model
+              → epub    → word (`ir`, `build`, `zip`, pictures)
+              → html    → epub (`html`), source (`web`)
+              → layout  → word (`fmt`), backend (reading PDF lines), render (HTML escaping), model (a workbook), powerpoint and excel (`drawing`, `view`: the slides)
+              → render  → model   → common
+</code></pre>
+<p><code>render</code> knows nothing about <code>analysis</code> except <code>Analysis</code>/<code>Document</code>, and <code>analysis</code> knows nothing
+about HTML.</p>
+<h2 id="patterns"><a class="header" href="#patterns">Patterns</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Pattern</th><th>Where</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td>Pipeline</td><td><code>analysis/pipeline.rs</code></td><td>See the whole flow in one place; test each stage on its own</td></tr>
+<tr><td>Configuration Object</td><td><code>config::LayoutConfig</code>, one sub-struct per stage</td><td>Every threshold has a name, a doc, a unit, and lives in one place</td></tr>
+<tr><td>Rules (chain of rules)</td><td>Block classification in <code>analysis/blocks</code> and <code>analysis/semantics</code></td><td>Each rule is a small function; adding or changing a rule does not touch the others</td></tr>
+<tr><td>Strategy</td><td><code>render::Renderer</code></td><td>The four modes share one interface; adding a mode = adding a module</td></tr>
+<tr><td>Adapter</td><td><code>backend/</code></td><td>Only one place depends on hayro (and resvg, usvg, krilla-svg for SVG pictures)</td></tr>
+<tr><td>Builder</td><td><code>analysis/semantics/text.rs</code> (<code>TextBuilder</code>), builds the <code>Document</code></td><td>Build complex data step by step</td></tr>
+</tbody>
+</table>
+</div>
+<p>No inheritance trees and no Visitor: <code>enum</code> + <code>match</code> is the natural Rust way to handle block kinds.</p>
+<h2 id="code-conventions"><a class="header" href="#code-conventions">Code conventions</a></h2>
+<p><strong>Order within a file:</strong> module doc (<code>//!</code>) → <code>use</code> → constants and regexes → data types (with
+<code>impl</code>) → public functions → private helper functions → <code>#[cfg(test)] mod tests</code>.</p>
+<p><strong>Thresholds and constants.</strong></p>
+<ul>
+<li>A threshold of the algorithm (a number that exists by choice, for example “split when the gap is
+more than 1.45 times the font size”) is a documented field in that stage’s config struct, with a
+name that carries its unit:
+<code>_em</code> (multiple of the font size), <code>_pt</code> (PDF point), <code>_ratio</code> (ratio 0–1).</li>
+<li>A constant that is not a threshold (a unit, a buffer size) is a documented <code>const</code> at the top of
+the file.</li>
+<li>Numbers with an obvious mathematical meaning (<code>0.5</code> for the midpoint, <code>2.0</code> for doubling, <code>100.0</code>
+for percent) stay as they are.</li>
+<li>Anything used in several modules (text style flags, caption-matching regexes) lives in <code>common/</code>.</li>
+</ul>
+<p><strong>Functions.</strong> At most about 80 lines; split longer ones into named steps. Each function does one
+thing that you can say in one sentence.</p>
+<p><strong>Names.</strong> Use meaningful names (<code>line</code>, <code>block</code>, <code>line_idx</code>). Do not use single letters, except
+short loop indices (<code>i</code>, <code>j</code>, <code>k</code>), coordinates (<code>x</code>, <code>y</code>), counts (<code>n</code>) and the comparison pair
+<code>|a, b|</code> in <code>sort_by</code>.</p>
+<p><strong>Docs.</strong> Every item (module, type, field, function, constant) has a <code>///</code> doc. The doc says <em>what</em>
+it does and <em>why</em>, and does not repeat the code. For a non-trivial function, state the meaning of the
+parameters, the return value and the special cases (when it returns <code>None</code>, when it panics).</p>
+<p><strong>Visibility.</strong> Only what belongs to the public API is <code>pub</code>; internals are <code>pub(crate)</code> or private.</p>
+<p><strong>Stopping points.</strong> A conversion run with a <code>CancelToken</code> (<code>common/cancel.rs</code>) stops at the next
+<code>cancel::check()</code>, which unwinds the stack to <code>CancelToken::run</code>: the functions keep their
+signatures. A loop that can run for long (the pages, the blocks of a renderer, the rows of a table,
+the paragraphs of a Word document) calls <code>cancel::check()</code> once per step, or
+<code>cancel::Pace::tick()</code> when its steps are tiny (the events of an XML part, the cells of a sheet).
+Put a check only where no lock shared beyond the work is held and nothing shared is half changed.
+Worker threads take the token of the thread that starts them (<code>parallel::map</code> does it); a blocking
+call with no stopping point of its own (a download) goes through <code>cancel::blocking</code>. A check costs
+a few nanoseconds: keep them at least a step of real work apart.</p>
+<p>CI checks these conventions (<code>clippy.toml</code>, lints in <code>lib.rs</code>).</p>
+<h2 id="guarantee-of-unchanged-behavior"><a class="header" href="#guarantee-of-unchanged-behavior">Guarantee of unchanged behavior</a></h2>
+<p>Every structural change must keep the output the same. <code>tests/real_papers.rs</code> compares the output
+hashes of 8 real papers, in all four modes, in Word, in Markdown, in LaTeX, in Typst, in EPUB, in editable JSON, in chunks and in <code>--json</code>, with <code>tests/data/snapshots</code>; one character of
+difference turns the test red. When you change the output on purpose, run
+<code>KAKEMONO_UPDATE_SNAPSHOTS=1 cargo test --test real_papers</code> and commit the snapshots with the change.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="IMPROVEMENTS.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="guide/testing.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="IMPROVEMENTS.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="guide/testing.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

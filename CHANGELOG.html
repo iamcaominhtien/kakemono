@@ -1,0 +1,1610 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Changelog - kakemono</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The release notes of kakemono: what each version added, fixed and changed.">
+        <link rel="canonical" href="https://iamcaominhtien.github.io/kakemono/CHANGELOG.html">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="kakemono">
+        <meta property="og:title" content="Changelog - kakemono">
+        <meta property="og:description" content="The release notes of kakemono: what each version added, fixed and changed.">
+        <meta property="og:url" content="https://iamcaominhtien.github.io/kakemono/CHANGELOG.html">
+        <meta property="og:image" content="https://iamcaominhtien.github.io/kakemono/assets/logo-256.png">
+        <meta name="twitter:card" content="summary">
+        <meta name="google-site-verification" content="LNzWgFOMCpRb9bcbs_Q6Zno4CYbfP0jZF7qOS9DK-YM">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-eb4d0dbe.svg">
+        <link rel="shortcut icon" href="favicon-d1790956.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/custom-a93f0673.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "light";
+            window.path_to_searchindex_js = "searchindex-556cfd6b.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-42850878.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">kakemono</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/iamcaominhtien/kakemono" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="changelog"><a class="header" href="#changelog">Changelog</a></h1>
+<p>All notable changes to this project are documented in this file.</p>
+<p>The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>,
+and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h2 id="unreleased"><a class="header" href="#unreleased">[Unreleased]</a></h2>
+<h2 id="0244---2026-12-03"><a class="header" href="#0244---2026-12-03"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.24.3...v0.24.4">0.24.4</a> - 2026-12-03</a></h2>
+<h3 id="fixed"><a class="header" href="#fixed">Fixed</a></h3>
+<ul>
+<li><em>(svg)</em> Resolve generic font families dynamically and warn on missing glyphs (<a href="https://github.com/iamcaominhtien/kakemono/pull/53">#53</a>)</li>
+</ul>
+<p>Fixes #52</p>
+<ul>
+<li>Resolve <code>serif</code>, <code>sans-serif</code>, and <code>monospace</code> in <code>src/backend/render.rs</code> to the first installed font family from ordered cross-platform preference lists (keeping <code>Liberation Serif</code> / <code>Liberation Sans</code> / <code>Liberation Mono</code> first for metric compatibility, then falling back to metric-compatible and native OS families such as <code>Arimo</code>/<code>Arial</code>/<code>Helvetica</code>/<code>Times New Roman</code>/<code>Courier New</code>/<code>Menlo</code>/<code>DejaVu</code>/<code>Noto</code>, then any existing resolving binding, and finally any loaded face).</li>
+<li>Re-run generic family resolution in <code>svg_fonts()</code> after loading fonts added via <code>add_font()</code>, so fontless containers and WebAssembly also resolve generic SVG families.</li>
+<li>Emit a warning in <code>ContentReport.warnings</code> from <code>src/render/json/figure_lines.rs</code> (<code>run_text</code> and <code>turned_text</code>) when non-whitespace edited figure text produces no glyphs in <code>usvg</code>.</li>
+</ul>
+<h2 id="0243---2026-11-29"><a class="header" href="#0243---2026-11-29"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.24.2...v0.24.3">0.24.3</a> - 2026-11-29</a></h2>
+<h3 id="changed"><a class="header" href="#changed">Changed</a></h3>
+<ul>
+<li><em>(bindings)</em> Fix the SonarQube issues of the JVM’s native download</li>
+</ul>
+<p>SonarQube Cloud reported four issues on #47 (the download of the JVM’s native library from the GitHub release). This fixes all four, without a change in behaviour:</p>
+<ul>
+<li><code>java:S3776</code>: <code>Native.load()</code> had a cognitive complexity of 16, above the limit of 15. Loading the library of the release, from the cache or from its download, is now a method of its own, <code>loadFromRelease</code>.</li>
+<li><code>java:S1845</code>: the method <code>manifest()</code> was named like the field <code>MANIFEST</code>. It is now <code>releaseManifest()</code>.</li>
+<li><code>java:S1168</code>: the helper that reads the library out of a native JAR returned <code>null</code> when the JAR lacked it. It now throws the <code>IOException</code> the caller threw.</li>
+<li><code>java:S112</code>: a test helper declared <code>throws Exception</code>. It now declares <code>NoSuchAlgorithmException</code>.</li>
+</ul>
+<h2 id="0242---2026-11-29"><a class="header" href="#0242---2026-11-29"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.24.1...v0.24.2">0.24.2</a> - 2026-11-29</a></h2>
+<h3 id="documentation"><a class="header" href="#documentation">Documentation</a></h3>
+<ul>
+<li>Improve the SEO of the documentation site</li>
+</ul>
+<p>The documentation site now tells search engines and link previews what each page is, so it can be found and shared with a proper title, description and picture.</p>
+<h4 id="what-changes"><a class="header" href="#what-changes">What changes</a></h4>
+<ul>
+<li><strong><code>sitemap.xml</code> and <code>robots.txt</code></strong>, written at the root of the site from the table of contents. (<code>robots.txt</code> is read by crawlers only when the site is on a custom domain; on <code>github.io</code> the sitemap is what counts, and it is submitted in Search Console.)</li>
+<li><strong>A title and a description for every page.</strong> <code>docs/site/seo.toml</code> holds titles with the words people search for (“Convert Word (.docx, .doc) to Markdown, HTML, PDF”, “Convert PDF to LaTeX”, …) and descriptions of at most 160 characters. A page without an entry gets its sidebar title and the start of its first paragraph.</li>
+<li><strong>Canonical addresses, Open Graph and Twitter card tags</strong> on every page, with the logo as the picture of link previews (<code>docs/assets/logo-256.png</code>), and schema.org JSON-LD on the home page.</li>
+<li><strong><code>noindex</code> on the 404 page.</strong></li>
+<li><strong>The tag of Google Search Console’s ownership check</strong> in the head of every page.</li>
+<li><strong>The kakemono logo as the favicon</strong> (it was mdBook’s).</li>
+</ul>
+<p>The three titles of the design notes were all “Design notes”; they now say what they are about.</p>
+<h4 id="how"><a class="header" href="#how">How</a></h4>
+<p><code>scripts/build-docs.py</code> applies <code>seo.toml</code> to the pages after mdBook has built them. With a custom domain, change <code>site-url</code> in <code>seo.toml</code>. <code>CLAUDE.md</code> says that a new page needs an entry there. <code>scripts/tests/test_build_docs.py</code> tests the descriptions and the head tags.</p>
+<h2 id="0241---2026-11-29"><a class="header" href="#0241---2026-11-29"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.24.0...v0.24.1">0.24.1</a> - 2026-11-29</a></h2>
+<h3 id="documentation-1"><a class="header" href="#documentation-1">Documentation</a></h3>
+<ul>
+<li>Add a documentation site (mdBook, GitHub Pages)</li>
+</ul>
+<p>kakemono now has a documentation site, built with mdBook from the Markdown files already in the repository: a sidebar grouped by task (Getting started, Inputs, Outputs, Libraries and bindings, Reference, Development), search, a light theme by default with a dark one in the theme menu, and a layout that works on a phone.</p>
+<h4 id="what-changes-1"><a class="header" href="#what-changes-1">What changes</a></h4>
+<ul>
+<li><strong>A guide split by topic.</strong> <code>docs/GUIDE.md</code> (913 lines) is now one page per topic in <code>docs/guide/</code> (installation, usage, each input and output format, editable JSON, chunks, the library, limitations, performance, testing). <code>docs/GUIDE.md</code> stays as the list of those pages, and the links of the README point to the new pages. The text is unchanged apart from the headings and the links.</li>
+<li><strong>An introduction page</strong> (<code>docs/index.md</code>) with the inputs and outputs in tables, the four HTML modes and where to start.</li>
+<li><strong><code>scripts/build-docs.py</code></strong> gathers <code>docs/</code> and <code>ARCHITECTURE.md</code>, <code>CONTRIBUTING.md</code> and <code>CHANGELOG.md</code>, makes every relative link work on the site (a link to a file outside the site becomes its address on GitHub) and runs mdBook. The files themselves are not changed, so their links keep working on GitHub. <code>--check</code> fails on a link to a file that does not exist.</li>
+<li><strong><code>.github/workflows/docs.yml</code></strong> builds the site on every change to the pages, and publishes it to the <code>gh-pages</code> branch when the change reaches <code>main</code>. It uses only actions already pinned in the other workflows.</li>
+<li>The site settings, table of contents and style sheet are in <code>docs/site/</code>. <code>CLAUDE.md</code> describes how to add a page.</li>
+</ul>
+<h4 id="to-publish-the-site"><a class="header" href="#to-publish-the-site">To publish the site</a></h4>
+<p>After the first merge, turn on <strong>Settings → Pages → Deploy from a branch → <code>gh-pages</code> / root</strong>. The site is then at https://iamcaominhtien.github.io/kakemono/.</p>
+<h2 id="0240---2026-11-29"><a class="header" href="#0240---2026-11-29"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.23.0...v0.24.0">0.24.0</a> - 2026-11-29</a></h2>
+<h3 id="added"><a class="header" href="#added">Added</a></h3>
+<ul>
+<li><em>(bindings)</em> Download the JVM’s native library from the GitHub release, and publish to Maven Central by hand</li>
+</ul>
+<p>Maven Central now publishes on its own monthly limits: about 78 MB, 1,167 files and 7 releases for an organization. One release of the Java packages was about 121 MB, almost all of it the 8 native JARs, and this repository released 35 versions in November. Central reported the release-size limit as reached, with 30 days of grace.</p>
+<p>The Java packages now fit under those limits, following what other projects with large native binaries do.</p>
+<h4 id="native-libraries-from-the-github-release"><a class="header" href="#native-libraries-from-the-github-release">Native libraries from the GitHub release</a></h4>
+<ul>
+<li><strong>Release job.</strong> The Maven job of <code>Bindings</code> puts each platform’s <code>kakemono-native-&lt;version&gt;-&lt;platform&gt;.jar</code> on the GitHub release of the version. It writes the SHA-256 of each library into the <code>kakemono</code> JAR (<code>natives.properties</code>). A JAR already on the release, from a run started again, is kept, and its library is the one named.</li>
+<li><strong>Upload to Central.</strong> It leaves out <code>kakemono-native</code> (<code>excludeArtifacts</code>) and the SHA-256 and SHA-512 checksum files (<code>checksums=required</code>). Built locally with <code>skipUpload</code>, the bundle is about 414 KB instead of about 120 MB.</li>
+<li><strong>Loading in Java.</strong> <code>Native</code> looks for the library at <code>-Dkakemono.library.path</code>, then on the class path, then in the cache. Otherwise it downloads the JAR of its version from the release, through the JVM’s proxy settings. It loads the library only when its SHA-256 is the one the JAR names.
+<ul>
+<li><code>-Dkakemono.native.url</code> names a mirror.</li>
+<li><code>-Dkakemono.native.download=false</code> turns the download off.</li>
+<li>The last place it looks is <code>java.library.path</code>.</li>
+</ul>
+</li>
+<li><strong>Older versions.</strong> Up to 0.22.3 the native JARs stay on Central as <code>kakemono-native</code>.</li>
+</ul>
+<h4 id="maven-central-only-by-hand"><a class="header" href="#maven-central-only-by-hand">Maven Central only by hand</a></h4>
+<p>The <code>Bindings</code> workflow publishes the Java packages to Central only when it is started by hand with the new input <code>maven</code>:</p>
+<pre><code class="language-bash">gh workflow run bindings.yml --ref main -f maven=true
+</code></pre>
+<p>Every release still puts the native JARs on its GitHub release. npm and NuGet are published as before. <code>docs/BINDINGS.md</code> (“Releases”) and <code>bindings/jvm/README.md</code> (“Native library”) describe both changes.</p>
+<p>No new secret is needed: the Maven job’s own <code>GITHUB_TOKEN</code> gets <code>contents: write</code> to upload the JARs.</p>
+<h2 id="0230---2026-11-29"><a class="header" href="#0230---2026-11-29"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.22.3...v0.23.0">0.23.0</a> - 2026-11-29</a></h2>
+<h3 id="added-1"><a class="header" href="#added-1">Added</a></h3>
+<ul>
+<li>PowerPoint presentations (.pptx) as input, with their slides as pages</li>
+</ul>
+<p>PowerPoint presentations (<code>.pptx</code>, and <code>.pptm</code>, <code>.ppsx</code>, <code>.ppsm</code>, <code>.potx</code>, <code>.potm</code>) become an input like Word and Excel. Every output works:</p>
+<ul>
+<li><strong>The flowing outputs</strong> (friendly HTML, Markdown, Word, LaTeX, Typst, EPUB, editable JSON, chunks): a section per visible slide, headed by its title; sections as headings above them; bullets as lists at their levels, tables with merged cells, pictures with their descriptions, charts with their data tables, SmartArt as lists, formulas as math; speaker notes after their slide.</li>
+<li><strong>The pages</strong> (<code>-o x.pdf</code>, and <code>hard</code>, <code>hard-95</code>, <code>medium</code> through the PDF pipeline): each visible slide is drawn as PowerPoint draws it.</li>
+</ul>
+<p>A new reader <code>src/powerpoint/</code> turns each slide, through its layout and master, into <code>word::ir</code>, which <code>word/build.rs</code> builds as it does for EPUB. A new <code>src/layout/slides/</code> draws the pages with the Word layout engine. <code>InputFormat::Pptx</code> is new; <code>InputFormat</code> is <code>#[non_exhaustive]</code>, so this is not a breaking change. The editable JSON’s format version is unchanged.</p>
+<p>The bindings (Node.js, WebAssembly, JVM, .NET, C) read decks too: their format is <code>pptx</code>, and, as for a workbook, the modes that draw the slides do not show edited text.</p>
+<h4 id="reading-rules"><a class="header" href="#reading-rules">Reading rules</a></h4>
+<ul>
+<li>Titles come from the title placeholder. Without one, a large text box near the top of the slide is the title; failing that, the slide is headed “Slide N”.</li>
+<li>The first slide is front matter when it is a title slide. That includes corporate templates that set the title slide in body placeholders.</li>
+<li>Reading order follows where shapes lie (cut into columns and rows), not the order of the shape tree.</li>
+<li>Left out:
+<ul>
+<li>hidden slides;</li>
+<li>placeholder prompts (“Click to add title”);</li>
+<li>footers, dates and slide numbers;</li>
+<li>the layout’s and master’s shapes;</li>
+<li>banners repeated on many slides;</li>
+<li>PowerPoint’s default title “PowerPoint Presentation”;</li>
+<li>the heading of a deck’s only section.</li>
+</ul>
+</li>
+<li>The thresholds are <code>PowerPointConfig</code>, re-exported by <code>config.rs</code>.</li>
+</ul>
+<h4 id="the-pages"><a class="header" href="#the-pages">The pages</a></h4>
+<p>What is drawn:</p>
+<ul>
+<li>backgrounds from the slide, layout or master;</li>
+<li>outlines with solid, see-through, gradient and picture fills;</li>
+<li>pictures, cropped and turned;</li>
+<li>text frames with PowerPoint’s line height (1.2 × size), insets, anchoring, autofit, bullets, unwrapped and vertical text;</li>
+<li>links in the theme colour, and highlights;</li>
+<li>tables with their table style (PowerPoint’s default built in);</li>
+<li>charts, SmartArt and OLE pictures.</li>
+</ul>
+<p>Measured against PowerPoint’s own PDFs of the five corpus decks that publish one:</p>
+<ul>
+<li>91.6% of PowerPoint’s lines break at the same words;</li>
+<li>all five decks have the same page count.</li>
+</ul>
+<h4 id="fixes-to-shared-code-found-on-the-way"><a class="header" href="#fixes-to-shared-code-found-on-the-way">Fixes to shared code, found on the way</a></h4>
+<p>Each is its own commit:</p>
+<ul>
+<li>
+<p><code>fix(metafile)</code>: a WMF window with a negative extent is now mapped as GDI maps it. Such clip art was drawn empty.</p>
+</li>
+<li>
+<p><code>fix(drawing)</code>: tint and shade are computed in linear light, as Office does. Table bands and default outlines were too dark; this was checked against known Office colours.</p>
+</li>
+<li>
+<p><code>fix(layout)</code>: characters other fonts lack now fall back to Japanese fonts.</p>
+</li>
+<li>
+<p><code>feat(drawing)</code>: 11 more preset outlines.</p>
+</li>
+<li>
+<p><code>fix(chart)</code>: a plot area placed by hand (<code>c:manualLayout</code>) is drawn where the file puts it. Long category labels are no longer cut.</p>
+</li>
+<li>
+<p><code>fix(render)</code>: a table with no body rows no longer leaves <code>&lt;thead&gt;</code> open. That made the EPUB’s XHTML malformed.</p>
+</li>
+<li>
+<p><code>perf(analysis)</code>: the rules that compare a line or a glyph with its neighbours (justified gaps, drop caps, scripts, running heads, page furniture) look only within a band of baselines (<code>common::band</code>), not at the whole page. The output is unchanged: identical, byte for byte, on 502 PDFs (the test papers, the Word and PowerPoint corpora, dense pages).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Dense page</th><th>Before</th><th>After</th></tr>
+</thead>
+<tbody>
+<tr><td>20 000 glyphs in a grid, friendly</td><td>8.5 s</td><td>0.42 s</td></tr>
+<tr><td>the same, hard-95</td><td>12 s</td><td>0.62 s</td></tr>
+<tr><td>20 000 overlapping glyphs, friendly</td><td>60–75 s</td><td>2.2 s</td></tr>
+<tr><td>the same, hard-95</td><td>72 s</td><td>5.2 s</td></tr>
+</tbody>
+</table>
+</div>
+</li>
+<li>
+<p><code>fix(pdf)</code> (two commits): a PDF’s output no longer depends on how its pages are shared out among threads. Each worker’s font registry carried state from page to page (a glyph’s font found, or not found, on an earlier page; fonts merged by name in the order the worker met them), and pages go to workers as they free up. So the same PDF could come out differently from one run to the next: about 120 of the 483 PDFs of the Word corpus did (a caption read as a paragraph, a heading lost). Now <code>-j 1</code> and the default give the same output on all 496 PDFs checked. The body font also takes the lower font number on a tie, not the first in hash order.</p>
+</li>
+</ul>
+<h4 id="not-done"><a class="header" href="#not-done">Not done</a></h4>
+<ul>
+<li><code>.ppt</code> (PowerPoint 97–2003) is not read.</li>
+<li>Animations, media and effects are not drawn.</li>
+<li>Curved connectors are drawn straight.</li>
+<li>Some lines break one word earlier than PowerPoint’s: its spaces are a little narrower than the open fonts’ spaces.</li>
+<li>Charts lack trend lines and error bars.</li>
+<li>The test of the font registry (<code>a_glyphs_font_does_not_depend_on_the_pages_read_before</code>) reads the LIGO paper, which does not show the bug: the PDFs that do cannot be committed.</li>
+</ul>
+<p>See <code>docs/POWERPOINT-INPUT.md</code> for details.</p>
+<h2 id="0223---2026-11-29"><a class="header" href="#0223---2026-11-29"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.22.2...v0.22.3">0.22.3</a> - 2026-11-29</a></h2>
+<h3 id="fixed-1"><a class="header" href="#fixed-1">Fixed</a></h3>
+<ul>
+<li><em>(bindings)</em> Publish the npm packages, and show each publication as a deployment</li>
+</ul>
+<p>The first run of the <code>Bindings</code> workflow that published (v0.22.2) put the NuGet package on nuget.org, but both npm jobs failed:</p>
+<pre><code>npm error command git --no-replace-objects ls-remote ssh://git@github.com/packages/kakemono-wasm-0.22.2.tgz.git
+npm error git@github.com: Permission denied (publickey).
+</code></pre>
+<p><code>npm publish packages/x.tgz</code> reads <code>packages/x.tgz</code> as the GitHub repository <code>packages/x</code>. The jobs now publish <code>./packages/x.tgz</code>.</p>
+<p>Each publishing job also runs in an environment named after its registry, so a publication shows as a deployment on the repository’s page with a link to the published version, as <code>pypi</code> does for the Python package:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Job</th><th>Environment</th></tr>
+</thead>
+<tbody>
+<tr><td>npm <code>@kakemono/node</code></td><td><code>npm</code></td></tr>
+<tr><td>npm <code>@kakemono/wasm</code></td><td><code>npm-wasm</code></td></tr>
+<tr><td>Maven Central</td><td><code>maven-central</code></td></tr>
+<tr><td>NuGet</td><td><code>nuget</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The environment is set only when the job publishes. <code>docs/BINDINGS.md</code> (“Releases”) says so, and that the NuGet trusted publishing policy must leave its environment empty or name <code>nuget</code>.</p>
+<p>The Maven Central job of the same run failed when it imported the GPG key (<code>gpg</code> exit code 2). That is the content of the <code>MAVEN_GPG_PRIVATE_KEY</code> secret, not the workflow.</p>
+<h2 id="0222---2026-11-29"><a class="header" href="#0222---2026-11-29"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.22.1...v0.22.2">0.22.2</a> - 2026-11-29</a></h2>
+<h3 id="fixed-2"><a class="header" href="#fixed-2">Fixed</a></h3>
+<ul>
+<li><em>(bindings)</em> Set the versions of the bindings’ crates in their lock files</li>
+</ul>
+<p>The first release run of the <code>Bindings</code> workflow failed: the native builds for Linux stopped at once with <code>cannot update the lock file bindings/Cargo.lock because --locked was passed</code>.</p>
+<p><code>scripts/set-bindings-version.py</code>, which a release runs before building, set the version of the bindings’ crates (<code>kakemono-bindings</code>, <code>kakemono-c</code>, <code>kakemono-jni</code>, <code>kakemono-node</code>, <code>kakemono-wasm</code>) in their manifests but not in <code>bindings/Cargo.lock</code> and <code>bindings/wasm/Cargo.lock</code>. It now sets it there too; the library’s own entry (<code>kakemono</code>) keeps its version. Pull requests never run this step, which is why their checks did not show it.</p>
+<h2 id="0221---2026-11-29"><a class="header" href="#0221---2026-11-29"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.22.0...v0.22.1">0.22.1</a> - 2026-11-29</a></h2>
+<h3 id="build-and-ci"><a class="header" href="#build-and-ci">Build and CI</a></h3>
+<ul>
+<li><em>(bindings)</em> Publish to NuGet with trusted publishing</li>
+</ul>
+<p>The NuGet package of the .NET binding is now published with nuget.org’s trusted publishing instead of a long-lived API key.</p>
+<ul>
+<li>The NuGet job of <code>.github/workflows/bindings.yml</code> gets <code>id-token: write</code> and exchanges its GitHub OIDC token for a short-lived nuget.org key with <code>NuGet/login</code> (pinned to v1.2.0), as the account <code>iamcaominhtien</code>.</li>
+<li>No <code>NUGET_API_KEY</code> secret is needed anymore. Instead, nuget.org holds a trusted publishing policy: GitHub Actions, repository <code>iamcaominhtien/kakemono</code>, workflow file <code>bindings.yml</code>.</li>
+<li><code>docs/BINDINGS.md</code> (“Releases”) and the workflow’s header say so.</li>
+</ul>
+<p>Also fixed: <code>scripts/release.py bump</code> now writes the version into the lock files of the crates that use the library by path (<code>python/Cargo.lock</code>, <code>bindings/Cargo.lock</code>, <code>bindings/wasm/Cargo.lock</code>), not only into the root <code>Cargo.lock</code>. Without this, the bindings’ <code>cargo build --locked</code> failed after every version bump (the JVM and .NET jobs of this pull request).</p>
+<p>Nothing changes until <code>BINDINGS_PUBLISH</code> is <code>true</code>: the login and push steps run only when publishing.</p>
+<h2 id="0220---2026-11-29"><a class="header" href="#0220---2026-11-29"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.21.0...v0.22.0">0.22.0</a> - 2026-11-29</a></h2>
+<h3 id="added-2"><a class="header" href="#added-2">Added</a></h3>
+<ul>
+<li>Bindings for Node.js, WebAssembly, the JVM, .NET and C</li>
+</ul>
+<p>kakemono can now be used from Node.js and TypeScript, browsers (WebAssembly), Java and Kotlin, C# and .NET, and C or C++, with the same API as the Python package. A <code>Document</code> is read and analysed once, then written to any output.</p>
+<h4 id="packages"><a class="header" href="#packages">Packages</a></h4>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Language</th><th>Package</th><th>How it calls Rust</th></tr>
+</thead>
+<tbody>
+<tr><td>JavaScript, TypeScript (Node.js, Bun)</td><td><code>@kakemono/node</code> (npm)</td><td>napi-rs 3, prebuilt for 8 platforms</td></tr>
+<tr><td>JavaScript, TypeScript (browsers, workers, edge)</td><td><code>@kakemono/wasm</code> (npm, experimental)</td><td>wasm-bindgen</td></tr>
+<tr><td>Java 17+, Kotlin</td><td><code>io.github.iamcaominhtien:kakemono</code>, plus <code>kakemono-native</code> (one JAR per platform) and the optional <code>kakemono-langchain4j</code></td><td>JNI</td></tr>
+<tr><td>C#, F# (.NET 8+)</td><td><code>Kakemono</code> (NuGet)</td><td>P/Invoke over the C ABI</td></tr>
+<tr><td>C, C++</td><td><code>include/kakemono.h</code> and the <code>kakemono_ffi</code> library</td><td>the C ABI itself</td></tr>
+</tbody>
+</table>
+</div>
+<p>How the bindings share code:</p>
+<ul>
+<li>All of them share one façade, <code>bindings/core</code>. It holds every option check and default, so each binding stays thin.</li>
+<li>Options have the same camelCase names everywhere. A wrong option is refused with its name.</li>
+<li>Each binding has its own README. <code>docs/BINDINGS.md</code> covers the layout, the shared behaviour, performance, building and releases.</li>
+<li>The languages were chosen from a market survey and a comparison with Kreuzberg, written up in Vietnamese in <code>docs/LANGUAGE-BINDINGS.md</code>.</li>
+</ul>
+<h4 id="stopping-a-conversion"><a class="header" href="#stopping-a-conversion">Stopping a conversion</a></h4>
+<p>Every binding can stop a call with the library’s <code>CancelToken</code> (#41).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Binding</th><th>How to stop</th><th>Error when stopped</th></tr>
+</thead>
+<tbody>
+<tr><td>Node</td><td><code>{ signal, timeout }</code> in the options of every call</td><td><code>AbortError</code> or <code>TimeoutError</code></td></tr>
+<tr><td>JVM</td><td>a <code>CancelToken</code> and <code>Options.timeout</code></td><td><code>KakemonoException</code> of kind <code>CANCELLED</code> or <code>TIMED_OUT</code></td></tr>
+<tr><td>.NET</td><td>a <code>CancellationToken</code> on every call</td><td><code>OperationCanceledException</code></td></tr>
+<tr><td>C</td><td>a <code>KkCancel</code></td><td><code>KK_ERROR_CANCELLED</code> or <code>KK_ERROR_TIMED_OUT</code></td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>The call stops soon after the request, normally within a page.</li>
+<li>The document stays usable afterwards.</li>
+<li>WebAssembly cannot stop a call: its work is synchronous, and stopping would abort the module.</li>
+</ul>
+<h4 id="changes-to-the-library"><a class="header" href="#changes-to-the-library">Changes to the library</a></h4>
+<ul>
+<li>New cargo features <code>net</code> (downloads, through ureq) and <code>cli</code> (clap and mimalloc). Both are on by default, so the default build is unchanged.</li>
+<li>Without <code>net</code>, the library builds for <code>wasm32-unknown-unknown</code>. On wasm the clock reads 0 instead of panicking.</li>
+<li>New public items: <code>kakemono::VERSION</code> and <code>kakemono::add_font</code>, which adds a font that layout and SVG text use.</li>
+<li>With no font at all, laying out a document now fails with an error instead of panicking.</li>
+<li><code>CancelToken</code> now keeps the first cause of a stop. Before, a cancelled token whose deadline passed before the next check was reported as timed out.</li>
+<li>Fix: a download that fails on its own cancellation is reported as <code>Cancelled</code>, in Python and in the bindings. Before, it came back as a document error.</li>
+</ul>
+<h4 id="performance"><a class="header" href="#performance">Performance</a></h4>
+<p>Measured on 4 cores: 10 documents written as Markdown with <code>jobs = 1</code>, best of 3 runs.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Called from</th><th>Rust</th><th>C</th><th>Node</th><th>Java</th><th>.NET</th><th>WebAssembly</th></tr>
+</thead>
+<tbody>
+<tr><td>Seconds</td><td>6.77</td><td>6.67</td><td>7.01</td><td>7.43</td><td>6.93</td><td>8.42</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>Every binding gives the same Markdown, byte for byte.</li>
+<li>Memory stays flat over thousands of rounds of open, write and close, in every binding.</li>
+<li>Node runs at most one conversion per core at once (<code>KAKEMONO_MAX_CONCURRENCY</code> changes it). With this cap, 24 calls at once peak at 754 MB instead of 1.6 GB.</li>
+</ul>
+<h4 id="ci-and-releases"><a class="header" href="#ci-and-releases">CI and releases</a></h4>
+<ul>
+<li>The <code>Bindings</code> workflow tests every binding on each pull request.</li>
+<li>After a release, it builds the native libraries for Linux (glibc 2.17 and musl), macOS and Windows, on x86_64 and arm64.</li>
+<li>It then assembles the npm, Maven and NuGet packages.</li>
+<li>It publishes them only when the repository variable <code>BINDINGS_PUBLISH</code> is <code>true</code> and the registry secrets are set (<code>docs/BINDINGS.md</code>, “Releases”). Until then, the packages are only workflow artifacts.</li>
+<li>SonarQube now measures the JVM binding: the SonarQube job builds the JNI library and runs the JVM tests with JaCoCo (<code>mvn -Pcoverage verify</code>). Its configuration leaves out the files that tools write (napi’s loader and typings, cbindgen’s header), and the bindings’ tests join the test code that is not measured for coverage.</li>
+</ul>
+<h2 id="0210---2026-11-28"><a class="header" href="#0210---2026-11-28"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.20.0...v0.21.0">0.21.0</a> - 2026-11-28</a></h2>
+<h3 id="added-3"><a class="header" href="#added-3">Added</a></h3>
+<ul>
+<li>Stop conversions with a CancelToken, and kakemono.aio for asyncio</li>
+</ul>
+<p>Conversions can now be stopped, and the Python package can run them without blocking an asyncio event loop.</p>
+<h4 id="stop-a-conversion-canceltoken"><a class="header" href="#stop-a-conversion-canceltoken">Stop a conversion: <code>CancelToken</code></a></h4>
+<ul>
+<li><strong>Rust:</strong> <code>token.run(|| paper.analyze())</code> returns <code>Err(Cancelled)</code> soon after <code>token.cancel()</code> is called from another thread. <code>CancelToken::with_timeout(..)</code> sets a time limit and returns <code>Cancelled::TimedOut</code>.
+<ul>
+<li>The pipeline checks the token at its natural stopping points: each page, stage, block, table row, Word paragraph, sheet event and picture drawn.</li>
+<li>The worker threads inherit the token, and downloads wait on a thread of their own.</li>
+<li>No signature of the public API changes. Without a token, the output is the same byte for byte.</li>
+</ul>
+</li>
+<li><strong>Python:</strong> every conversion takes <code>cancel=</code> and <code>timeout=</code>. A cancelled conversion raises <code>kakemono.Cancelled</code>, one past its time limit raises <code>TimeoutError</code>, and neither writes any file.</li>
+</ul>
+<p>How long a conversion takes to stop after <code>cancel()</code>, cancelled at 8 points of each run:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Input</th><th>Worst</th><th>Median</th></tr>
+</thead>
+<tbody>
+<tr><td>8 arXiv papers, 6 output formats</td><td>151 ms</td><td>2–97 ms</td></tr>
+<tr><td>Word → Markdown / PDF</td><td>98 / 418 ms</td><td>4–166 ms</td></tr>
+<tr><td>Workbooks</td><td>≤ 100 ms (839 ms for a 21 s workbook)</td><td>≤ 580 ms</td></tr>
+<tr><td>Web pages</td><td>123 ms</td><td>≤ 66 ms</td></tr>
+</tbody>
+</table>
+</div>
+<p>The checks cost nothing measurable. Against the previous release, run alternately 7 times on PDFs, Word documents, workbooks and web pages, totals stay within −1.6% to +1.8%, inside the noise. A token, with or without a deadline, adds +0.6% to +0.8%, also inside the noise.</p>
+<h4 id="kakemonoaio-the-functions-to-await"><a class="header" href="#kakemonoaio-the-functions-to-await"><code>kakemono.aio</code>: the functions to await</a></h4>
+<ul>
+<li>Every function has an awaited version with the same arguments: <code>await aio.to_markdown("paper.pdf")</code>. <code>aio.Document.open</code> reads a document once.</li>
+<li>The work runs in a worker thread and the GIL is released, so several conversions run in parallel.</li>
+<li>Cancelling the task, <code>asyncio.wait_for</code> or <code>timeout=</code> stops the conversion. The cancellation is raised only once the conversion has stopped, and at once for a conversion still waiting for a thread.</li>
+<li><code>isolate=True</code> runs a conversion in a Python process of its own. The process is killed when the task is cancelled or its time limit passes. This gives a hard limit for documents that are not trusted, and a process that crashes raises <code>aio.ProcessError</code>.</li>
+<li><code>aio.pyi</code> gives the typed signatures. It is written by <code>scripts/make-aio-stub.py</code>, and a test checks that it is current.</li>
+</ul>
+<h4 id="aioconvert_many-many-documents-into-several-formats"><a class="header" href="#aioconvert_many-many-documents-into-several-formats"><code>aio.convert_many</code>: many documents into several formats</a></h4>
+<pre><code class="language-python">async for result in aio.convert_many(paths, "out", ["docx", "epub", "md", "pdf"], limit=50, timeout=120, isolate=False):
+    print(result.source, result.outputs if result.ok else result.error or result.errors)
+</code></pre>
+<ul>
+<li>Each document is read once and written in every format asked for: html and the four modes, docx, md, tex, typ, epub, json, jsonl or pdf.</li>
+<li><code>limit</code> documents run at once, each with its own time limit, in threads or in isolated processes.</li>
+<li>A result is yielded for each document as soon as it is done, with the files written and the error of each format or of the whole document. A document that fails does not stop the others.</li>
+<li>It sets up its own threads: <code>limit</code> of them, with the cores shared out among the documents as <code>jobs</code>.</li>
+<li>The README now says how many conversions the default executor runs at once, and how to run more.</li>
+</ul>
+<h2 id="0200---2026-11-28"><a class="header" href="#0200---2026-11-28"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.19.1...v0.20.0">0.20.0</a> - 2026-11-28</a></h2>
+<h3 id="added-4"><a class="header" href="#added-4">Added</a></h3>
+<ul>
+<li><em>(excel)</em> Show and print workbooks as Excel does, with charts and vector pictures</li>
+</ul>
+<p>Excel input fidelity, tuned file by file on the public corpus of <code>tests/data/excel-corpus.tsv</code> (91 workbooks: Japanese forms and statistics, project templates, financial reports, world statistics), and the charts and vector pictures shared with Word input.</p>
+<h5 id="sheet-view--m-medium-srcexcelviewrs"><a class="header" href="#sheet-view--m-medium-srcexcelviewrs">Sheet view (<code>-m medium</code>, <code>src/excel/view.rs</code>)</a></h5>
+<ul>
+<li>Each visible sheet as Excel shows it: column widths and row heights as the screen it was saved on drew them (MS P Gothic, Yu Gothic, Calibri…), merged cells, fonts, fills, borders, alignment (centred across the selection, distributed, stacked and turned text), overflowing text.</li>
+<li>Number formats with their fill (<code>*x</code>, accounting) and colours (<code>[Red]</code>), conditional formats and data bars, the built-in styles of Excel Tables.</li>
+<li>Drawn objects: preset shapes, callouts, connectors with arrow heads, groups (turned and mirrored), text boxes, pictures (TIFF too), embedded objects by their preview (also those written before Excel 2010), form controls as the VML drawing shows them, charts.</li>
+</ul>
+<h5 id="workbook-pdf"><a class="header" href="#workbook-pdf">Workbook PDF</a></h5>
+<ul>
+<li>Printed as Excel prints it by default (<code>src/layout/workbook/print.rs</code>): print areas, page setup, scale and fit to page, manual breaks, repeated title rows and columns, headers and footers, black-and-white sheets, row and column headings, columns as wide as the printer draws them, rows fitted to their text.</li>
+<li><code>--pdf-style document</code> lays the workbook out as a document (tables fitted to the page, landscape pages, column groups), without TeX.</li>
+</ul>
+<h5 id="charts-and-vector-pictures-srcchart-shared-with-word"><a class="header" href="#charts-and-vector-pictures-srcchart-shared-with-word">Charts and vector pictures (<code>src/chart/</code>, shared with Word)</a></h5>
+<ul>
+<li>Charts read from DrawingML and extended chart parts, drawn as SVG (bars, lines, areas, pies, doughnuts, radar, scatter…), with their data as a table; Excel’s automatic scale (room past the data).</li>
+<li><strong>Breaking:</strong> SVG and metafile pictures stay vector in every output (<code>feat!</code>). The SVG of a document has its text drawn as paths where it is written as an SVG (as on main); kakemono’s own charts keep their text.</li>
+</ul>
+<h5 id="other-outputs-after-a-review-of-every-output-of-the-corpus"><a class="header" href="#other-outputs-after-a-review-of-every-output-of-the-corpus">Other outputs, after a review of every output of the corpus</a></h5>
+<ul>
+<li>Chunks keep a table’s long head instead of dropping it; empty columns left out.</li>
+<li>docx: tables sized by their text, wide ones on landscape pages in smaller text.</li>
+<li>LaTeX: CJK fonts and symbols, long tables broken across pages, wide workbook tables as long tables.</li>
+<li>Markdown: a form’s wide merged fields written once.</li>
+<li>A long label that runs into the next cell of its row stays in its table.</li>
+<li>Untitled files are named by their file name; charts whose references are all <code>#REF!</code> give no fake data table.</li>
+</ul>
+<h5 id="speed-from-a-stress-test-long-cells-large-grids"><a class="header" href="#speed-from-a-stress-test-long-cells-large-grids">Speed, from a stress test (long cells, large grids)</a></h5>
+<ul>
+<li>The page layout found the end of each glyph’s cluster by scanning every cluster: quadratic, minutes for a cell of 32,000 characters. Now a binary search (231 s to 2.2 s for the Excel-style PDF of 250 such cells); Word documents with long paragraphs gain too.</li>
+<li>A table row that runs over pages is split copying each item once (31 s to 18 s for the document-style PDF of the same workbook).</li>
+<li>The chunks of a long sentence no longer count the tokens of its whole rest for each piece (7.6 s to 1.3 s for 500 such cells).</li>
+<li>The output is the same, byte for byte, on the 91 workbooks and 523 Word documents.</li>
+</ul>
+<h5 id="merge-of-main"><a class="header" href="#merge-of-main">Merge of main</a></h5>
+<ul>
+<li>Main’s EPUB and web page inputs, Typst output and notes meet the Excel input: a workbook is <code>source_format</code> <code>"xlsx"</code>, <code>Paper::from_path_with</code> reads one with its <code>ExcelConfig</code>, the Python <code>Document</code> takes <code>header_rows</code>.</li>
+</ul>
+<p>What is left is listed in <code>TODO.md</code> (“Excel input”).</p>
+<h2 id="0191---2026-11-27"><a class="header" href="#0191---2026-11-27"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.19.0...v0.19.1">0.19.1</a> - 2026-11-27</a></h2>
+<h3 id="performance-1"><a class="header" href="#performance-1">Performance</a></h3>
+<ul>
+<li>Convert long documents and unusual web pages in linear time, with less memory</li>
+</ul>
+<p>Long documents and unusual web pages now convert in time in proportion to their size, and a document laid out as a PDF holds about 40% less memory. Every output stays the same.</p>
+<h4 id="pdf-of-a-long-document"><a class="header" href="#pdf-of-a-long-document">PDF of a long document</a></h4>
+<p>The pages of a document are held until the PDF is written. They now take less room:</p>
+<ul>
+<li>The runs of a line in one face are joined as they are placed on the page: one run per line instead of one per word. The PDF writer already drew them as one.</li>
+<li>A glyph takes 28 bytes instead of 40, the spare room of each page’s vectors is freed once the page is drawn, and the writer drops each page once drawn.</li>
+<li>The pieces of a run share its format instead of holding a copy each.</li>
+<li>Each font family’s face and built-in metrics are resolved once, not for each run.</li>
+</ul>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Web page to PDF</th><th>Before</th><th>After</th></tr>
+</thead>
+<tbody>
+<tr><td>130,000 paragraphs (48 MB, 13,000 pages)</td><td>40 s, 4.6 GB</td><td>25 s, 2.6 GB</td></tr>
+<tr><td>One line of 4 million words (20 MB)</td><td>18 s, 7.3 GB</td><td>13 s, 3.6 GB</td></tr>
+<tr><td>4 MB of paragraphs (1,084 pages)</td><td>2.8 s, 412 MB</td><td>2.1 s, 248 MB</td></tr>
+<tr><td>The 483 documents of the Word corpus</td><td>106 s</td><td>101 s</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="pages-whose-time-grew-with-the-square-of-their-size"><a class="header" href="#pages-whose-time-grew-with-the-square-of-their-size">Pages whose time grew with the square of their size</a></h4>
+<p>Each of these was found with pages written to repeat one thing 20,000 times:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Page</th><th>Where</th><th>Before</th><th>After</th></tr>
+</thead>
+<tbody>
+<tr><td>20,000 list items with a link</td><td><code>html/clean.rs</code>, counts</td><td>52 s</td><td>0.2 s</td></tr>
+<tr><td>20,000 spans of class <code>menu</code> in a paragraph</td><td><code>html/clean.rs</code>, clutter</td><td>28 s</td><td>0.1 s</td></tr>
+<tr><td>20,000 number paragraphs in one box</td><td><code>html/clean.rs</code>, counts</td><td>7 s</td><td>0.1 s</td></tr>
+<tr><td>20,000 double line breaks</td><td><code>html/clean.rs</code></td><td>1.8 s</td><td>0.1 s</td></tr>
+<tr><td>100,000 lines of code</td><td><code>word/build.rs</code>, lines</td><td>28 s</td><td>0.1 s</td></tr>
+<tr><td>20,000 notes cited from one mark, or headings with the same words</td><td><code>word/build.rs</code>, anchors</td><td>16–20 s</td><td>0.2–0.3 s</td></tr>
+<tr><td>100,000 lines of code, as chunks</td><td><code>render/chunks</code></td><td>9 s</td><td>0.2 s</td></tr>
+<tr><td>20,000 headings in a row, as a PDF</td><td><code>layout/flow.rs</code>, kept with next</td><td>over 300 s</td><td>3.6 s</td></tr>
+<tr><td>100,000 links in a paragraph, as a PDF</td><td><code>layout/para.rs</code>, words and runs</td><td>124 s</td><td>1.8 s</td></tr>
+</tbody>
+</table>
+</div>
+<p>The fixes:</p>
+<ul>
+<li>A parent holds more text than a child: the check stops at the first other text, instead of comparing their whole texts for each child. The counts go out at once.</li>
+<li>Each parent’s line breaks are walked once.</li>
+<li>Anchors of the same base are numbered on from the last one given.</li>
+<li>A span is split into lines without copying its text for each line.</li>
+<li>The chunker counts heads of a long text that double in length, not the whole text for each piece it cuts.</li>
+<li>A chain of paragraphs kept with the next is measured until it is taller than a page.</li>
+<li>Each word looks only at the runs it overlaps.</li>
+</ul>
+<p>Elements nested tens of thousands deep are still slow (11 s for 50,000): almost all of it is html5ever building the tree.</p>
+<h4 id="tools"><a class="header" href="#tools">Tools</a></h4>
+<ul>
+<li><code>scripts/web-bench/perf.py</code> measures speed and memory:
+<ul>
+<li><code>sweep</code>: every benchmark page, one at a time;</li>
+<li><code>parallel N</code>: all of them, N at a time;</li>
+<li><code>formats</code>: every output of the largest pages;</li>
+<li><code>stress [--pdf]</code>: pages written to push the limits.</li>
+</ul>
+</li>
+<li><code>docs/GUIDE.md</code> has the numbers for web pages.</li>
+</ul>
+<h2 id="0190---2026-11-27"><a class="header" href="#0190---2026-11-27"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.18.0...v0.19.0">0.19.0</a> - 2026-11-27</a></h2>
+<h3 id="added-5"><a class="header" href="#added-5">Added</a></h3>
+<ul>
+<li>Read web pages (HTML files and http(s) addresses) as input</li>
+</ul>
+<p>kakemono now reads web pages. You can give it a saved <code>.html</code> file or an <code>http(s)</code> address, and convert it to any output: the four HTML modes, Word, Markdown, LaTeX, Typst, EPUB, JSON and chunks. It finds the article in the page, leaves out what is around it, and fetches its pictures.</p>
+<pre><code class="language-bash">kakemono convert https://example.org/post -o post.md
+kakemono convert saved.html --base-url https://example.org/post -o post.docx
+</code></pre>
+<h4 id="reading-a-page"><a class="header" href="#reading-a-page">Reading a page</a></h4>
+<ul>
+<li>The page is parsed with html5ever. The article is the part of the page that holds most of its text outside links.</li>
+<li>Around and inside the article, kakemono leaves out what a site puts there:
+<ul>
+<li>navigation, headers and footers, ads, cookie banners and pop-ups;</li>
+<li>share buttons, newsletter and feedback forms, tooltips;</li>
+<li>lists of related or recommended articles, teasers, tags;</li>
+<li>author boxes and author photos, comment links, view counts;</li>
+<li>the icons of the site, and drawings that only point to the site’s sprite.</li>
+</ul>
+</li>
+<li>The article keeps its title, authors, summary, headings, lists, tables, code, formulas (MathML) and pictures.
+<ul>
+<li>A picture that fails to download is retried, then fetched in another size.</li>
+<li>When an article has no picture of its own, the photo shown above it (<code>og:image</code>) is kept.</li>
+</ul>
+</li>
+<li>Notes and citations that link to a list become footnotes. The heading of a list that is left empty this way goes too.</li>
+<li>Some sites get their own handling:
+<ul>
+<li>Wikipedia: notes, hatnotes, portals, sister projects and succession tables.</li>
+<li>arXiv (LaTeXML): authors, notes and equations.</li>
+<li>Journals (PLOS, PMC, Nature): references without their links to Google Scholar or PubMed, and without a number written twice.</li>
+</ul>
+</li>
+<li>A page that is a table (Hacker News) reads as a table without its empty columns. A home page takes its title from its metadata, not from its first story. A page with no article (a video) reads its description.</li>
+<li><code>--base-url</code> reads a saved page as if it were at its address, so its links and pictures resolve.</li>
+</ul>
+<h4 id="web-benchmark"><a class="header" href="#web-benchmark">Web benchmark</a></h4>
+<p><code>scripts/web-bench/</code> scores kakemono on about 330 pages, the way the Scrapinghub article extraction benchmark does: F1 of 4-word shingles. 181 of the pages have a ground truth. The others are, by category:</p>
+<ul>
+<li>Vietnamese and international news;</li>
+<li>tech news, blogs and documentation;</li>
+<li>Wikipedia in seven languages;</li>
+<li>science, government sites, and pages that are not articles.</li>
+</ul>
+<p>It also writes every page to every output to find crashes. For each category it makes a review PDF and a zip of the conversions.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Category</th><th>Pages</th><th>F1</th></tr>
+</thead>
+<tbody>
+<tr><td>Ground truth (Scrapinghub)</td><td>181</td><td>0.928</td></tr>
+<tr><td>Government</td><td>13</td><td>0.970</td></tr>
+<tr><td>Blogs</td><td>21</td><td>0.956</td></tr>
+<tr><td>Documentation</td><td>19</td><td>0.956</td></tr>
+<tr><td>International news</td><td>20</td><td>0.913</td></tr>
+<tr><td>Science</td><td>7</td><td>0.905</td></tr>
+<tr><td>Vietnamese news</td><td>31</td><td>0.900</td></tr>
+<tr><td>Tech news</td><td>12</td><td>0.866</td></tr>
+<tr><td>Wikipedia</td><td>15</td><td>0.849</td></tr>
+<tr><td>Not articles</td><td>9</td><td>0.803</td></tr>
+<tr><td>All</td><td>328</td><td>0.920</td></tr>
+</tbody>
+</table>
+</div>
+<p>On the pages with a ground truth, trafilatura and readability-lxml are scored as well. Outside the ground truth, the reference is trafilatura’s own extraction, so its mistakes count against kakemono. For example:</p>
+<ul>
+<li>trafilatura leaves out formulas and image captions;</li>
+<li>Chinese and Japanese paragraphs are one shingle each, so a different note number fails the whole paragraph.</li>
+</ul>
+<h4 id="other-fixes"><a class="header" href="#other-fixes">Other fixes</a></h4>
+<ul>
+<li>The friendly view lets the article take the whole width when it has no table of contents.</li>
+<li>The LaTeX output writes the Greek math alphabets as commands.</li>
+<li>A table that only lays out an equation without a number (from Word, a book or a web page) reads as a displayed equation.</li>
+</ul>
+<h4 id="performance-2"><a class="header" href="#performance-2">Performance</a></h4>
+<p>The 330 pages of the benchmark convert to Markdown in 10 ms each (median), 310 ms for the slowest (arXiv’s Llama 3 paper), with 55 MB of memory at most. On 4 cores that is about 200 pages a second.</p>
+<p>Larger generated pages convert too:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Page</th><th>Size</th><th>Time</th><th>Memory</th></tr>
+</thead>
+<tbody>
+<tr><td>130,000 paragraphs</td><td>48 MB</td><td>2.0 s</td><td>460 MB</td></tr>
+<tr><td>200,000 boxes of clutter</td><td>12 MB</td><td>0.8 s</td><td>390 MB</td></tr>
+<tr><td>A single 20 MB line</td><td>20 MB</td><td>0.8 s</td><td>175 MB</td></tr>
+<tr><td>A table of 5,000 rows</td><td>1.7 MB</td><td>0.4 s</td><td>150 MB</td></tr>
+<tr><td>Elements nested 20,000 deep</td><td>0.2 MB</td><td>1.5 s</td><td>21 MB</td></tr>
+</tbody>
+</table>
+</div>
+<p>The clutter is removed in linear time. Elements nested 50,000 deep take 11 s, most of it in html5ever’s building of so deep a tree.</p>
+<h2 id="0180---2026-11-24"><a class="header" href="#0180---2026-11-24"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.17.1...v0.18.0">0.18.0</a> - 2026-11-24</a></h2>
+<h3 id="added-6"><a class="header" href="#added-6">Added</a></h3>
+<ul>
+<li><em>(typst)</em> Add Typst output with a printed-book layout (<a href="https://github.com/iamcaominhtien/kakemono/pull/34">#34</a>)</li>
+</ul>
+<p>Closes #19.</p>
+<h4 id="what"><a class="header" href="#what">What</a></h4>
+<p>A new output format, <code>-f typst</code> (or <code>-o x.typ</code>): a Typst document that compiles with <code>typst compile</code>, with no TeX installation. Typst breaks each paragraph as a whole (no wide gaps in justified lines) and keeps every footnote on the page of its call, which is what a translated book needs.</p>
+<ul>
+<li><strong>The file</strong> starts with its settings (layout, page size, fonts, language, cover), then the template (the <code>kakemono-…</code> functions that lay the document out), then the text. A reader changes the page size or the fonts there, so the CLI gains only <code>--layout</code>.</li>
+<li><strong>Two layouts</strong>, chosen from the document (<code>--layout auto</code>, the default) or forced with <code>--layout book|article</code>:
+<ul>
+<li><code>book</code>, for a document with chapters and no abstract, references or arXiv id: A5, a title page, chapters that open on a right-hand page and number their notes from 1, mirrored margins, running heads (book title on the left, chapter on the right, none on chapter openings or blank pages), opening words in small capitals (not in Vietnamese);</li>
+<li><code>article</code>: A4, the title block at the top, page numbers at the foot.</li>
+</ul>
+</li>
+<li><strong>Content</strong>:
+<ul>
+<li>headings, lists with the document’s markers, and tables as <code>table</code>s with spanning cells and booktabs-like rules;</li>
+<li>formulas as Typst math, built from the same <code>MathNode</code> structure as LaTeX and MathML;</li>
+<li>footnotes and added notes (<code>&lt;note&gt;</code>) as <code>#footnote</code> (see below);</li>
+<li>links, and pictures as files;</li>
+<li>a table of contents becomes Typst’s <code>outline</code>, with the new page numbers.</li>
+</ul>
+</li>
+<li><strong>Language</strong>: <code>lang</code> is found from the text (Vietnamese), for hyphenation and quotes. The default font, Libertinus Serif, ships with Typst and has the Vietnamese letters.</li>
+<li><strong>Library</strong>: <code>Paper::to_typst</code>, <code>TypstOptions</code>, <code>TypstLayout</code>. <strong>Python</strong>: <code>to_typst</code>.</li>
+<li><strong>EPUB books</strong> (now an input, #35) go to Typst too: a novel gets the book layout, with its title page and chapters.</li>
+<li>Compiling to PDF inside kakemono (the optional point 3 of the issue) is left out: the <code>typst</code> crate would add a large dependency to the published crate, and the <code>typst</code> CLI is a single binary.</li>
+</ul>
+<h4 id="fixed-line-breaks-in-every-output"><a class="header" href="#fixed-line-breaks-in-every-output">Fixed: line breaks in every output</a></h4>
+<p>A <code>&lt;br&gt;</code> of an EPUB book, or a manual line break of a Word document, is a <code>\n</code> in the text, and every output wrote it as a space, so the lines of a poem ran together (<em>The Divine Comedy</em> came out as prose). Each line of a run is now styled on its own, and the lines are joined by the format’s line break: <code>&lt;br&gt;</code> in HTML, EPUB and Markdown, <code>\newline{}</code> in LaTeX (a space inside a table), <code>#linebreak()</code> in Typst. Word already wrote <code>&lt;w:br/&gt;</code>. The PDF papers have line breaks only in code, which is written apart, so their outputs are unchanged.</p>
+<h4 id="footnotes-at-the-foot-of-the-page-word-latex-typst"><a class="header" href="#footnotes-at-the-foot-of-the-page-word-latex-typst">Footnotes at the foot of the page (Word, LaTeX, Typst)</a></h4>
+<p>A footnote reached the outputs as a block after its paragraph, linked from a raised mark: Word, LaTeX and Typst wrote it as a small paragraph there, not as a footnote. The EPUB books do the same: their notes, which e-readers show in a popup, are moved after the paragraph that calls them by the EPUB reader.</p>
+<p>These three outputs now attach each footnote to its call (<code>render/notes.rs</code>, <code>footnotes_attached</code>), so that it becomes a Word footnote, a <code>\footnote</code> or a <code>#footnote</code>, at the foot of the page of its call. A note is attached when its mark is called once, from a paragraph or a list item, and the note follows the call (after only other notes, or on the same page of the PDF or the next). Endnotes of Word, notes called from a heading, a caption, a table or the authors, and notes called from more than one place stay as they were. The document model, the JSON and the other outputs do not change.</p>
+<ul>
+<li><em>The Divine Comedy</em>: 2,089 of its 2,103 notes become footnotes (the other 14 are also referred to by other notes); <em>War and Peace</em>: all 137.</li>
+<li>The PDF papers: 69 of their 94 footnotes (the rest are author notes or affiliations).</li>
+<li>The Word corpus: 1,666 footnotes in 148 documents.</li>
+</ul>
+<h4 id="fixed-sonarcloud-security-rating-of-main"><a class="header" href="#fixed-sonarcloud-security-rating-of-main">Fixed: SonarCloud security rating of <code>main</code></a></h4>
+<p>The quality gate of <code>main</code> is red since #32: SonarCloud reports a command argument injection (<code>pythonsecurity:S8705</code>) in <code>scripts/ci_changes.py</code>, whose <code>BASE</code> and <code>HEAD</code> went from the command line to <code>git</code>, which would take an argument starting with <code>-</code> for an option. Each is now a commit hash or a branch or tag name, resolved with <code>git rev-parse --verify --end-of-options</code>, and only the full hash it prints is used; anything else exits with code 2. The workflows pass the SHAs of the pull request, so CI is unchanged.</p>
+<h2 id="0171---2026-11-24"><a class="header" href="#0171---2026-11-24"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.17.0...v0.17.1">0.17.1</a> - 2026-11-24</a></h2>
+<h3 id="performance-3"><a class="header" href="#performance-3">Performance</a></h3>
+<ul>
+<li><em>(layout)</em> Draw each line’s text of one font as one text object</li>
+</ul>
+<p>The PDF that the page layout writes (Word and EPUB input laid out as a PDF, and the <code>hard</code> and <code>hard-95</code> modes of Word input, which read that PDF) draws the text of a line in one font as one text object, instead of one per word and one per space. The PDF is faster to write and smaller, and looks the same.</p>
+<p>Before, every text run was its own text object with its own text matrix, font and colour, and a run in a stand-in face (a metric-compatible font standing in for an Office font) was also wrapped in a transformation for its horizontal scale, even when that scale was 1 to within rounding (1.0000001). Now consecutive runs of one face, size, colour and faked styles on one baseline are drawn as one, each glyph still at its own position, and a scale within 1e-4 of 1 is none.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Document</th><th>Instructions to write the PDF (callgrind)</th><th>PDF size</th></tr>
+</thead>
+<tbody>
+<tr><td>Ulysses (EPUB, 4,485 pages)</td><td>23.8 → 19.1 billion (−20%)</td><td>9.7 → 7.8 MB (−19%)</td></tr>
+<tr><td>A government report (Word, 48 pages)</td><td>2.07 → 1.78 billion (−14%)</td><td>516 → 324 KB (−37%)</td></tr>
+<tr><td>Another one (Word, 33 pages)</td><td>1.36 → 1.14 billion (−16%)</td><td>380 → 238 KB (−38%)</td></tr>
+<tr><td>Moby-Dick (EPUB, 323 pages)</td><td></td><td>4.9 → 3.2 MB (−35%)</td></tr>
+<tr><td>The Mahabharata, 150 chapters (EPUB, Devanagari)</td><td>7.46 → 7.37 billion (−1%)</td><td>3.52 → 3.60 MB (+2%)</td></tr>
+</tbody>
+</table>
+</div>
+<p>A book in Devanagari gains nothing: its words are set in a fallback face and the spaces between them in the run’s own font, so no two neighbouring runs share a face.</p>
+<h2 id="0170---2026-11-23"><a class="header" href="#0170---2026-11-23"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.16.1...v0.17.0">0.17.0</a> - 2026-11-23</a></h2>
+<h3 id="added-7"><a class="header" href="#added-7">Added</a></h3>
+<ul>
+<li>[<strong>breaking</strong>] Read EPUB books as input</li>
+</ul>
+<p>An EPUB book (<code>.epub</code>) is now an input like a PDF or a Word document, for every output: HTML, Word, Markdown, LaTeX, EPUB, editable JSON, chunks for retrieval, and PDF (the book is laid out in pages through a Word document, as for Word input).</p>
+<pre><code class="language-bash">kakemono convert book.epub -o book.md
+</code></pre>
+<p>The content documents of the book (XHTML), in the order of its spine, are read without layout analysis into the same intermediate form as a Word document, so the same rules give each paragraph its kind:</p>
+<ul>
+<li>headings (raised together so that the highest is of level 1, since many books keep <code>&lt;h1&gt;</code> for the title); the title and authors from the title page, or else from the book’s metadata (<code>dc:title</code>, <code>dc:creator</code>); <code>&lt;pre&gt;</code> as code; <code>&lt;figcaption&gt;</code> and a table’s <code>&lt;caption&gt;</code> as captions; ordered and bullet lists with their markers (<code>start</code>, <code>type</code>, <code>value</code>) and nesting;</li>
+<li>MathML formulas keep their structure (MathML, LaTeX and Office Math in the outputs, in running text too);</li>
+<li>tables with <code>colspan</code>, <code>rowspan</code> and header rows; pictures (<code>&lt;img&gt;</code>, an <code>&lt;svg&gt;</code> that shows one, or an SVG drawing) at the size the book gives them; SVG pages of the spine (comics, picture books) as figures;</li>
+<li>a note called by an <code>epub:type="noteref"</code> (or <code>role="doc-noteref"</code>) link follows the paragraph that calls it, without its link back; links between the documents of the book keep working;</li>
+<li>bold, italics, monospace, scripts and small capitals from the elements and from simple style sheet rules (<code>.italic { font-style: italic }</code>); <code>display: none</code>, page break markers and the navigation document are left out; HTML named entities (<code>&amp;nbsp;</code>) are understood.</li>
+</ul>
+<p>A book has no pages: all four HTML modes give the <code>friendly</code> article. Books protected by DRM cannot be read (the error says so). The outputs name the source in their colophon (“Converted from EPUB by kakemono”).</p>
+<p>The Python package reads EPUB books too (<code>kakemono.Document("book.epub")</code>).</p>
+<p>Reading is fast: on 172 public books (141 from Standard Ebooks, the 31 IDPF EPUB 3 samples; 294 MB), a book is written as Markdown in 0.03 s (median; 0.11 s at the 95th percentile) with 28 MB of memory, about 1,300 books a minute in one process and 5,300 on 4 cores.</p>
+<h5 id="performance-4"><a class="header" href="#performance-4">Performance</a></h5>
+<ul>
+<li>
+<p>The page layout (PDF output of Word and EPUB input, and the <code>hard</code> and <code>hard-95</code> modes of Word input) is faster, with the same PDF:</p>
+<ul>
+<li>each font is read once, instead of once per new piece of text (rustybuzz parses the font’s substitution and positioning tables each time it reads it);</li>
+<li>a shaping plan is made once per font, script and direction, instead of once per piece of text;</li>
+<li>the font of a run is resolved once per piece of text, instead of once per character.</li>
+</ul>
+<p>A book in Devanagari (the Mahabharata sample, 3,767 pages) is laid out in about 16 s instead of 35 s; measured in instructions, the layout of its first 150 chapters takes 35% fewer after the font fix. Word documents are 4–30% faster.</p>
+</li>
+</ul>
+<h5 id="fixed-3"><a class="header" href="#fixed-3">Fixed</a></h5>
+<ul>
+<li>Code listings of Word documents came out empty in every output (HTML, Word, Markdown, LaTeX, EPUB): a listing was rebuilt only from the lines of PDF pages, which a Word document does not have.</li>
+</ul>
+<h5 id="breaking-changes"><a class="header" href="#breaking-changes">Breaking changes</a></h5>
+<ul>
+<li><code>InputFormat</code> has a new variant, <code>Epub</code>, and is now <code>#[non_exhaustive]</code>: a <code>match</code> on it needs a <code>_</code> arm.</li>
+<li><code>Meta</code> has a new public field, <code>source_format</code> (<code>Some("epub")</code> for a book). It is left out of the <code>--json</code> output when empty, so the output for PDF and Word input is unchanged.</li>
+</ul>
+<h2 id="0161---2026-11-23"><a class="header" href="#0161---2026-11-23"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.16.0...v0.16.1">0.16.1</a> - 2026-11-23</a></h2>
+<h3 id="documentation-2"><a class="header" href="#documentation-2">Documentation</a></h3>
+<ul>
+<li>
+<p>Streamline README and skip CI for documentation-only PRs (<a href="https://github.com/iamcaominhtien/kakemono/pull/32">#32</a>)</p>
+</li>
+<li>
+<p>Shorten the README and preserve detailed documentation in a linked guide.</p>
+</li>
+<li>
+<p>Clarify how edited JSON applies to Word page-layout outputs.</p>
+</li>
+<li>
+<p>Update crate and Python package descriptions and PyPI keywords to reflect supported formats. Published package metadata will update with the next release.</p>
+</li>
+<li>
+<p>Skip the builds and tests on pull requests that only change the documentation. <code>scripts/ci_changes.py</code> decides it: Markdown at the root, <code>docs/</code>, <code>python/README.md</code> or <code>LICENSE</code>, plus the release such a pull request carries (the version and metadata of <code>Cargo.toml</code> and <code>python/pyproject.toml</code>, the kakemono version in <code>Cargo.lock</code>). Lint, tests, Word fidelity, SonarQube and the Python tests and wheels are then skipped; the title and version check still runs.</p>
+</li>
+</ul>
+<h2 id="0160---2026-11-23"><a class="header" href="#0160---2026-11-23"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.15.3...v0.16.0">0.16.0</a> - 2026-11-23</a></h2>
+<h3 id="added-8"><a class="header" href="#added-8">Added</a></h3>
+<ul>
+<li><em>(python)</em> Add Document, render_svg, read_formula and to_pdf (<a href="https://github.com/iamcaominhtien/kakemono/pull/31">#31</a>)</li>
+</ul>
+<p>The Python package can now do everything the command line does, and it writes several outputs of one document up to twice as fast. Closes #30.</p>
+<h5 id="render_svg-draw-an-svg-as-a-png"><a class="header" href="#render_svg-draw-an-svg-as-a-png"><code>render_svg</code>: draw an SVG as a PNG</a></h5>
+<p><code>kakemono.render_svg(svg, path=None, *, scale=1.0, resources_dir=None)</code> does what <code>kakemono render-svg</code> does, with the same renderer and fonts (the system’s and those of <code>KAKEMONO_FONT_DIRS</code>). <code>svg</code> is a path, or the SVG as text or bytes. The function returns the PNG’s bytes, and also writes them to <code>path</code> when it is given. Pictures named by relative paths are read from the SVG’s folder, or from <code>resources_dir</code>. An SVG it cannot draw raises a <code>ValueError</code> that says what is wrong (<code>cannot draw the SVG: ...</code>). The fonts are loaded once per process, so drawing many previews from Python costs less than running the program each time.</p>
+<h5 id="to_pdf-and-read_formula"><a class="header" href="#to_pdf-and-read_formula"><code>to_pdf</code> and <code>read_formula</code></a></h5>
+<ul>
+<li><code>kakemono.to_pdf("report.docx", "report.pdf")</code> lays out a Word document in pages as Word does, like <code>convert -o x.pdf</code>. With <code>content</code>, it lays out the edited document.</li>
+<li><code>kakemono.read_formula(image)</code> reads a picture of a formula (PNG or JPEG, black on white, as LaTeX renders it) and returns its MathML, like <code>kakemono formula</code>. It returns <code>None</code> when the formula cannot be read with confidence.</li>
+</ul>
+<h5 id="document-analyse-once-write-every-format"><a class="header" href="#document-analyse-once-write-every-format"><code>Document</code>: analyse once, write every format</a></h5>
+<p>Each module function reads and analyses its input again. Translating a paper this way (<code>to_json</code>, then six outputs with <code>content</code>) analyses it seven times. A <code>Document</code> is analysed once, and its methods (<code>convert</code>, <code>convert_all</code>, <code>to_docx</code>, <code>to_markdown</code>, <code>to_json</code>, <code>to_latex</code>, <code>to_epub</code>, <code>to_chunks</code>, <code>to_pdf</code>, <code>analyze</code>) all reuse that analysis. They take the same options as the functions, except the options of the analysis (<code>tables</code>, <code>jobs</code>, <code>png_compression</code>, <code>content</code>), which are given when the document is opened:</p>
+<pre><code class="language-python">doc = kakemono.Document("paper.pdf")
+content = doc.to_json("paper.json")
+### ... translate content ...
+vi = kakemono.Document("paper.pdf", content=content)
+vi.convert("hard-95"); vi.to_docx("paper.vi.docx"); vi.to_epub("paper.vi.epub")
+</code></pre>
+<p>Six outputs (friendly, hard-95, Word, Markdown, LaTeX, EPUB) with edited content, measured on 4 cores:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Paper</th><th>One function per output</th><th>One <code>Document</code></th></tr>
+</thead>
+<tbody>
+<tr><td>LIGO (16 pages)</td><td>2.07 s</td><td>1.07 s</td></tr>
+<tr><td>Attention (15 pages)</td><td>2.48 s</td><td>1.79 s</td></tr>
+<tr><td>GPT-4 (100 pages)</td><td>6.66 s</td><td>3.37 s</td></tr>
+</tbody>
+</table>
+</div>
+<p>The module functions are unchanged and give the same output: each one now opens a <code>Document</code> and writes one output from it. A <code>Document</code> can be used from several threads at once, and the GIL is released while it works.</p>
+<h5 id="replace_image-next-to-the-edited-json"><a class="header" href="#replace_image-next-to-the-edited-json"><code>replace_image</code> next to the edited JSON</a></h5>
+<p>When <code>content</code> is a path, a figure’s <code>replace_image</code> given as a relative path is now read from the folder of that JSON file, as <code>--content</code> does on the command line. Before, the picture was not replaced, and a warning said so. When <code>content</code> is a dict or JSON text, relative paths are read from the current folder.</p>
+<h2 id="0153---2026-11-23"><a class="header" href="#0153---2026-11-23"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.15.2...v0.15.3">0.15.3</a> - 2026-11-23</a></h2>
+<h3 id="build-and-ci-1"><a class="header" href="#build-and-ci-1">Build and CI</a></h3>
+<ul>
+<li>Speed up the SonarQube coverage job</li>
+</ul>
+<p>The SonarQube job took about 16 minutes: 10 for the Rust coverage, 4 for the Python coverage. Two causes, both fixed here.</p>
+<h5 id="each-real-paper-is-analysed-once"><a class="header" href="#each-real-paper-is-analysed-once">Each real paper is analysed once</a></h5>
+<p>Each test of <code>tests/real_papers.rs</code> loaded and analysed its paper again: the LIGO paper 12 times, Adam 6, GPT-4 at least 4. Under <code>cargo llvm-cov</code> the analysis is about 7 times slower than in <code>cargo test</code>, so this one file took 7 minutes of the job (419 s, against 62 s in the CI test job).</p>
+<p>The papers are now loaded and analysed once (a <code>OnceLock</code> per paper) and shared by every test; different papers are still analysed in parallel, and a test that changes the analysis works on a copy. Measured on 4 cores:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>tests/real_papers.rs</code></th><th>Before</th><th>After</th></tr>
+</thead>
+<tbody>
+<tr><td>with coverage (<code>cargo llvm-cov</code>)</td><td>589 s</td><td>85 s</td></tr>
+<tr><td>without (<code>cargo test</code>)</td><td>63 s</td><td>56 s</td></tr>
+</tbody>
+</table>
+</div>
+<p>The coverage is the same (21 917 of 40 666 lines) and the snapshots are unchanged.</p>
+<h5 id="the-python-bindings-build-is-cached"><a class="header" href="#the-python-bindings-build-is-cached">The Python binding’s build is cached</a></h5>
+<p><code>python/</code> is a separate crate with its own target directory, which <code>rust-cache</code> did not keep: the binding and all its dependencies were built from scratch on every run (4 min). <code>python/target</code> is now cached too; with the dependencies cached the release build takes about 1 minute. (A debug build was tried and is slower: 442 s from scratch and 82 s cached, against 238 s and 56 s, because of its debug info.) The first run after this change fills the new cache, so the gain shows from the second run.</p>
+<h2 id="0152---2026-11-23"><a class="header" href="#0152---2026-11-23"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.15.1...v0.15.2">0.15.2</a> - 2026-11-23</a></h2>
+<h3 id="fixed-4"><a class="header" href="#fixed-4">Fixed</a></h3>
+<ul>
+<li><em>(hard-95)</em> Fit every page before printing (<a href="https://github.com/iamcaominhtien/kakemono/pull/28">#28</a>)</li>
+</ul>
+<p>A hard-95 page fits its text when it comes near the screen, so printing or saving as PDF from the browser laid out every page that had never been scrolled to without fitting it. Edited or translated text longer than the original then wrapped onto extra lines (headings above all) and overlapped the text below.</p>
+<p>The page now fits every page just before printing (<code>beforeprint</code>), so Ctrl+P / “Save as PDF” gives the same pages as the screen. An HTML file written by an earlier version can be fixed the same way by running <code>kakemonoFitAll()</code> in the browser console before printing.</p>
+<h4 id="release-script"><a class="header" href="#release-script">Release script</a></h4>
+<p><code>scripts/release.py</code> now checks what it is given: the PR number must be a positive integer, and <code>--body-file</code> must be a file in the repository or in a temporary directory (or <code>-</code> for the standard input). SonarCloud counted both as vulnerabilities (3 issues), which failed the quality gate of <code>main</code>. The SonarQube job now also runs the tests of the release script, which it measured at 0% coverage.</p>
+<h2 id="0151---2026-11-22"><a class="header" href="#0151---2026-11-22"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.15.0...v0.15.1">0.15.1</a> - 2026-11-22</a></h2>
+<h3 id="fixed-5"><a class="header" href="#fixed-5">Fixed</a></h3>
+<ul>
+<li>Keep a novel’s chapters, drop caps and paragraphs whole</li>
+</ul>
+<p>Novels, as calibre and Word make them, now keep their chapters and their paragraphs. On the two books of the issues, every chapter is found and the paragraphs are no longer cut into lines.</p>
+<h5 id="paragraphs-26"><a class="header" href="#paragraphs-26">Paragraphs (#26)</a></h5>
+<ul>
+<li><strong>Paragraphs separated by space.</strong> In a document that sets its paragraphs apart with a blank line (and often ragged right, with no first-line indent), prose set close together is one paragraph: a line that ends early no longer ends it. The document is recognised by the regular spacing of its paragraphs, which the varied gaps of a paper do not have.</li>
+<li><strong>Across a page break</strong>, an unfinished sentence that goes on in lowercase is one paragraph, even after a short last line.</li>
+<li><strong>A stray blank line inside a sentence</strong> (“… his class put” / “together, but …”) no longer cuts it, when the part before it stops on a bare word; a line of verse ending in a comma, or a short item of a list, stays apart.</li>
+<li><strong>Shouted lines in capitals</strong> (“YOU WON’T BELIEVE / WHAT IT’S DOING!”) stay one paragraph.</li>
+<li><strong>JSON:</strong> <code>layout.bbox</code> of a paragraph that goes on onto the next page is now the box of its lines on its first page, as documented, instead of a union of boxes from two pages.</li>
+</ul>
+<p>On <em>Harry Potter and the Sorcerer’s Stone</em> (250 pages, made in Word), the paragraphs cut mid-sentence drop from 374 to 6, all of them items of a list or lines of a song; the paragraphs cut line by line on a page from 399 to 1.</p>
+<h5 id="chapter-headings-25"><a class="header" href="#chapter-headings-25">Chapter headings (#25)</a></h5>
+<ul>
+<li><strong>A chapter headed by its number alone</strong> (“2” between “1 ROGER” and “3 ANDOVER”) is a level-1 heading when it is styled like the numbered chapters and in sequence with them. A number out of sequence (a page number, a label) stays text.</li>
+<li><strong>Chapter labels in words</strong> (“CHAPTER TWO”, “Chapter Twenty-One”, “PART THREE”) are level-1 headings, with the short line in capitals under them as their title. On the first page, such a label is no longer taken for the authors’ names.</li>
+<li><strong>A prologue headed like the chapters without a number</strong>, marked by the chapter ornament under it, is a heading.</li>
+<li><strong>The ornament under a chapter heading</strong> (“◄○►”, “* * *”, “❦”) joins the heading instead of being a paragraph.</li>
+</ul>
+<h5 id="drop-caps-25"><a class="header" href="#drop-caps-25">Drop caps (#25)</a></h5>
+<ul>
+<li>A drop cap set beside a single line, as calibre sets them, opens its paragraph: the rest of the line no longer comes out as a superscript (<code>&lt;b&gt;T&lt;/b&gt;&lt;sup&gt;rong…&lt;/sup&gt;</code>), the paragraph is no longer cut where the lines beside the cap end, and a line of dialogue opening with a drop cap is no longer a heading.</li>
+<li>No stray space after a drop cap (“T he letter”).</li>
+</ul>
+<p>On <em>Những vụ án mạng ABC</em> (126 pages, calibre), all 35 chapters (8 of them headed by their number alone) and the prologue are level-1 headings, against 27 before; on <em>Harry Potter</em>, all 17 chapters, against none, and the book has no authors any more.</p>
+<p>Fixes #25
+Fixes #26</p>
+<h2 id="0150---2026-11-22"><a class="header" href="#0150---2026-11-22"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.14.0...v0.15.0">0.15.0</a> - 2026-11-22</a></h2>
+<h3 id="added-9"><a class="header" href="#added-9">Added</a></h3>
+<ul>
+<li>Replace a figure’s picture and edit the text inside figures with –content</li>
+</ul>
+<p>Lets a tool that edits kakemono’s JSON (utsushi, for translation) change what a figure shows, not only the text around it:</p>
+<ul>
+<li><strong><code>replace_image</code></strong> on a figure block in <code>--content</code>: a PNG, JPEG or SVG replaces the figure’s picture in every output, fitted into its box; hard-95 draws it over the figure’s box without its old text layer.</li>
+<li><strong><code>figure_lines</code></strong>: the runs of text inside a figure (labels, rotated runs), editable in <code>--content</code>; the figure is redrawn with the new text in place.</li>
+<li><strong><code>kakemono render-svg</code></strong>: rasterizes an SVG as kakemono does.</li>
+<li>Stored SVG pictures are drawn as vectors where the format allows.</li>
+<li>Fix: a Word document converted to PDF ignored <code>--content</code>.</li>
+</ul>
+<h2 id="0140---2026-11-22"><a class="header" href="#0140---2026-11-22"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.13.2...v0.14.0">0.14.0</a> - 2026-11-22</a></h2>
+<h3 id="added-10"><a class="header" href="#added-10">Added</a></h3>
+<ul>
+<li>[<strong>breaking</strong>] Added notes in the editable JSON and every output (<a href="https://github.com/iamcaominhtien/kakemono/pull/23">#23</a>)</li>
+</ul>
+<p>A <code>&lt;note&gt;…&lt;/note&gt;</code> tag in the text of the editable JSON is a note added to the text when it is edited: a translator’s note, an editor’s or a reviewer’s, for example. <code>--content</code> carries these added notes into every output that shows edited text, numbered in reading order:</p>
+<ul>
+<li><strong>friendly and medium</strong>: a raised number links to the note. The notes are listed in a small aside after their block (after the next block, for a heading), each with a link back.</li>
+<li><strong>hard-95</strong>: the raised number opens the note in a popup, and hovering shows it as a tooltip.</li>
+<li><strong>Word</strong>: real footnotes, in <code>word/footnotes.xml</code>.</li>
+<li><strong>LaTeX</strong>: <code>\footnote</code>, or <code>\footnotemark</code> with <code>\footnotetext</code> inside tables.</li>
+<li><strong>Markdown</strong>: <code>[^n1]</code> footnotes after the block.</li>
+<li><strong>EPUB</strong>: noteref links, and EPUB 3 popup footnotes at the end of each chapter, numbered again in each chapter.</li>
+</ul>
+<p>What a note may contain:</p>
+<ul>
+<li>It may hold style tags and links, but no formula and no other note. An unclosed <code>&lt;note&gt;</code>, a formula or a note inside a note is read with warnings.</li>
+<li>Its text is printed exactly as given.</li>
+</ul>
+<p>The tag is unrelated to a block of type <code>note</code>. The JSON written back gives the <code>&lt;note&gt;</code> tag again. <code>plain</code> and the chunks leave the notes out. Outputs without added notes are unchanged: the style and script for notes are added only to pages that have notes.</p>
+<p><strong>Breaking change:</strong> <code>model::Span</code> has a new public field, <code>note: Option&lt;Vec&lt;Span&gt;&gt;</code>, which holds the content of an added note; the span itself is the note’s call. Code that builds a <code>Span</code> with a struct literal must set it.</p>
+<h2 id="0132---2026-11-22"><a class="header" href="#0132---2026-11-22"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.13.1...v0.13.2">0.13.2</a> - 2026-11-22</a></h2>
+<h3 id="fixed-6"><a class="header" href="#fixed-6">Fixed</a></h3>
+<ul>
+<li><em>(book)</em> No page under the cover while the book opens or closes (<a href="https://github.com/iamcaominhtien/kakemono/pull/21">#21</a>)</li>
+</ul>
+<p>Fixes #20.</p>
+<p>In the book view with two pages per spread, turning the cover showed the destination’s left page at once, while the cover was still lying on the right. Now the left side shows only the desk until the leaf lands, both when the book opens and when it closes.</p>
+<ul>
+<li><code>begin()</code> changes in two ways when a turn starts from the closed cover:
+<ul>
+<li>it hides the destination’s <code>.verso</code>;</li>
+<li>it clips <code>.bk-window</code> to the right of the spine, measured from the <code>.recto</code> box so the right page’s first letters are not cut.</li>
+</ul>
+</li>
+<li><code>end()</code> clears the clip.</li>
+</ul>
+<h5 id="releases-the-merged-commit-of-a-pr-is-the-release"><a class="header" href="#releases-the-merged-commit-of-a-pr-is-the-release">Releases: the merged commit of a PR is the release</a></h5>
+<p>Until now, the Release workflow committed <code>chore: release vX.Y.Z</code> to <code>main</code> after each merge and tagged that commit, so a GitHub release pointed at a bot commit, not at the merged PR. Now each PR carries its own version (<code>Cargo.toml</code>, <code>Cargo.lock</code>) and its own <code>CHANGELOG.md</code> entry.</p>
+<ul>
+<li><strong><code>scripts/release.py bump --pr &lt;N&gt;</code></strong> writes both:
+<ul>
+<li>the version comes from the last tag and the PR title: <code>feat</code> gives a minor release, a breaking change a major one (minor while 0.x), and anything else a patch;</li>
+<li>the entry is the title followed by the description, cleaned as <code>release-plz.toml</code> cleaned it.</li>
+</ul>
+</li>
+<li><strong><code>.github/workflows/pr.yml</code></strong> (new) checks the title, the version and the entry.</li>
+<li><strong>On merge,</strong> the Release workflow tags the pushed commit and creates the release from that entry. It no longer commits to <code>main</code>.</li>
+<li><code>release-plz.toml</code> is removed.</li>
+</ul>
+<h2 id="0131---2026-11-20"><a class="header" href="#0131---2026-11-20"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.13.0...v0.13.1">0.13.1</a> - 2026-11-20</a></h2>
+<h3 id="added-11"><a class="header" href="#added-11">Added</a></h3>
+<ul>
+<li>Feat!(markdown): adapt tables to pipe tables in friendly mode</li>
+</ul>
+<h3 id="fixed-7"><a class="header" href="#fixed-7">Fixed</a></h3>
+<ul>
+<li><em>(markdown)</em> Write a header row the analysis could not cut once</li>
+</ul>
+<h3 id="changed-1"><a class="header" href="#changed-1">Changed</a></h3>
+<ul>
+<li><em>(markdown)</em> Split the flattening of a table into header and rows</li>
+</ul>
+<h2 id="0130---2026-11-20"><a class="header" href="#0130---2026-11-20"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.12.0...v0.13.0">0.13.0</a> - 2026-11-20</a></h2>
+<h3 id="added-12"><a class="header" href="#added-12">Added</a></h3>
+<ul>
+<li>Chunks output for retrieval (RAG), with a Qasper evaluation (<a href="https://github.com/iamcaominhtien/kakemono/pull/17">#17</a>)</li>
+</ul>
+<p>kakemono now writes the text of a paper as chunks ready to embed for retrieval (RAG): <code>kakemono convert paper.pdf -o paper.jsonl</code> (or <code>--format chunks</code>), one JSON object per line.</p>
+<h2 id="0120---2026-11-20"><a class="header" href="#0120---2026-11-20"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.11.0...v0.12.0">0.12.0</a> - 2026-11-20</a></h2>
+<h3 id="added-13"><a class="header" href="#added-13">Added</a></h3>
+<ul>
+<li>[<strong>breaking</strong>] Read Word documents (.docx, .doc) as input (<a href="https://github.com/iamcaominhtien/kakemono/pull/16">#16</a>)</li>
+</ul>
+<p>kakemono reads Word documents (.docx and .doc) and writes every output from them: friendly HTML, Word, Markdown, LaTeX, EPUB and JSON from their structure (src/word/), and a PDF and the hard, hard-95 and medium modes from a page layout made as Word makes it (src/word/fmt/, src/layout/), in Rust only.</p>
+<ul>
+<li>.doc read on cfb (FIB, piece table, sprms, styles, lists, notes, fields, tables, pictures, OfficeArt); Office Math and MathType (MTEF 3 and 5) as formulas; EMF and WMF drawn.</li>
+<li>On 524 public Word documents with Word’s own PDFs: 95.9% of lines broken at the same words and 89.1% of page counts as Word’s (scripts/word-fidelity.py, checked in CI with minimums).</li>
+<li>Against LibreOffice 24.2, Word to PDF on the same 524 documents: 209 s against 790 s, median 35 MB against 192 MB, no crash against 5 (scripts/word-benchmark.py).</li>
+<li>No panic or timeout on 4,317 public Word files.</li>
+</ul>
+<h2 id="0110---2026-11-19"><a class="header" href="#0110---2026-11-19"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.10.0...v0.11.0">0.11.0</a> - 2026-11-19</a></h2>
+<h3 id="added-14"><a class="header" href="#added-14">Added</a></h3>
+<ul>
+<li>Editable JSON output, –content, bibliographic metadata and analysis fixes (<a href="https://github.com/iamcaominhtien/kakemono/pull/13">#13</a>)</li>
+</ul>
+<p>A new output format, editable JSON (<code>-f json</code> / <code>.json</code>), that holds the content of a document independently of its source format. <code>--content FILE.json</code> applies an edited copy back, so every output (hard-95, medium, friendly, docx, md, tex, epub) shows the edited text, for example a translation. The PR also adds read-only fields for search and data extraction, and fixes several analysis bugs found while testing on varied papers and books.</p>
+<h5 id="editable-json-srcrenderjson"><a class="header" href="#editable-json-srcrenderjson">Editable JSON (<code>src/render/json/</code>)</a></h5>
+<ul>
+<li>File header: <code>format: "kakemono-content"</code>, <code>version</code> 1, and <code>source</code> (format, name, sha256). Each block has its id, type, section/parent, and its <code>layout</code> (page and bbox) in a separate field, so formats without pages can leave it out.</li>
+<li><code>text</code> is a single string with HTML-like tags (<code>&lt;b&gt; &lt;i&gt; &lt;code&gt; &lt;sup&gt; &lt;sub&gt; &lt;sf&gt; &lt;sc&gt; &lt;mf&gt; &lt;a href&gt; &lt;font color&gt;</code>). <code>&lt;m id="n"&gt;LaTeX&lt;/m&gt;</code> stands in for an inline formula; on apply, the formula’s original spans are put back in its place.</li>
+<li><code>apply</code>: only text that differs from what would be exported is applied, so an unedited file changes nothing. The format, version, sha256 and block types are checked. Edited blocks lose their per-line text (<code>hlines</code>, <code>line_texts</code>, <code>inner_spans</code>).</li>
+<li>hard-95: an edited block reflows inside its box, with the font shrunk down to 62% at most. Paragraphs that run over several columns or pages keep running over them.</li>
+<li><code>--content</code> works with every output except <code>-m hard</code>, which has no text to replace.</li>
+</ul>
+<h5 id="read-only-fields"><a class="header" href="#read-only-fields">Read-only fields</a></h5>
+<ul>
+<li><code>plain</code> on every block and table cell: the text without tags, formulas as <code>$LaTeX$</code>. Editing <code>plain</code> alone gives a warning.</li>
+<li><code>citation</code> on each reference: authors (given names first), title, venue, year, volume, pages, DOI, arXiv id, URL. Covered styles: IEEE, ACL/APA, astronomy, physics, books, glued initials.</li>
+<li><code>meta</code> fields: authors (with affiliations, e-mail addresses and notes), arXiv category, date, DOI, keywords, abstract.
+<ul>
+<li>Names printed side by side are separated by the gaps between glyphs.</li>
+<li>Braced e-mails (<code>{a, b}@x</code>) are expanded.</li>
+<li>Numbered affiliation marks are resolved.</li>
+<li>Loose e-mails are matched to authors by name.</li>
+</ul>
+</li>
+</ul>
+<h5 id="other-changes"><a class="header" href="#other-changes">Other changes</a></h5>
+<ul>
+<li>Python: <code>to_json()</code>, plus a <code>content=</code> option on every converter.</li>
+<li>LaTeX: Vietnamese letters print with pdfLaTeX (T5 encoding for those letters only, T1 stays the main encoding).</li>
+<li>Equations: a matrix cut into columns is joined back into one formula.</li>
+</ul>
+<h5 id="analysis-fixes"><a class="header" href="#analysis-fixes">Analysis fixes</a></h5>
+<ul>
+<li>An old arXiv id kept its version apart from the date (<code>gr-qc/9712019v1</code> used to be read as <code>v13</code>).</li>
+<li>A bibliography without a heading (PRL style): a run of ≥5 paragraphs labelled <code>[1]</code>, <code>[2]</code>, … in order is references. LIGO now has 118 references.</li>
+<li>Small marked text is a footnote area only at the foot of the page, or when no text follows it. The affiliations, abstract and keywords under an A&amp;A title are no longer footnotes.</li>
+<li>Headings:
+<ul>
+<li>a bold heading with an italic word still counts as bold;</li>
+<li><code>Appendix A.1:</code> set in italics is a heading;</li>
+</ul>
+</li>
+<li>italic section numbers of several parts (<code>2.1. 2-point …</code>) are not list items;
+<ul>
+<li><code>4.1.1. …</code> set like body text is a heading when <code>4.1</code> is one.</li>
+<li>All 31 headings of astro-ph 1905.06454 are now found.</li>
+</ul>
+</li>
+<li>References with a hanging indent and no labels are cut into one block per entry.</li>
+</ul>
+<h2 id="0100---2026-11-18"><a class="header" href="#0100---2026-11-18"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.9.0...v0.10.0">0.10.0</a> - 2026-11-18</a></h2>
+<h3 id="added-15"><a class="header" href="#added-15">Added</a></h3>
+<ul>
+<li>Twice as fast and half the memory on long documents, HTML written as it is drawn (<a href="https://github.com/iamcaominhtien/kakemono/pull/12">#12</a>)</li>
+</ul>
+<p>Long documents now convert about twice as fast, with about half the memory, in every mode. Every output stays byte for byte the same. A new option, <code>--png-compression</code>, trades file size for drawing time.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>PDF, mode (4 threads)</th><th>Before</th><th>After</th></tr>
+</thead>
+<tbody>
+<tr><td>Dive into Deep Learning (1185 pages), <code>friendly</code></td><td>10.6 s / 1.20 GB</td><td>6.3 s / 580 MB</td></tr>
+<tr><td>The same book twice (2370 pages), <code>friendly</code></td><td>25.3 s / 2.32 GB</td><td>13.1 s / 1.1 GB</td></tr>
+<tr><td>Dive into Deep Learning, <code>hard</code></td><td>13.6 s / 1.73 GB</td><td>8.6 s / 640 MB</td></tr>
+<tr><td>Dive into Deep Learning, <code>friendly</code>, <code>-j 1</code></td><td>18.8 s / 919 MB</td><td>16.0 s / 506 MB</td></tr>
+<tr><td>GPT-4 report (100 pages), <code>friendly</code></td><td>1.33 s / 245 MB</td><td>0.93 s / 208 MB</td></tr>
+</tbody>
+</table>
+</div>
+<p>The full benchmark against v0.9.0 is in <code>docs/IMPROVEMENTS.md</code> §10. It covers every format, the thread sweep, several files at once, and a 1-core machine with 512 MB. Across all 80 conversions (10 PDFs × 8 formats), the time goes from 400 s to 227 s. On that small machine, a 1185-page book in <code>friendly</code> now fits where v0.9.0 was killed.</p>
+<h5 id="faster-analysis"><a class="header" href="#faster-analysis">Faster analysis</a></h5>
+<ul>
+<li><strong>Time now grows linearly with the page count.</strong> Fitting equation pictures (<code>analysis/crops.rs</code>) went through every line of the document for each page. The blocks of each page are now indexed once: 3.3 s → 0.08 s on the 1185-page book.</li>
+<li><strong>Lines are built on the <code>-j</code> threads.</strong> Before, they were built on one thread: 3.1 s → 0.9 s on four threads.</li>
+<li><strong>The lines of a page are dropped once it is laid out.</strong> The blocks hold their own copies.</li>
+</ul>
+<h5 id="less-memory"><a class="header" href="#less-memory">Less memory</a></h5>
+<ul>
+<li><strong>The command line uses mimalloc</strong> (version 2, freed memory purged at once). With glibc, memory freed by another thread stayed reserved. mimalloc gives it back and is also faster. Small papers take about the same memory as before. The library does not set an allocator.</li>
+<li><strong>The HTML is written as its pictures are drawn.</strong> Before, every picture was drawn into memory, then the whole page was built as one more string: <code>hard</code> held 348 MB of page pictures and a 472 MB page at once. Now the workers draw at most 4 pictures per thread ahead of the HTML (<code>parallel::map_ordered</code>), and the page goes straight to the file.</li>
+<li><strong>New API: <code>Paper::write_html</code></strong> writes the HTML to any <code>io::Write</code> and gives each picture file to a callback. It produces the same bytes as <code>Paper::to_html</code>.</li>
+</ul>
+<h5 id="png-compression-level"><a class="header" href="#png-compression-level">PNG compression level</a></h5>
+<ul>
+<li><strong>New option:</strong> <code>--png-compression fast|balanced|high</code> on the command line, <code>Paper::with_png_compression</code> with the new <code>PngCompression</code> type in the library, and <code>png_compression</code> in every Python conversion function.</li>
+<li><strong>The default stays <code>balanced</code></strong>, and its output does not change.</li>
+<li><strong><code>fast</code></strong> is for converting many documents on a slow machine. On the 1185-page textbook, on one thread, it takes 14.8 s instead of 18.3 s, for an HTML file of 70.7 MB instead of 55.3 MB.</li>
+<li><strong><code>high</code></strong> makes that file 49.9 MB, for twice the time.</li>
+<li><strong>The pixels are the same at every level.</strong> A few more photographs become JPEG with <code>fast</code>, because each JPEG is compared with a larger PNG.</li>
+</ul>
+<p>The remaining leads are in <code>docs/IMPROVEMENTS.md</code> §10:</p>
+<ul>
+<li>drawing the pictures is now all of the rendering time;</li>
+<li>EPUB and Word are still built whole in memory (EPUB takes the most memory now);</li>
+<li>glyphs kept in the <code>Document</code> are now most of the memory;</li>
+<li>a memory limit for small machines.</li>
+</ul>
+<h2 id="090---2026-11-17"><a class="header" href="#090---2026-11-17"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.8.0...v0.9.0">0.9.0</a> - 2026-11-17</a></h2>
+<h3 id="added-16"><a class="header" href="#added-16">Added</a></h3>
+<ul>
+<li>EPUB output, inline fractions, books, and a benchmark (<a href="https://github.com/iamcaominhtien/kakemono/pull/11">#11</a>)</li>
+</ul>
+<h5 id="epub-output--f-epub-epub"><a class="header" href="#epub-output--f-epub-epub">EPUB output (<code>-f epub</code>, <code>.epub</code>)</a></h5>
+<ul>
+<li>New EPUB 3 output for e-readers, made from the same analysis as the other formats (renderer in <code>src/render/epub/</code>). The book has:
+<ul>
+<li>XHTML chapters and a table of contents (<code>nav.xhtml</code> + NCX);</li>
+<li>a cover;</li>
+<li>formulas as MathML.</li>
+</ul>
+</li>
+<li>Formulas wider than <code>max_math_width_em</code> (20 em) are shown as pictures, so readers no longer cut them off on the right.</li>
+<li>Links stay valid in EPUB readers: web addresses are percent-encoded, and broken ones become plain text.</li>
+<li>Available from the CLI, from Rust (<code>Paper::to_epub</code>) and from Python (<code>kakemono.to_epub</code>).</li>
+<li>Every test paper and book passes <code>epubcheck</code>.</li>
+</ul>
+<h5 id="inline-fractions-every-format"><a class="header" href="#inline-fractions-every-format">Inline fractions (every format)</a></h5>
+<ul>
+<li>Fractions stacked on a bar inside a line, such as <code>β₂/√β₁</code> or <code>1/√d_k</code>, are now read whole. This includes terms with scripts and fractions set in a superscript.</li>
+</ul>
+<h5 id="books-and-novels"><a class="header" href="#books-and-novels">Books and novels</a></h5>
+<ul>
+<li>Drop caps are joined back to their word.</li>
+<li>Short running feet and page numbers at the bottom of the page are removed.</li>
+<li>Lines of ragged-right prose no longer split paragraphs.</li>
+<li>Chapter titles become level-1 headings.</li>
+<li>Results:
+<ul>
+<li>Pride and Prejudice: broken paragraphs go from 335 to 2;</li>
+<li>The Great Gatsby: from 107 to 1;</li>
+<li>the 8 test papers: unchanged.</li>
+</ul>
+</li>
+</ul>
+<h5 id="benchmark"><a class="header" href="#benchmark">Benchmark</a></h5>
+<ul>
+<li><code>scripts/benchmark.py</code> measures time, memory and CPU with GNU time, in three experiments:
+<ul>
+<li>every format on every file;</li>
+<li>a thread sweep (<code>-j</code>);</li>
+<li>N conversions at once.</li>
+</ul>
+</li>
+<li>On 4 cores:
+<ul>
+<li>a 1151-page book: 10 s and 1.2 GB;</li>
+<li>a 2302-page book: 24 s and 2.4 GB;</li>
+<li>about 300 papers a minute, with one process per core and <code>-j 1</code>.</li>
+</ul>
+</li>
+<li>Results are in the README (“Performance”) and, in full, in <code>docs/IMPROVEMENTS.md</code> §10, with leads for later work.</li>
+</ul>
+<h5 id="release-notes"><a class="header" href="#release-notes">Release notes</a></h5>
+<ul>
+<li>The changelog and the GitHub release of a merged PR now show the PR description, not just its title.</li>
+<li>The parts written only for reviewers are left out (Summary heading, testing sections, footers), and lines GitHub wrapped are joined again.</li>
+<li>Past entries of <code>CHANGELOG.md</code> were filled in the same way. CONTRIBUTING.md explains how to write a description that reads well as a release note.</li>
+</ul>
+<h2 id="080---2026-11-17"><a class="header" href="#080---2026-11-17"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.7.0...v0.8.0">0.8.0</a> - 2026-11-17</a></h2>
+<h3 id="added-17"><a class="header" href="#added-17">Added</a></h3>
+<ul>
+<li>
+<p>LaTeX output (<a href="https://github.com/iamcaominhtien/kakemono/pull/10">#10</a>)</p>
+<h4 id="latex-output"><a class="header" href="#latex-output">LaTeX output</a></h4>
+<p>New <code>tex</code> format (<code>-o x.tex</code> or <code>-f tex</code>, alias <code>latex</code>): the analysed document as a LaTeX source that <strong>compiles as it is with pdfLaTeX, XeLaTeX or LuaLaTeX</strong>, using only packages every TeX distribution has (<code>amsmath</code>, <code>amssymb</code>, <code>mathtools</code>, <code>graphicx</code>, <code>booktabs</code>, <code>multirow</code>, <code>hyperref</code>).</p>
+<ul>
+<li>Title, authors (cards side by side, like <code>\and</code>) and the <code>abstract</code> environment as a title page; headings as <code>\section*</code>, <code>\subsection*</code>, … (their numbers are part of their text); lists keep the markers of the paper (<code>\item[(a)]</code>).</li>
+<li>Rebuilt tables as <code>tabular</code>s with <code>booktabs</code> rules, <code>\multicolumn</code> and <code>\multirow</code>, shrunk to the text width only when wider.</li>
+<li>Formulas with a known structure as LaTeX math (<code>equation*</code> with <code>\tag{n}</code>), the others as pictures; formulas inside the text as <code>$…$</code>; symbols of running text (Greek, operators, math alphabets) in math mode.</li>
+<li>Figures as pictures (<code>\includegraphics</code>), always written to an image folder (<code>&lt;name&gt;_assets/</code>, or <code>--image-dir</code>): LaTeX cannot embed them, so <code>--images inline</code> is refused. Figures and tables stay in place (no floats) and keep their caption labels.</li>
+<li>Citations and cross-references as <code>\hyperref</code>, web addresses as <code>\href</code> (breakable after <code>/</code>).</li>
+<li>Characters pdfLaTeX has no glyph for are declared in the preamble and print as <strong>?</strong> there; XeLaTeX/LuaLaTeX print them.</li>
+</ul>
+<p>Library: <code>Paper::to_latex</code>, <code>LatexOptions</code>, <code>LatexOutput</code> (additive, no breaking change). Python: <code>kakemono.to_latex(source, path, ...)</code>.</p>
+<h4 id="refactoring"><a class="header" href="#refactoring">Refactoring</a></h4>
+<p>The <code>MathNode</code> → LaTeX writer moves from <code>render/markdown/latex.rs</code> to <code>render/latex/math.rs</code> and is shared by Markdown and LaTeX. <strong>The Markdown output is unchanged.</strong></p>
+</li>
+</ul>
+<h2 id="070---2026-11-16"><a class="header" href="#070---2026-11-16"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.6.0...v0.7.0">0.7.0</a> - 2026-11-16</a></h2>
+<h3 id="added-18"><a class="header" href="#added-18">Added</a></h3>
+<ul>
+<li>
+<p>Markdown output and image folders for Word documents (<a href="https://github.com/iamcaominhtien/kakemono/pull/9">#9</a>)</p>
+<h4 id="markdown-output-and-image-folders"><a class="header" href="#markdown-output-and-image-folders">Markdown output and image folders</a></h4>
+<ul>
+<li>New <code>md</code> format (<code>-o x.md</code> or <code>-f md</code>): headings, lists, footnotes, references and fenced code listings; pipe tables (HTML tables when cells span); formulas whose structure is clear as LaTeX between <code>$$</code> with <code>\tag{n}</code>, the others pictures. Pictures are written to an image folder by default, or embedded with <code>--images inline</code>.</li>
+<li><code>--images files</code> now also works for Word documents: the pictures stay embedded and are also written to a folder.</li>
+<li>New <code>--image-dir &lt;dir&gt;</code> names that folder (default <code>&lt;name&gt;_assets</code>); with <code>--all</code>, one subfolder per mode.</li>
+<li>Library: <code>Paper::to_markdown</code>, <code>MarkdownOptions</code>, <code>MarkdownOutput</code>, <code>Paper::to_docx_with_images</code>, <code>DocxOutput</code>. Python: <code>to_markdown</code>, and <code>save_images</code>/<code>image_dir</code> for <code>to_docx</code>.</li>
+</ul>
+<h4 id="formulas-inside-running-text"><a class="header" href="#formulas-inside-running-text">Formulas inside running text</a></h4>
+<ul>
+<li>Formulas inside sentences are written as math in every reflowing output (MathML in HTML, OMML in Word, <code>$…$</code> in Markdown), from the same analysis.</li>
+<li>A formula inside the text that is wider than the column scrolls in its own box instead of widening the page on a phone.</li>
+</ul>
+<h4 id="books-tested-on-mathematics-for-machine-learning-and-a-deep-learning-maths-book"><a class="header" href="#books-tested-on-mathematics-for-machine-learning-and-a-deep-learning-maths-book">Books (tested on <em>Mathematics for Machine Learning</em> and a deep-learning maths book)</a></h4>
+<ul>
+<li>Wide margins: margin notes become notes, running feet repeated at the same place are removed, running heads crowded by a figure or a margin caption are removed.</li>
+<li>Matrices and braces drawn in pieces, <code>⋮</code>/<code>⋱</code> made of periods, and the parts of one displayed formula split across blocks are rebuilt.</li>
+<li>Accents TeX raises over capital letters (<code>\tilde B</code>) are joined to them.</li>
+<li>Tables of contents: the page-number column is no longer dropped as review line numbers, entries nest by section number, and a page number close to a long title is read.</li>
+<li>Captions set in the margin find their figures and tables (pairing, panels side by side or stacked, tables without rules, diagrams of labels and arrows); the shading of worked examples is not taken for a figure. Figures without a picture in the MML book: 140 → 0.</li>
+</ul>
+</li>
+</ul>
+<h2 id="060---2026-11-15"><a class="header" href="#060---2026-11-15"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.5.0...v0.6.0">0.6.0</a> - 2026-11-15</a></h2>
+<h3 id="added-19"><a class="header" href="#added-19">Added</a></h3>
+<ul>
+<li>
+<p>Book contents, PDF links, side-by-side pictures and condensed fonts (<a href="https://github.com/iamcaominhtien/kakemono/pull/8">#8</a>)</p>
+<p>Fixes found by converting an O’Reilly book (<em>AI Engineering</em>, 535 pages) and checked against 14 other books and the 8 test papers.</p>
+<p><strong>Tables of contents</strong> (new <code>contents_entry</code> block)</p>
+<ul>
+<li>Lines that end with a page number set apart from their title (leader dots or a wide gap), with the numbers in order, are entries of a table of contents.</li>
+<li>Each entry is one block with its <code>level</code> and printed <code>page</code>, and links to the heading it names.</li>
+<li>Entry levels come from the indents. Pages are lined up on the page with the most entries, because left and right pages have different margins. An indent shared by only a few entries, such as a hanging “10.”, joins the nearest level.</li>
+<li>A page number cut off as a line of its own belongs to its title. An entry title that wrapped into a block of its own is joined to the rest of the entry.</li>
+<li><code>medium</code> and <code>friendly</code> show the contents as an indented list with dotted leaders.</li>
+<li>Before this change, chapter entries (“1. Introduction … 1”) were read as numbered level-1 headings. Their small size then pulled every section heading up to level 1, and the other entries ran together into paragraphs.</li>
+</ul>
+<p><strong>Heading levels</strong></p>
+<ul>
+<li>When the table of contents lists enough headings, it gives their levels.</li>
+<li>A heading it leaves out takes the level of listed headings of its size, or goes one level below the deepest listed level.</li>
+<li>AI Engineering: chapters are H1, sections H2, subsections H3, and the smaller run-in headings H4. Before, almost all of them were H1.</li>
+<li>Chapter titles are larger in <code>medium</code> and <code>friendly</code>.</li>
+</ul>
+<p><strong>Running heads</strong></p>
+<ul>
+<li>A page number next to a separator (“Preface | xv”, “96 | Chapter 2: …”) is recognised.</li>
+<li>This removes 25 running heads that leaked into AI Engineering, some of them cutting paragraphs in two. The same pattern is fixed in AI &amp; ML for Coders and other O’Reilly-style books.</li>
+</ul>
+<p><strong>PDF links</strong></p>
+<ul>
+<li>Link annotations that open a URL now become <code>href</code> on the spans they cover. Only http(s), mailto and ftp addresses are kept.</li>
+<li>AI Engineering has 1143 link annotations; 980 links are kept, against 12 found before from URLs written in the text. Most of the difference is links whose annotation is split over two lines.</li>
+<li>On LIGO, the reference DOIs and arXiv links are now linked.</li>
+</ul>
+<p><strong>Text</strong></p>
+<ul>
+<li>A space character drawn by the PDF is a word space however narrow the gap: “Vittorio Cretella”, “Praise for AI Engineering”, “2. Register at the front desk”.</li>
+<li>A book cover is shown whole instead of being cut just under its title.</li>
+</ul>
+<p><strong><code>hard-95</code></strong></p>
+<ul>
+<li>A line set in a font much narrower than any fallback (condensed sans, UbuntuMono) is squeezed sideways onto its width. On AI Engineering, lines that do not fit their width go from 531 to 12 of 15,269.</li>
+<li>A table whose cells overflow their columns gets a smaller type, the same in every cell.</li>
+<li>Tables no longer cover the page picture with white, so filled header rows (white on black) show.</li>
+</ul>
+<p><strong><code>medium</code> / <code>friendly</code></strong></p>
+<ul>
+<li>A small uncaptioned picture with the text block after it standing beside it, such as the icon of a note, now floats to its side as in the PDF. Before, it was always set above the text.</li>
+<li>Only link texts that look like addresses break anywhere. Links on words no longer break inside words.</li>
+</ul>
+<p><strong>Docs</strong></p>
+<ul>
+<li>README lists <code>contents_entry</code> and the link <code>href</code>s.</li>
+<li>CLAUDE.md: test the book view only when asked.</li>
+</ul>
+<h4 id="note"><a class="header" href="#note">Note</a></h4>
+<p>The previous branch was squash-merged. Commit <code>08a3475</code> only records its history as an ancestor (no file changes) so that the branch could move forward without a force push. Squash-merge this PR to keep <code>main</code> clean.</p>
+</li>
+</ul>
+<h2 id="050---2026-11-15"><a class="header" href="#050---2026-11-15"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.4.0...v0.5.0">0.5.0</a> - 2026-11-15</a></h2>
+<h3 id="added-20"><a class="header" href="#added-20">Added</a></h3>
+<ul>
+<li>
+<p>Convert papers and books to Word documents (.docx) (<a href="https://github.com/iamcaominhtien/kakemono/pull/7">#7</a>)</p>
+<p>Adds a Word output (<code>.docx</code>) built from the same <code>Document</code> as the four HTML modes, and fixes the outline of books, whose table of contents was read as headings.</p>
+<h5 id="word-output-srcrenderdocx"><a class="header" href="#word-output-srcrenderdocx">Word output (<code>src/render/docx/</code>)</a></h5>
+<ul>
+<li><strong>Styles:</strong> title, authors, abstract, <code>Heading 1</code>–<code>4</code> (Word’s navigation pane and table of contents work), lists, footnotes, code (Consolas) and references.</li>
+<li><strong>Tables:</strong> rebuilt tables become Word tables, with merged cells (<code>gridSpan</code>, <code>vMerge</code>), column alignment and the paper’s thin and heavy rules.</li>
+<li><strong>Formulas:</strong> formulas whose structure is known become Office Math (OMML) equations that can be edited in Word, with fractions, roots, scripts, large operators, accents and matrices. The others are pictures. A numbered formula keeps its number at the right margin.</li>
+<li><strong>Figures:</strong> pictures of their area of the page, drawn on several threads, with their caption on the side it had in the paper (label in bold).</li>
+<li><strong>Links:</strong> citations and references to figures, tables and sections are links to bookmarks; web links are external hyperlinks.</li>
+<li><strong>Page:</strong> US Letter, one-inch margins.</li>
+<li><strong>No new crates:</strong> <code>flate2</code> and <code>crc32fast</code> were already in the dependency tree. A small ZIP writer packs the parts with fixed timestamps, so the same PDF always gives the same file.</li>
+</ul>
+<h5 id="interfaces"><a class="header" href="#interfaces">Interfaces</a></h5>
+<ul>
+<li><strong>Library:</strong> <code>Paper::to_docx(&amp;analysis, &amp;DocxOptions)</code>, with <code>DocxOptions</code> re-exported from the crate root. Additive only, no breaking change.</li>
+<li><strong>CLI:</strong> <code>--format docx</code> (<code>-f</code>), chosen automatically when <code>-o</code> ends in <code>.docx</code>; <code>--all</code> with docx is rejected.</li>
+<li><strong>Python:</strong> <code>kakemono.to_docx(source, path=None, *, tables, equations, scale, jobs)</code>.</li>
+</ul>
+<h5 id="fix-table-of-contents-entries-were-headings"><a class="header" href="#fix-table-of-contents-entries-were-headings">Fix: table-of-contents entries were headings</a></h5>
+<p>The chapter lines of a book’s table of contents (“1 The way of the program”, “Preface v”) are bold, short and numbered, so they were taken for headings and filled the outline of every output: the contents column of the friendly mode, and now Word’s navigation pane.</p>
+<p>After a “Contents” heading, a run of blocks that end in leader dots or a page number, plus the headings followed by such a block, is now plain text. The run stops at the first other block, or at a chapter label set alone (“Chapter 1”). On Think Python 2e and Think Stats 2e, only the contents pages change (22 and 16 false headings removed). The 8 test papers have no table of contents and are unchanged.</p>
+<h4 id="limitations"><a class="header" href="#limitations">Limitations</a></h4>
+<ul>
+<li>One flowing column: the page and column layout of the PDF is not kept.</li>
+<li>Figures are pictures, not editable drawings.</li>
+<li>Footnotes stay in the text flow, as in the HTML, not as Word footnotes.</li>
+<li>The operand of <code>∑</code>/<code>∫</code> follows the operator rather than sitting inside its <code>m:nary</code> element. It looks right, but editing it in Word differs slightly.</li>
+</ul>
+</li>
+</ul>
+<h2 id="040---2026-11-15"><a class="header" href="#040---2026-11-15"><a href="https://github.com/iamcaominhtien/kakemono/compare/v0.3.0...v0.4.0">0.4.0</a> - 2026-11-15</a></h2>
+<h3 id="added-21"><a class="header" href="#added-21">Added</a></h3>
+<ul>
+<li>
+<p>[<strong>breaking</strong>] Rename the project to kakemono and publish it on crates.io and PyPI (<a href="https://github.com/iamcaominhtien/kakemono/pull/5">#5</a>)</p>
+<p>The project outgrows its old name: <code>paper2html</code> ties it to papers and to HTML, while it should later convert to (and from) more formats. It is now <strong>kakemono</strong>, after the Japanese hanging scroll that is unrolled to be read, as the tool unrolls a fixed PDF page into flowing text. It is also published as a Rust crate and a Python package.</p>
+<h5 id="rename-breaking"><a class="header" href="#rename-breaking">Rename (breaking)</a></h5>
+<ul>
+<li>Crate, library and executable: <code>paper2html</code> → <code>kakemono</code> (<code>kakemono convert paper.pdf</code>).</li>
+<li>Download cache: <code>~/.cache/paper2html</code> → <code>~/.cache/kakemono</code>; <code>PAPER2HTML_CACHE</code> → <code>KAKEMONO_CACHE</code>. The old cache directory is no longer used.</li>
+<li>Test variables: <code>P2H_UPDATE_SNAPSHOTS</code> / <code>P2H_PRINT_METRICS</code> → <code>KAKEMONO_*</code>.</li>
+<li>Release workflow, CI, Sonar project name, ARCHITECTURE.md, CLAUDE.md and the browser checks follow.</li>
+<li>The generated HTML names the new tool (<code>&lt;meta name="generator"&gt;</code>, the friendly-mode footer), so every snapshot is updated.</li>
+<li>Unchanged on purpose: the <code>p2h-*</code> localStorage keys and <code>window.p2h*</code> names in the renderer JS (internal; renaming them would reset readers’ saved settings), the Sonar project key (needs the SonarCloud project renamed first), and old links in <code>CHANGELOG.md</code> (GitHub redirects them).</li>
+</ul>
+<h5 id="cratesio"><a class="header" href="#cratesio">crates.io</a></h5>
+<ul>
+<li>A new <code>crate</code> job in the Release workflow runs <code>cargo publish --locked</code> for each new tag (secret <code>CARGO_REGISTRY_TOKEN</code>). release-plz keeps tagging and releasing, with <code>publish = false</code>.</li>
+<li><code>include</code> in <code>Cargo.toml</code>: the package holds only <code>src/</code>, <code>Cargo.toml</code>, <code>Cargo.lock</code>, <code>README.md</code>, <code>LICENSE</code> and <code>CHANGELOG.md</code>; tests, scripts, docs and the Python binding stay in the repository. <code>cargo package</code> builds it standalone.</li>
+<li>Public API: what <code>lib.rs</code> re-exports (<code>Paper</code>, <code>convert</code>, <code>Analysis</code>, <code>PageRenderer</code>, the options), plus <code>config</code>, <code>model</code> and <code>source</code>. The pipeline stages (<code>analysis</code>, <code>backend</code>, <code>common</code>, <code>paper</code>, <code>raster</code>, <code>render</code>) stay <code>pub</code> for the CLI, examples and tests but are <code>#[doc(hidden)]</code> internals. <code>config</code> re-exports the config struct of each stage, so <code>LayoutConfig</code> is fully documented on docs.rs.</li>
+</ul>
+<h5 id="python-package-python"><a class="header" href="#python-package-python">Python package (<code>python/</code>)</a></h5>
+<ul>
+<li>A separate crate (not a workspace member, so the Rust build never needs Python) that binds the library with PyO3, abi3 for Python 3.9+, built with maturin.</li>
+<li><code>kakemono.convert(source, mode="friendly", ...)</code>, <code>convert_all(source, modes)</code> (one analysis for several modes) and <code>analyze(source)</code> (the <code>--json</code> document as a dict). <code>source</code> is bytes, a path, or an arXiv id/URL. The GIL is released during a conversion. Typed (<code>py.typed</code>, <code>.pyi</code>).</li>
+<li>New workflow <code>python.yml</code>:</li>
+<li>on every pull request: <code>cargo fmt</code>/<code>clippy</code> of the binding, <code>pytest</code>, wheels for Linux x86_64/aarch64, macOS x86_64/arm64 and Windows x64 (each native wheel is imported after the build), and the sdist;</li>
+<li>after each Release run (<code>workflow_run</code>, since tags pushed by the release do not start workflows): builds the newest tag with its version (<code>scripts/set-python-version.py</code>) and publishes it to PyPI through a trusted publisher (environment <code>pypi</code>) if PyPI does not have that version yet.</li>
+</ul>
+<h5 id="readme"><a class="header" href="#readme">README</a></h5>
+<ul>
+<li>Centered header: new scroll logo (<code>docs/assets/logo.svg</code>), name, tagline, badges (release, CI, crates.io, PyPI, docs.rs, hayro, platforms, MIT) and a quick navigation row.</li>
+<li>Feature table; install with <code>cargo install kakemono</code>, prebuilt binaries, <code>cargo add</code> / <code>pip install</code>; a Python section; Python tests under Testing.</li>
+</ul>
+<h4 id="before-the-first-release"><a class="header" href="#before-the-first-release">Before the first release</a></h4>
+<ul>
+<li>crates.io: <code>CARGO_REGISTRY_TOKEN</code> is set.</li>
+<li>PyPI: a pending trusted publisher for project <code>kakemono</code>, owner <code>iamcaominhtien</code>, repository <code>kakemono</code>, workflow <code>python.yml</code>, environment <code>pypi</code>, and a <code>pypi</code> environment in the repository settings.</li>
+</ul>
+</li>
+</ul>
+<h3 id="build-and-ci-2"><a class="header" href="#build-and-ci-2">Build and CI</a></h3>
+<ul>
+<li>Release a version set by hand in Cargo.toml as it is (the first release after the rename)</li>
+</ul>
+<h2 id="030---2026-11-15"><a class="header" href="#030---2026-11-15"><a href="https://github.com/iamcaominhtien/rust-pdf-parser/compare/v0.2.1...v0.3.0">0.3.0</a> - 2026-11-15</a></h2>
+<h3 id="added-22"><a class="header" href="#added-22">Added</a></h3>
+<ul>
+<li>
+<p>Convert books faithfully in all four modes (<a href="https://github.com/iamcaominhtien/rust-pdf-parser/pull/4">#4</a>)</p>
+<p>Extends paper2html from arXiv papers to whole books (textbooks, novels, a Japanese course). Every change was checked against 14 books and the 8 test papers before it was committed.</p>
+<p><strong><code>hard</code> / <code>hard-95</code></strong></p>
+<ul>
+<li>Book pages render faithfully. Very large pages are drawn as PNG.</li>
+<li>TeX papers are set in Latin Modern, with inline math placed exactly.</li>
+<li>Small capitals show as small capitals, and tabs are kept.</li>
+</ul>
+<p><strong>Text extraction</strong></p>
+<ul>
+<li>Glyphs that PDFs leave without Unicode are read from their font’s known encoding: Linux Libertine ligatures and old-style figures, <code>lasy</code>, <code>cmsy</code>/<code>cmex</code>, <code>txsy</code>, MathDesign, OpenSymbol bullets and Adobe expert sets.</li>
+<li>Blank unmapped glyphs are dropped.</li>
+<li>Underscores and fill-in blanks drawn as rules become <code>_</code>.</li>
+<li>Inline fractions are read as <code>1/2</code>, <code>(n−1)/n</code>. This covers both terms stacked on a bar and terms left in rows of their own.</li>
+</ul>
+<p><strong>Structure</strong></p>
+<ul>
+<li>Removed from the text:
+<ul>
+<li>running heads that carry a page number (arabic or roman),</li>
+<li>printer’s marks,</li>
+<li>furigana.</li>
+</ul>
+</li>
+<li>Kept as structure rather than prose:</li>
+<li>code listings, line by line with their indentation (new <code>code</code> block),
+<ul>
+<li>a list item’s further paragraphs (new <code>list_continuation</code> block),</li>
+<li>“Chapter N” joined with the chapter title,</li>
+<li>novel scene breaks, centred.</li>
+</ul>
+</li>
+<li>Text boxes (shaded, framed, or with a side bar) stay text instead of becoming pictures. A box with unreadable characters stays a picture.</li>
+<li>Axis tick labels at the ends of an axis join their figure.</li>
+<li>Displays set in text letters (<code>P(A) = P(A and B) + …</code>) are kept together as one equation.</li>
+<li>A language course’s example sentences and dialogue are text, not headings.</li>
+</ul>
+<p><strong><code>friendly</code> book view</strong></p>
+<ul>
+<li>Covers are shown as full pages.</li>
+<li>A long book is laid out once per step: OpenStax goes from 334 s to 30 s.</li>
+<li>Column drift is fixed.</li>
+<li>A code listing left stranded runs on to the next page.</li>
+<li>A heading stranded by a chapter outline moves on to the next page.</li>
+</ul>
+<p><strong>Images</strong></p>
+<ul>
+<li>Photographs are cut out as JPEG. Vector figures stay SVG; JPEG is used only for raster crops with at least 4096 colours, whose PNG is at least 64 KB, and only when the JPEG is less than half the PNG’s size.</li>
+</ul>
+<p><strong>Docs</strong></p>
+<ul>
+<li>README cut from 415 to 150 lines; the pipeline details stay in ARCHITECTURE.md.</li>
+</ul>
+<h4 id="baseline-main-vs-this-branch"><a class="header" href="#baseline-main-vs-this-branch">Baseline: <code>main</code> vs this branch</a></h4>
+<p>The table shows <code>inspect</code> counts and the <code>friendly</code> output of each document. When a cell shows a single number, the value did not change.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Document</th><th><code>�</code></th><th>Headings</th><th>Code blocks</th><th>Paragraphs</th><th>MathML formulas</th><th>friendly MB</th><th>friendly s</th></tr>
+</thead>
+<tbody>
+<tr><td>AI &amp; ML for Coders</td><td>0</td><td>401 → 378</td><td>0 → 512</td><td>4412 → 2581</td><td>23</td><td>33.4 → 27.9</td><td>2.1 → 3.1</td></tr>
+<tr><td>Irodori (Japanese)</td><td>0</td><td>1310 → 921</td><td>0</td><td>4284 → 3212</td><td>0</td><td>168.7 → 115.2</td><td>11.8 → 13.2</td></tr>
+<tr><td>Foundations of Data Science</td><td>0</td><td>541 → 463</td><td>0 → 3</td><td>3453 → 3433</td><td>1051 → 1090</td><td>11.1 → 10.7</td><td>2.4 → 2.5</td></tr>
+<tr><td>Grinstead, Probability</td><td>369 → 0</td><td>539 → 251</td><td>0 → 3</td><td>4357 → 4040</td><td>1340 → 1437</td><td>11.4 → 10.6</td><td>2.5 → 2.6</td></tr>
+<tr><td>Erickson, Algorithms</td><td>456 → 29</td><td>235 → 233</td><td>0 → 20</td><td>2859 → 2801</td><td>91 → 139</td><td>29.2 → 26.8</td><td>4.6 → 4.8</td></tr>
+<tr><td>Little Brother</td><td>0</td><td>36</td><td>0 → 6</td><td>3167 → 3021</td><td>0</td><td>1.3</td><td>1.1 → 1.3</td></tr>
+<tr><td>OpenIntro Statistics</td><td>0</td><td>479 → 629</td><td>0 → 8</td><td>3155 → 3125</td><td>224 → 275</td><td>59.8 → 42.4</td><td>4.2</td></tr>
+<tr><td>ProbML Intro</td><td>4 → 2</td><td>1245 → 1159</td><td>0 → 12</td><td>8882 → 8542</td><td>2157 → 2206</td><td>65.0 → 54.4</td><td>9.5 → 10.2</td></tr>
+<tr><td>The Public Domain</td><td>0</td><td>85 → 77</td><td>0</td><td>1933 → 1558</td><td>0</td><td>3.4 → 2.7</td><td>1.6 → 1.8</td></tr>
+<tr><td>SICP</td><td>6 → 4</td><td>319 → 318</td><td>0 → 1284</td><td>7961 → 3156</td><td>86 → 87</td><td>9.3 → 8.6</td><td>2.7 → 2.9</td></tr>
+<tr><td>Think Python</td><td>8 → 0</td><td>412 → 303</td><td>0 → 531</td><td>4928 → 3114</td><td>31 → 32</td><td>2.5</td><td>0.9</td></tr>
+<tr><td>Think Stats</td><td>0</td><td>431 → 191</td><td>0 → 285</td><td>2725 → 1786</td><td>56</td><td>5.1 → 5.0</td><td>1.1 → 1.2</td></tr>
+<tr><td>OBP (open access)</td><td>0</td><td>16</td><td>0</td><td>596 → 595</td><td>0</td><td>8.7 → 5.0</td><td>0.9 → 1.2</td></tr>
+<tr><td>OpenStax Statistics</td><td>0</td><td>1226 → 1285</td><td>0 → 7</td><td>9661 → 9887</td><td>8</td><td>92.4 → 68.4</td><td>6.2 → 6.5</td></tr>
+<tr><td>8 test papers</td><td>2</td><td>unchanged</td><td>0 → 6</td><td>1198 → 1139</td><td>57</td><td>38.0 → 27.6</td><td>3.0 → 3.4</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>845 → 37</strong></td><td></td><td><strong>0 → 2677</strong></td><td></td><td><strong>5124 → 5410</strong></td><td><strong>539 → 409</strong></td><td><strong>54.5 → 60.0</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p>How to read the table:</p>
+<ul>
+<li><strong>Paragraphs:</strong> fewer is mostly better. Code lines that were one paragraph each are now listings, and paragraphs that were split by leaked running heads or tick labels are joined again.</li>
+<li><strong>Headings:</strong> fewer means running heads, numbered exercises and example sentences are no longer read as headings. OpenIntro and OpenStax have more because the text inside boxes is now extracted, including the headings in those boxes.</li>
+<li><strong>Size:</strong> <code>friendly</code> output is 24% smaller, mainly from JPEG.</li>
+<li><strong>Time:</strong> the total over all 22 documents, one <code>friendly</code> conversion each, on 4 cores.</li>
+</ul>
+<p>The test metrics in <code>tests/real_papers.rs</code> are unchanged. Snapshots were updated for every intended output change.</p>
+<h5 id="cost"><a class="header" href="#cost">Cost</a></h5>
+<p>Conversion is about 10% slower in total: 54.5 s → 60.0 s for these 22 documents. Before the <code>perf</code> commit it was 18% slower (66.5 s). That commit removed these costs without changing any output (<code>inspect</code> is identical on all 22 documents):</p>
+<ul>
+<li>code listings were split by removing and inserting in the middle of the node list, which is quadratic on books with thousands of listings (SICP, AI &amp; ML);</li>
+<li>every thin rule was compared with every glyph of its page when looking for blanks;</li>
+<li>every glyph was hashed with SipHash and compared with all same-letter glyphs in its baseline band when looking for drawn-twice copies;</li>
+<li>colours of photographs were counted with a hash set per pixel.</li>
+</ul>
+<p>What remains:</p>
+<ul>
+<li>JPEG encoding, about 1.4 s on Irodori and 0.7 s on AI &amp; ML. It makes those books 32% and 16% smaller.</li>
+<li>The new analysis passes (code listings, fractions, blanks, furigana, boxes), about 5% on the other documents.</li>
+</ul>
+<h4 id="known-remaining-issues"><a class="header" href="#known-remaining-issues">Known remaining issues</a></h4>
+<ul>
+<li><code>check-friendly.js</code> still reports:
+<ul>
+<li>SICP: 5 pages more than 60% empty.</li>
+<li>AI &amp; ML for Coders: 3 pages more than 60% empty.</li>
+</ul>
+</li>
+<li>Grinstead and SICP: “longer text was not paginated again”. The check waits only 0.7 s after the text grows, and books of this size take longer to paginate again. Grinstead already failed this check before these changes.</li>
+<li>Grinstead’s appendix normal table is partly taken as a picture, as it was before; the tick-label change takes a few more columns into the picture.</li>
+<li>One fraction split across two layout blocks on OpenIntro p105 is still read as two paragraphs.</li>
+</ul>
+</li>
+</ul>
+<h2 id="021---2026-11-14"><a class="header" href="#021---2026-11-14"><a href="https://github.com/iamcaominhtien/rust-pdf-parser/compare/v0.2.0...v0.2.1">0.2.1</a> - 2026-11-14</a></h2>
+<h3 id="other"><a class="header" href="#other">Other</a></h3>
+<ul>
+<li>Auto-compact context at 70%</li>
+<li>Auto-compact context at 68%</li>
+</ul>
+<h2 id="020---2026-11-14"><a class="header" href="#020---2026-11-14"><a href="https://github.com/iamcaominhtien/rust-pdf-parser/compare/v0.1.0...v0.2.0">0.2.0</a> - 2026-11-14</a></h2>
+<h3 id="added-23"><a class="header" href="#added-23">Added</a></h3>
+<ul>
+<li>Display formulas as MathML, and formulas read from pictures (<a href="https://github.com/iamcaominhtien/rust-pdf-parser/pull/3">#3</a>)</li>
+</ul>
+<h2 id="010---2026-11-14"><a class="header" href="#010---2026-11-14"><a href="https://github.com/iamcaominhtien/rust-pdf-parser/releases/tag/v0.1.0">0.1.0</a> - 2026-11-14</a></h2>
+<h3 id="build-and-ci-3"><a class="header" href="#build-and-ci-3">Build and CI</a></h3>
+<ul>
+<li>Release every merge into main without a release PR</li>
+</ul>
+<h3 id="other-1"><a class="header" href="#other-1">Other</a></h3>
+<ul>
+<li>Initial commit</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="CONTRIBUTING.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="CONTRIBUTING.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

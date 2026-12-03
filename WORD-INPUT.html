@@ -1,0 +1,769 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>How kakemono reads Word files: design notes</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The design of Word input: how .docx and .doc files are read, laid out in pages as Word does, and measured against Word&#x27;s own PDFs.">
+        <link rel="canonical" href="https://iamcaominhtien.github.io/kakemono/WORD-INPUT.html">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="kakemono">
+        <meta property="og:title" content="How kakemono reads Word files: design notes">
+        <meta property="og:description" content="The design of Word input: how .docx and .doc files are read, laid out in pages as Word does, and measured against Word&#x27;s own PDFs.">
+        <meta property="og:url" content="https://iamcaominhtien.github.io/kakemono/WORD-INPUT.html">
+        <meta property="og:image" content="https://iamcaominhtien.github.io/kakemono/assets/logo-256.png">
+        <meta name="twitter:card" content="summary">
+        <meta name="google-site-verification" content="LNzWgFOMCpRb9bcbs_Q6Zno4CYbfP0jZF7qOS9DK-YM">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-eb4d0dbe.svg">
+        <link rel="shortcut icon" href="favicon-d1790956.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/custom-a93f0673.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "light";
+            window.path_to_searchindex_js = "searchindex-556cfd6b.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-42850878.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">kakemono</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/iamcaominhtien/kakemono" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="word-input-docx-doc-research"><a class="header" href="#word-input-docx-doc-research">Word input (<code>.docx</code>, <code>.doc</code>): research</a></h1>
+<p>Status: implemented. This note began as the research behind Word input (how
+kakemono could read Word documents next to PDFs, what was measured, what was
+chosen: the sections from “The question” on, kept as written). Since then a
+page layout of our own was added, so that the PDF and page modes look like
+Word’s own output without Word or LibreOffice; it is described first.</p>
+<p>What was built, in short:</p>
+<ul>
+<li><code>src/word/</code>: a <code>.docx</code> reader and a <code>.doc</code> reader of our own (on <code>cfb</code>), both
+into one intermediate form, turned into a <code>Document</code> by <code>build.rs</code>: the
+structure every flowing output uses (friendly HTML, Word, Markdown, LaTeX,
+EPUB, JSON).</li>
+<li><code>src/word/fmt/</code> and <code>src/layout/</code>: the same file read again with all its
+formatting (<code>FDoc</code>) and laid out in pages as Word lays it out, written as a
+PDF (<code>-f pdf</code>, <code>Paper::to_pdf</code>). The <code>hard</code> and <code>hard-95</code> modes are that PDF
+through the PDF pipeline; <code>medium</code> is <code>layout/html.rs</code>, Word’s formatting
+in one continuous page.</li>
+<li><code>src/word/metafile/</code> (EMF, WMF → SVG), <code>src/word/mtef.rs</code> (MathType and
+Equation Editor formulas → <code>MathNode</code>), floating shapes and text boxes of a
+<code>.doc</code> (<code>fmt/drawing.rs</code>), list levels (<code>ListItem::level</code>).</li>
+<li><code>model</code>: <code>ImageSpec::embedded</code> and <code>Document::pictures</code> (pictures stored in
+the document), <code>BlockKind::Equation::image</code> optional, <code>Span::math</code> (a formula
+in running text with its structure), <code>Block::caption_above</code>.</li>
+</ul>
+<h2 id="the-page-layout"><a class="header" href="#the-page-layout">The page layout</a></h2>
+<h3 id="reading-every-property"><a class="header" href="#reading-every-property">Reading every property</a></h3>
+<p>The semantic reading (<code>ir</code>, <code>build</code>) keeps what a paragraph <em>is</em>; the layout
+needs how it <em>looks</em>. <code>word/fmt/</code> keeps every property unset until a level of
+the style hierarchy sets it (<code>props</code>), and resolves them in Word’s order:
+document defaults, table style (only where the paragraph style keeps the
+defaults), paragraph style, list level, character style, direct formatting. A
+<code>.doc</code> gives the same properties through its sprms (<code>sprm.rs</code>), so the layout
+does not know which format it reads.</p>
+<h3 id="laying-out"><a class="header" href="#laying-out">Laying out</a></h3>
+<ul>
+<li>
+<p><strong>Fonts</strong> (<code>layout/fonts.rs</code>, <code>metrics.rs</code>): the fonts embedded in the
+document first, then installed ones, then open fonts with the same metrics
+(Carlito for Calibri, Liberation for Times New Roman, Arial and Courier
+New, Caladea for Cambria). For the fonts Word documents often use that no
+open font matches (Tahoma, Verdana, Segoe UI, Georgia, …), the advance
+widths and vertical metrics are built in (<code>metrics.txt</code>, harvested from
+the subsets Word embeds in its PDFs by <code>scripts/harvest-font-metrics.py</code>):
+the text is drawn in a stand-in face but measured, and so broken, as Word
+measures it.</p>
+</li>
+<li>
+<p><strong>Lines</strong> (<code>para.rs</code>): words placed until one does not fit, tabs to their
+stops (with leaders), justification by widening spaces (and, from Word
+2013 on, squeezing them by up to a quarter to keep a word that sticks out
+of the line by less than about half its width), line height from
+the Windows ascent and descent of the line’s fonts (a tab’s font counts only
+on a line without text), exact, at-least and multiple line spacing.</p>
+</li>
+<li>
+<p><strong>Pages</strong> (<code>flow.rs</code>): space before and after (collapsed as Word does;
+at the top of a section that starts a new page, the space before counts
+only for what it adds to the space after of the section before),
+widows and orphans, keep-with-next and keep-together, page and column
+breaks, sections with their own page size, margins and columns, headers and
+footers (first page, even pages; a page break that ends a section followed
+by a new page opens no page of its own; a header taller than the top margin,
+with its last paragraph’s space after, pushes the body down), footnotes
+at the foot of their page,
+frames and floating objects with their wrapping.</p>
+</li>
+<li>
+<p><strong>Tables</strong>: the grid from the column widths, row heights (an at-least row is
+the larger of its content and its value plus cell margins and border),
+merged cells (grown by the row where the merge ends), rows of exact height
+that leave out what does not fit, borders and shading
+from the table style’s conditional formats, repeated header rows, rows that
+may or may not break across pages, nested tables.</p>
+</li>
+<li>
+<p><strong>Line heights</strong> (<code>para.rs</code>, <code>metrics.txt</code>): a line rises to the highest
+external leading plus ascent of its fonts; Symbol and Wingdings bullets
+count with their own ascent (from the metric table) and no descent;
+Cambria is measured with its own vertical metrics (Caladea, its
+stand-in, is taller). An empty paragraph holding a section break before
+a continuous section takes no room.</p>
+</li>
+<li>
+<p><strong>Spacing in <code>.doc</code></strong>: a compatibility bit of the DOP (Word 2000 part)
+tells whether the space after and before two paragraphs add up or the
+larger one counts.</p>
+</li>
+<li>
+<p><strong>Pictures</strong>: the lines of text of an EMF or WMF picture (a table pasted
+from Excel, a chart) are drawn as text over the picture, as Word’s PDFs
+do; the bookmarks of a text box are on the page the box is on.</p>
+</li>
+</ul>
+<p><code>tests/word_layout.rs</code> checks seven of the corpus documents (columns, text
+boxes, floating shapes, frames, EMF pictures, exact rows) against Word’s
+PDFs on every CI run.</p>
+<p>Rules like these were found by comparing with Word’s PDFs, not from the
+specification alone: [MS-DOC] and ECMA-376 say what a property means, not
+where Word puts the line.</p>
+<h3 id="measuring"><a class="header" href="#measuring">Measuring</a></h3>
+<p><code>tests/data/word-corpus.tsv</code> lists 524 public Word documents (<code>.docx</code> and
+<code>.doc</code>: gov.uk, data.gov.uk, data.gov.au, public GitHub repositories) each
+with the PDF Word made of it. <code>scripts/word-fidelity.py</code> lays each out,
+reads the lines of both PDFs (<code>kakemono lines</code>: glyph baselines) and counts
+the lines of Word’s PDF that ours breaks at the same words (spaces are not
+compared: Word’s PDFs leave out some, such as those typed in runs of their
+own), and the documents with the same page count. CI runs it and fails below
+its minimums.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>Result (2026-11)</th></tr>
+</thead>
+<tbody>
+<tr><td>Lines broken at the same words as Word</td><td>95.9% (414,168 of 431,845)</td></tr>
+<tr><td>Documents with Word’s page count</td><td>89.1% (467 of 524)</td></tr>
+<tr><td>Lines on the same page as in Word</td><td>81.8%</td></tr>
+<tr><td>Conversion errors</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+<p>Pairs left out of the corpus, and why, are in
+<code>tests/data/word-corpus-excluded.tsv</code>: PDFs published next to a Word file
+that turned out to be of another document, Word files converted from their
+PDF years later (so the PDF is not Word’s layout of them), RTF files named
+<code>.doc</code>, a Welsh document with its English PDF.</p>
+<p>What still differs: each of the 57 documents whose page count is not Word’s
+has a cause of its own, and a rule that fixes one often breaks others (each
+change is checked against all 524). The causes found so far:</p>
+<ul>
+<li><strong>Footnote areas</strong> in some report templates: Word keeps room below the
+footnotes in documents whose separator story looks like that of others
+where it does not; only the <code>.doc</code> continuation notice explains part of
+it.</li>
+<li><strong>Forms</strong> made of tables: rows a few points taller or shorter than Word’s
+(merged cells, form fields, check boxes, which kakemono does not draw),
+which adds up over a page.</li>
+<li><strong>Text boxes and frames in <code>.doc</code></strong> that wrap text (a title block in a
+frame, a two-column layout made of boxes).</li>
+<li><strong>Trailing empty paragraphs</strong>: Word usually leaves those that do not fit
+below the last page, but not always (one document opens a blank page).</li>
+<li><strong>East Asian documents</strong>: line grids and fonts with neither an open
+equivalent nor built-in metrics.</li>
+<li><strong>Long documents</strong> (100 pages and more), where a line more or less on one
+page moves every later page break: their lines still match (95% and
+more) though the page count is one off.</li>
+</ul>
+<h3 id="speed-and-resources"><a class="header" href="#speed-and-resources">Speed and resources</a></h3>
+<p>Measured with <code>scripts/word-benchmark.py</code> (release build) on a 4-vCPU cloud machine with 16 GB of
+RAM, against LibreOffice 24.2 (<code>soffice --headless --convert-to</code>, started once per file as a
+command line conversion would be; its first start, which creates its profile, is not counted).
+Times are wall times; memory is the peak resident memory of the process. To run it again:</p>
+<pre><code class="language-bash">scripts/word-benchmark.py compare --json compare.json          # the whole corpus to PDF, both tools
+scripts/word-benchmark.py sizes compare.json                   # the size table of a saved run
+scripts/word-benchmark.py formats DOC...                       # every output of each document
+scripts/word-benchmark.py threads DOC                          # -j 1, 2, 4
+scripts/word-benchmark.py concurrent DOC --max 16              # several conversions at once
+</code></pre>
+<p><strong>Word to PDF, the 524 documents of the corpus, one at a time:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>kakemono</th><th>LibreOffice 24.2</th></tr>
+</thead>
+<tbody>
+<tr><td>Total time (11,657 pages)</td><td>209 s (56 pages/s)</td><td>790 s (14 pages/s)</td></tr>
+<tr><td>Median time per document</td><td>0.12 s</td><td>0.47 s</td></tr>
+<tr><td>Longest</td><td>6.0 s</td><td>70 s</td></tr>
+<tr><td>CPU time</td><td>162 s</td><td>773 s</td></tr>
+<tr><td>Peak memory, median / largest</td><td>35 / 526 MB</td><td>192 / 822 MB</td></tr>
+<tr><td>Documents it could not convert</td><td>0</td><td>5 (crashes, signal 6)</td></tr>
+<tr><td>Lines broken at the same words as Word</td><td>95.9%</td><td>79.6%</td></tr>
+<tr><td>Documents with Word’s page count</td><td>89.1%</td><td>72.3%</td></tr>
+<tr><td>Lines on the same page as in Word</td><td>81.8%</td><td>49.7%</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>By size</strong> (pages of Word’s PDF; the 519 documents both converted):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Size</th><th style="text-align: right">Documents</th><th style="text-align: right">Median file</th><th style="text-align: right">kakemono: median time</th><th style="text-align: right">pages/s</th><th style="text-align: right">memory, median / max</th><th style="text-align: right">LibreOffice: median time</th><th style="text-align: right">pages/s</th><th style="text-align: right">memory, median / max</th></tr>
+</thead>
+<tbody>
+<tr><td>1–4 pages</td><td style="text-align: right">225</td><td style="text-align: right">87 KB</td><td style="text-align: right">0.08 s</td><td style="text-align: right">27</td><td style="text-align: right">33 / 45 MB</td><td style="text-align: right">0.36 s</td><td style="text-align: right">6</td><td style="text-align: right">184 / 213 MB</td></tr>
+<tr><td>5–19 pages</td><td style="text-align: right">124</td><td style="text-align: right">180 KB</td><td style="text-align: right">0.14 s</td><td style="text-align: right">40</td><td style="text-align: right">35 / 179 MB</td><td style="text-align: right">0.51 s</td><td style="text-align: right">11</td><td style="text-align: right">195 / 800 MB</td></tr>
+<tr><td>20–49 pages</td><td style="text-align: right">105</td><td style="text-align: right">611 KB</td><td style="text-align: right">0.41 s</td><td style="text-align: right">66</td><td style="text-align: right">37 / 329 MB</td><td style="text-align: right">1.0 s</td><td style="text-align: right">25</td><td style="text-align: right">222 / 473 MB</td></tr>
+<tr><td>50–149 pages</td><td style="text-align: right">59</td><td style="text-align: right">2.1 MB</td><td style="text-align: right">0.91 s</td><td style="text-align: right">58</td><td style="text-align: right">88 / 526 MB</td><td style="text-align: right">2.7 s</td><td style="text-align: right">13</td><td style="text-align: right">278 / 822 MB</td></tr>
+<tr><td>150+ pages</td><td style="text-align: right">6</td><td style="text-align: right">11.7 MB</td><td style="text-align: right">2.8 s</td><td style="text-align: right">68</td><td style="text-align: right">201 / 471 MB</td><td style="text-align: right">7.6 s</td><td style="text-align: right">12</td><td style="text-align: right">526 / 783 MB</td></tr>
+</tbody>
+</table>
+</div>
+<p>Time grows with the number of pages, and memory with the pictures the file holds (a 145-page
+<code>.doc</code> of 65 MB takes 525 MB; a 308-page <code>.docx</code> of 7 MB, 144 MB).</p>
+<p><strong>Every output</strong> (time / peak memory; 11 documents of every size, <code>.doc</code> and <code>.docx</code>):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Document</th><th style="text-align: right">Pages</th><th style="text-align: right">File</th><th>PDF</th><th>friendly</th><th>medium</th><th>hard</th><th>hard-95</th><th>docx</th><th>md, tex, epub, json</th></tr>
+</thead>
+<tbody>
+<tr><td>govuk-0219.doc</td><td style="text-align: right">2</td><td style="text-align: right">0.1 MB</td><td>0.10 s / 33 MB</td><td>0.01 s / 18 MB</td><td>0.06 s / 33 MB</td><td>0.13 s / 33 MB</td><td>0.13 s / 33 MB</td><td>0.01 s / 17 MB</td><td>0.01 s / 17 MB</td></tr>
+<tr><td>govuk2-0015.docx</td><td style="text-align: right">2</td><td style="text-align: right">0.04 MB</td><td>0.07 s / 33 MB</td><td>0.02 s / 18 MB</td><td>0.07 s / 33 MB</td><td>0.11 s / 33 MB</td><td>0.11 s / 33 MB</td><td>0.01 s / 17 MB</td><td>0.01 s / 17 MB</td></tr>
+<tr><td>govuk2-0147.doc</td><td style="text-align: right">9</td><td style="text-align: right">0.5 MB</td><td>0.10 s / 37 MB</td><td>0.02 s / 21 MB</td><td>0.06 s / 37 MB</td><td>0.13 s / 40 MB</td><td>0.14 s / 41 MB</td><td>0.02 s / 20 MB</td><td>0.01–0.02 s / ≤ 20 MB</td></tr>
+<tr><td>govuk2-0212.docx</td><td style="text-align: right">10</td><td style="text-align: right">0.1 MB</td><td>0.14 s / 34 MB</td><td>0.02 s / 21 MB</td><td>0.07 s / 35 MB</td><td>0.18 s / 43 MB</td><td>0.18 s / 43 MB</td><td>0.02 s / 21 MB</td><td>0.02 s / ≤ 21 MB</td></tr>
+<tr><td>govuk-0271.doc</td><td style="text-align: right">31</td><td style="text-align: right">0.7 MB</td><td>0.36 s / 36 MB</td><td>0.03 s / 19 MB</td><td>0.14 s / 36 MB</td><td>0.90 s / 88 MB</td><td>0.78 s / 88 MB</td><td>0.03 s / 19 MB</td><td>0.03 s / ≤ 19 MB</td></tr>
+<tr><td>govuk2-0124.docx</td><td style="text-align: right">29</td><td style="text-align: right">0.1 MB</td><td>0.34 s / 36 MB</td><td>0.03 s / 23 MB</td><td>0.13 s / 35 MB</td><td>0.41 s / 52 MB</td><td>0.40 s / 51 MB</td><td>0.02 s / 22 MB</td><td>0.02 s / ≤ 22 MB</td></tr>
+<tr><td>govuk2-0184.doc</td><td style="text-align: right">68</td><td style="text-align: right">1.1 MB</td><td>0.61 s / 48 MB</td><td>0.04 s / 28 MB</td><td>0.26 s / 38 MB</td><td>1.21 s / 105 MB</td><td>1.18 s / 103 MB</td><td>0.04 s / 29 MB</td><td>0.04–0.05 s / ≤ 27 MB</td></tr>
+<tr><td>au-0036.docx</td><td style="text-align: right">76</td><td style="text-align: right">2.5 MB</td><td>2.60 s / 156 MB</td><td>0.81 s / 106 MB</td><td>1.59 s / 132 MB</td><td>3.34 s / 218 MB</td><td>3.44 s / 219 MB</td><td>0.69 s / 106 MB</td><td>0.69–0.72 s / ≤ 106 MB</td></tr>
+<tr><td>govuk2-0132.doc</td><td style="text-align: right">145</td><td style="text-align: right">64.6 MB</td><td>1.03 s / 525 MB</td><td>0.28 s / 319 MB</td><td>0.64 s / 455 MB</td><td>4.73 s / 1115 MB</td><td>4.43 s / 988 MB</td><td>0.40 s / 423 MB</td><td>0.27–0.36 s / ≤ 414 MB</td></tr>
+<tr><td>au-0027.docx</td><td style="text-align: right">142</td><td style="text-align: right">22.1 MB</td><td>1.70 s / 284 MB</td><td>0.25 s / 149 MB</td><td>0.83 s / 250 MB</td><td>4.20 s / 652 MB</td><td>4.10 s / 584 MB</td><td>0.28 s / 191 MB</td><td>0.24–0.30 s / ≤ 188 MB</td></tr>
+<tr><td>govuk-0300.docx</td><td style="text-align: right">308</td><td style="text-align: right">7.0 MB</td><td>0.93 s / 144 MB</td><td>0.13 s / 60 MB</td><td>0.30 s / 89 MB</td><td>3.07 s / 213 MB</td><td>3.34 s / 216 MB</td><td>0.11 s / 70 MB</td><td>0.09–0.11 s / ≤ 70 MB</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>The flowing outputs (friendly, Word, Markdown, LaTeX, EPUB, JSON) read the structure only,
+without laying out pages: 0.01–0.4 s, from 17 MB.</li>
+<li>PDF and <code>medium</code> lay the pages out; <code>hard</code> and <code>hard-95</code> also draw a picture of every page,
+which makes them the slowest and the largest in memory.</li>
+</ul>
+<p><strong>The same documents with LibreOffice</strong> (time / peak memory, kakemono · LibreOffice):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Document</th><th style="text-align: right">Pages</th><th>PDF</th><th>Word (<code>.doc</code> → <code>.docx</code>, or <code>.docx</code> again)</th><th>HTML (kakemono <code>friendly</code>)</th><th>ODT (LibreOffice only)</th></tr>
+</thead>
+<tbody>
+<tr><td>govuk-0219.doc</td><td style="text-align: right">2</td><td>0.10 s / 33 MB · 0.49 s / 185 MB</td><td>0.01 s / 17 MB · 0.34 s / 189 MB</td><td>0.01 s / 18 MB · 0.40 s / 181 MB</td><td>0.44 s / 213 MB</td></tr>
+<tr><td>govuk2-0015.docx</td><td style="text-align: right">2</td><td>0.07 s / 33 MB · 0.39 s / 186 MB</td><td>0.01 s / 17 MB · 0.50 s / 193 MB</td><td>0.02 s / 18 MB · 0.54 s / 184 MB</td><td>0.55 s / 217 MB</td></tr>
+<tr><td>govuk2-0147.doc</td><td style="text-align: right">9</td><td>0.10 s / 37 MB · 0.58 s / 194 MB</td><td>0.02 s / 20 MB · 0.40 s / 197 MB</td><td>0.02 s / 21 MB · 0.38 s / 180 MB</td><td>0.58 s / 217 MB</td></tr>
+<tr><td>govuk2-0212.docx</td><td style="text-align: right">10</td><td>0.14 s / 34 MB · 0.59 s / 197 MB</td><td>0.02 s / 21 MB · 0.61 s / 207 MB</td><td>0.02 s / 21 MB · 0.56 s / 197 MB</td><td>0.69 s / 221 MB</td></tr>
+<tr><td>govuk-0271.doc</td><td style="text-align: right">31</td><td>0.36 s / 36 MB · 1.42 s / 226 MB</td><td>0.03 s / 19 MB · 0.69 s / 234 MB</td><td>0.03 s / 19 MB · 0.61 s / 206 MB</td><td>0.81 s / 240 MB</td></tr>
+<tr><td>govuk2-0124.docx</td><td style="text-align: right">29</td><td>0.34 s / 36 MB · 0.69 s / 210 MB</td><td>0.02 s / 22 MB · 0.64 s / 222 MB</td><td>0.03 s / 23 MB · 0.57 s / 198 MB</td><td>0.70 s / 218 MB</td></tr>
+<tr><td>govuk2-0184.doc</td><td style="text-align: right">68</td><td>0.61 s / 48 MB · 2.99 s / 246 MB</td><td>0.04 s / 29 MB · 0.92 s / 261 MB</td><td>0.04 s / 28 MB · 0.98 s / 233 MB</td><td>1.23 s / 268 MB</td></tr>
+<tr><td>au-0036.docx</td><td style="text-align: right">76</td><td>2.60 s / 156 MB · 2.74 s / 320 MB</td><td>0.69 s / 106 MB · 1.92 s / 337 MB</td><td>0.81 s / 106 MB · 1.86 s / 294 MB</td><td>2.74 s / 343 MB</td></tr>
+<tr><td>govuk2-0132.doc</td><td style="text-align: right">145</td><td>1.03 s / 525 MB · 11.0 s / 822 MB</td><td>0.40 s / 423 MB · 3.79 s / 875 MB</td><td>0.28 s / 319 MB · 3.02 s / 840 MB</td><td>4.62 s / 876 MB</td></tr>
+<tr><td>au-0027.docx</td><td style="text-align: right">142</td><td>1.70 s / 284 MB · 24.9 s / 643 MB</td><td>0.28 s / 191 MB · 23.7 s / 1390 MB</td><td>0.25 s / 149 MB · 12.7 s / 610 MB</td><td>15.9 s / 632 MB</td></tr>
+<tr><td>govuk-0300.docx</td><td style="text-align: right">308</td><td>0.93 s / 144 MB · 4.72 s / 389 MB</td><td>0.11 s / 70 MB · 2.90 s / 387 MB</td><td>0.13 s / 60 MB · 2.05 s / 332 MB</td><td>3.58 s / 376 MB</td></tr>
+</tbody>
+</table>
+</div>
+<p>Over these 11 documents kakemono is 6× faster to PDF (8.0 s against 50.5 s), 23× to Word
+(1.6 s against 36.4 s; <code>.doc</code> → <code>.docx</code> alone, 0.5 s against 6.1 s) and 15× to HTML, with a
+half to a fifth of the memory. LibreOffice’s HTML is its own export of the document, not a page
+layout like kakemono’s <code>hard</code> modes.</p>
+<p><strong>Threads and several files at once.</strong> The page layout of one document runs on one thread:
+<code>-j 1</code>, <code>2</code> and <code>4</code> give the same time (au-0027, 142 pages: 1.69 / 1.82 / 1.73 s, 282 MB; the
+308-page govuk-0300: 1.02 / 1.06 / 0.89 s, 145 MB). Threads help only the picture of each page in
+<code>hard</code> and <code>hard-95</code> (4.7 s of CPU for 3.1 s on govuk-0300). To convert many files, run one
+process per core:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Document</th><th style="text-align: right">At once</th><th style="text-align: right">Total</th><th style="text-align: right">Throughput</th><th style="text-align: right">Memory (sum of the peaks)</th></tr>
+</thead>
+<tbody>
+<tr><td>govuk2-0124.docx, 29 pages, to PDF</td><td style="text-align: right">1 / 2 / 4 / 8 / 16</td><td style="text-align: right">0.23 / 0.24 / 0.28 / 0.55 / 1.06 s</td><td style="text-align: right">261 / 506 / 865 / 866 / 907 files/min</td><td style="text-align: right">35 / 71 / 142 / 283 / 567 MB</td></tr>
+<tr><td>au-0027.docx, 142 pages, to PDF</td><td style="text-align: right">1 / 2 / 4 / 8</td><td style="text-align: right">1.74 / 1.94 / 1.99 / 3.76 s</td><td style="text-align: right">35 / 62 / 121 / 128 files/min</td><td style="text-align: right">283 / 566 / 1130 / 2264 MB</td></tr>
+</tbody>
+</table>
+</div>
+<p>Throughput grows with the processes up to the number of cores (4 here), then stays the same
+while the memory adds up: on 4 cores, about 870 short documents a minute at 35 MB each.</p>
+<h3 id="robustness"><a class="header" href="#robustness">Robustness</a></h3>
+<p><code>scripts/word-crash-test.py</code> converts every Word file of the given folders to
+every output (4 HTML modes, PDF, Word, Markdown, LaTeX, EPUB, JSON). On 4,300
+public Word files: no panic and no timeout; damaged and password-protected
+files give a clean error.</p>
+<h2 id="the-question"><a class="header" href="#the-question">The question</a></h2>
+<p>Today every input is a PDF: <code>Paper</code> holds a <code>PdfFile</code>, <code>backend/</code> extracts
+glyphs, and <code>analysis/</code> rebuilds the structure (lines, columns, headings,
+formulas, tables) from their positions. A Word file already <em>has</em> that
+structure written down (paragraph styles, list numbering, tables, Office Math),
+but it has no pages: page layout only exists once a word processor lays it out.</p>
+<p>So there are two ways in:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>A. Word → PDF → existing pipeline</th><th>B. Read the Word file directly</th></tr>
+</thead>
+<tbody>
+<tr><td>How</td><td><code>soffice --headless --convert-to pdf</code>, then the PDF as today</td><td>Unzip, read <code>word/document.xml</code> and friends, build a <code>Document</code></td></tr>
+<tr><td>Outputs</td><td>All, including <code>hard</code>, <code>hard-95</code>, <code>medium</code></td><td>The flowing ones: <code>friendly</code>, Word, Markdown, LaTeX, EPUB, JSON. Not the page modes (no page geometry)</td></tr>
+<tr><td>Structure</td><td>Guessed again from glyph positions, by heuristics tuned on arXiv papers</td><td>Exact: headings, lists, tables, footnotes, links are written in the file</td></tr>
+<tr><td>Formulas</td><td>See the measurements: lost here</td><td>Office Math (OMML) maps almost one to one onto <code>MathNode</code></td></tr>
+<tr><td>Dependencies</td><td>LibreOffice at run time (hundreds of MB), its fonts</td><td>None new: <code>flate2</code> is already a dependency, <code>roxmltree</code> already in <code>Cargo.lock</code> (through <code>resvg</code>)</td></tr>
+<tr><td><code>.doc</code> (Word 97–2003)</td><td>Same command</td><td>Converted to <code>.docx</code> in Rust first (see “<code>.doc</code> without LibreOffice”)</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="measurements-2026-11-libreoffice-242-this-container"><a class="header" href="#measurements-2026-11-libreoffice-242-this-container">Measurements (2026-11, LibreOffice 24.2, this container)</a></h2>
+<p>Two test files, both free of licence problems:</p>
+<ul>
+<li><code>note.docx</code>: written by pandoc from Markdown (title, author, abstract,
+headings, inline and display formulas, a numbered and a bulleted list, a
+table without rules, a footnote, a reference). <code>note.doc</code> is the same file
+saved by LibreOffice as Word 97.</li>
+<li><code>ligo.docx</code>: kakemono’s own Word output of the committed LIGO paper
+(<code>tests/data/1602.03837v1.pdf</code>): 29 formulas, 5 pictures, 1 table, 118
+references, 669 links.</li>
+</ul>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Check</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Conversion time (<code>soffice --headless</code>)</td><td>0.6 s (<code>note.docx</code> → PDF), 1.7 s (<code>ligo.docx</code> → PDF), 1.4 s (<code>.docx</code> → <code>.doc</code>, including start-up)</td></tr>
+<tr><td>Formulas through route A</td><td><strong>All lost.</strong> <code>pdftotext</code> gives “Let be convex and -smooth”: LibreOffice without its Math module (<code>libreoffice-math</code>, not installed here and the package mirror was unreachable) drops Office Math silently. With the module, formulas come out as OpenSymbol glyphs, which <code>analysis::math</code> is not tuned for (not verified)</td></tr>
+<tr><td>Table without rules through route A</td><td>Broken: the header row became paragraphs, two columns became references</td></tr>
+<tr><td>Lists through route A, from <code>.doc</code></td><td>The second number became “1.” again; bullets became “�”</td></tr>
+<tr><td>Headings, title, author, abstract through route A</td><td>Correct on <code>note</code></td></tr>
+<tr><td>What a <code>.docx</code> holds (route B)</td><td><code>note.docx</code>: 4 <code>m:oMath</code>, 2 display formulas, 1 table, 1 real footnote, 4 numbered paragraphs, styles <code>Title</code>, <code>Author</code>, <code>Heading1/2</code>, <code>TableCaption</code>. <code>ligo.docx</code>: 29 <code>m:oMath</code>, 5 PNG pictures, 1 table, styles <code>Title</code>, <code>Abstract</code>, <code>Heading1</code>, <code>Caption</code>, <code>Bibliography</code></td></tr>
+<tr><td><code>.doc</code> → <code>.docx</code> (LibreOffice)</td><td>Paragraph styles and numbering kept; formulas lost (same missing module)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Conclusion of the measurements: route A turns a well-structured file into a
+less structured one and then guesses the structure back, and loses formulas
+unless the installation is complete. It is the only way to the page modes,
+though.</p>
+<h2 id="recommendation"><a class="header" href="#recommendation">Recommendation</a></h2>
+<p>Route B as the main path, route A only as an optional bridge. Roadmap, one
+pull request per step:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Step</th><th>Content</th><th>Breaking</th><th>Size (rough)</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>0. Pictures without a page</strong></td><td><code>model</code>: a picture is a page region <em>or</em> an embedded file; an equation may have no picture. <code>Paper</code> keeps a private <code>enum</code> of sources; <code>Paper::renderer</code> becomes fallible. Caption above/below read from the block order, not from <code>bbox</code>. PDF output unchanged (snapshots identical)</td><td>Yes (<code>feat!:</code>, 0.12)</td><td>~300 lines</td></tr>
+<tr><td><strong>1a. <code>.docx</code> reader: text</strong></td><td>ZIP reader (<code>flate2</code>), <code>roxmltree</code>; styles with <code>basedOn</code>, numbering, paragraphs and runs, links and bookmarks, tables, footnotes and endnotes, pictures (PNG/JPEG as they are, SVG through <code>resvg</code>, EMF/WMF: caption and a warning), title/authors/abstract/references from the styles plus the existing front-matter rules. CLI and Python accept <code>.docx</code>; <code>hard</code>, <code>hard-95</code>, <code>medium</code> refuse a Word input with a clear error</td><td>No</td><td>~1,500–2,500 lines</td></tr>
+<tr><td><strong>1b. Office Math</strong></td><td><code>m:oMath</code> → <code>MathNode</code> (the reverse of <code>render/docx/omml.rs</code>): display formulas as <code>Equation</code>, inline ones in the text</td><td>No</td><td>~400–600 lines</td></tr>
+<tr><td><strong>1c. Tests</strong></td><td>Fixtures written for the tests; round trip of the LIGO paper (PDF → Word → Word input) against its PDF analysis; snapshots of every output</td><td>No</td><td></td></tr>
+<tr><td><strong>2. <code>.doc</code></strong></td><td>Recognised by <code>D0 CF 11 E0</code>, converted to <code>.docx</code> in Rust, then read by step 1. First choice <code>rust-docx</code> behind a cargo feature <code>doc</code>, pinned, <em>once it builds next to hayro</em> (see below); otherwise a reader of our own on <code>cfb</code>. Needs <code>.doc</code> files saved by Word itself to test</td><td>No</td><td>~50 lines (<code>rust-docx</code>) or several thousand (own reader)</td></tr>
+<tr><td>3. Optional</td><td><code>--via-pdf</code> for the page modes (LibreOffice writes a PDF; formulas need <code>libreoffice-math</code>); EMF/WMF pictures drawn; MathType formulas in <code>.doc</code></td><td>No</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>Steps 0 and 1a–1c give Word input for every flowing output. Step 2 waits for
+<code>rust-docx</code> to build with kakemono; its upstream issue can be opened now.</p>
+<h3 id="where-it-fits"><a class="header" href="#where-it-fits">Where it fits</a></h3>
+<pre><code> PDF bytes ──► backend/ ──► analysis/ ─┐
+                                       ├─► Document ──► render/ (unchanged, except pictures)
+ DOCX bytes ─► docx input ─────────────┘
+ DOC bytes ──► rust-docx (feature `doc`) ──► DOCX bytes
+</code></pre>
+<ul>
+<li><code>Paper::from_bytes</code> already takes bytes: it can tell the formats apart by
+their first bytes (<code>%PDF</code>, <code>PK\3\4</code> with a <code>word/document.xml</code>,
+<code>D0 CF 11 E0</code>) and keep a private <code>enum</code> of sources. No new constructor
+needed.</li>
+<li>The JSON output already records <code>source.format</code> (now always <code>"pdf"</code>) and
+the SHA-256: <code>"docx"</code> fits there, and <code>--content</code> works the same way.</li>
+<li>Where the input module lives: next to <code>backend/</code> (it replaces <code>backend/</code>
+<em>and</em> <code>analysis/</code> for Word), for example <code>src/docx_input/</code> with <code>zip</code>
+(reader), <code>styles</code>, <code>numbering</code>, <code>body</code>, <code>omml</code> (OMML → <code>MathNode</code>, the
+reverse of <code>render/docx/omml.rs</code>), <code>media</code>.</li>
+</ul>
+<h3 id="what-the-reader-maps"><a class="header" href="#what-the-reader-maps">What the reader maps</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Word</th><th><code>Document</code></th></tr>
+</thead>
+<tbody>
+<tr><td>Style <code>Title</code>, <code>Subtitle</code></td><td><code>Title</code></td></tr>
+<tr><td>Styles with <code>w:outlineLvl</code> / <code>Heading1..9</code> (following <code>w:basedOn</code>)</td><td><code>Heading { level }</code></td></tr>
+<tr><td>Style <code>Author</code>, first paragraphs before the first heading</td><td><code>Authors</code>, <code>Note</code> (with the existing front-matter rules where they apply)</td></tr>
+<tr><td><code>Abstract</code> style, or the paragraphs after a heading “Abstract”</td><td><code>Paragraph { in_abstract: true }</code></td></tr>
+<tr><td><code>w:numPr</code> + <code>numbering.xml</code> (counters computed from <code>lvlText</code>)</td><td><code>ListItem { marker }</code></td></tr>
+<tr><td><code>w:tbl</code> (<code>gridSpan</code>, <code>vMerge</code>, borders)</td><td><code>Figure { kind: Table }</code> + <code>Table</code></td></tr>
+<tr><td><code>w:drawing</code> → <code>a:blip r:embed</code> → <code>word/media/*</code></td><td><code>Figure</code> with an embedded picture</td></tr>
+<tr><td><code>Caption</code> style, <code>SEQ Figure</code> / <code>SEQ Table</code> fields</td><td>the caption and <code>label</code> of the nearest float</td></tr>
+<tr><td><code>m:oMathPara</code> / <code>m:oMath</code> alone in a paragraph</td><td><code>Equation</code> with <code>math: Some(..)</code></td></tr>
+<tr><td><code>m:oMath</code> inside a run</td><td><code>MATH</code> spans (or a new inline-math carrier)</td></tr>
+<tr><td><code>w:footnoteReference</code> + <code>footnotes.xml</code>, endnotes</td><td><code>Footnote { marker }</code></td></tr>
+<tr><td><code>w:hyperlink</code> (relationship or <code>w:anchor</code>), bookmarks, <code>REF</code> fields</td><td><code>Span::href</code>, <code>Block::anchor</code></td></tr>
+<tr><td><code>Bibliography</code> style, paragraphs after “References”</td><td><code>Reference { label }</code></td></tr>
+<tr><td>Run properties <code>b</code>, <code>i</code>, <code>vertAlign</code>, monospace fonts, <code>color</code></td><td><code>Span::style</code>, <code>Span::color</code></td></tr>
+<tr><td><code>docProps/core.xml</code> <code>dc:title</code></td><td><code>Meta::title</code> when there is no title paragraph</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="what-has-to-change-outside-the-new-module"><a class="header" href="#what-has-to-change-outside-the-new-module">What has to change outside the new module</a></h3>
+<ul>
+<li><strong>Pictures.</strong> <code>ImageSpec</code> is “a rectangle of a PDF page”, drawn by
+<code>PageRenderer</code>; equations even require one (<code>Equation { image: ImageSpec }</code>).
+Word pictures are files inside the package. The <code>assets</code> store (and the Word
+writer’s own picture placeholders) need a second kind of picture, the bytes
+of an embedded file, and an equation needs to be possible without a
+picture. <code>model</code> is public API, so this is a breaking change (<code>feat!:</code>,
+version 0.12).</li>
+<li><strong><code>Paper::renderer</code></strong> returns a <code>PageRenderer</code>, which only exists for a PDF:
+it has to become fallible for a Word input (also a breaking change), or
+stay PDF-only with a documented panic.</li>
+<li><strong>Picture formats.</strong> PNG and JPEG go through unchanged. Word also stores
+EMF/WMF (charts, MathType previews), for which there is no good Rust
+renderer: phase 1 keeps them as files where the output can (Word output) and
+otherwise writes the caption with a warning. SVG (with a PNG fallback in
+newer Office) can go through <code>resvg</code>. GIF, BMP and TIFF (the pictures of
+Mac Office) are made PNG by the <code>gif</code>, <code>bmp</code> and <code>tiff</code> features of <code>image</code>.</li>
+<li><strong>Renderers that look at geometry</strong>: the caption-above-or-below test
+(<code>line.bbox.cy() &lt; spec.rect.cy()</code>) in <code>flow.rs</code>, <code>docx/body.rs</code>,
+<code>latex/mod.rs</code>, <code>markdown/mod.rs</code> should read the order from the document
+instead; <code>friendly</code> shows “N pages” and EPUB draws a cover from page 1,
+both meaningless for Word.</li>
+<li><strong>CLI and Python</strong>: accept <code>.docx</code>/<code>.doc</code> paths; <code>inspect</code> works as is on
+the <code>Document</code>.</li>
+</ul>
+<h3 id="known-limits-of-route-b"><a class="header" href="#known-limits-of-route-b">Known limits of route B</a></h3>
+<ul>
+<li>MathType formulas (OLE objects with a WMF preview), common in older
+papers, are not Office Math: only their preview picture is there.</li>
+<li>Text boxes, frames, columns and floating shapes have no reading order in the
+file other than their anchor: they are read where they are anchored.</li>
+<li>Tracked changes: read the document as accepted (<code>w:ins</code> kept, <code>w:del</code>
+skipped). Comments are skipped.</li>
+<li>Fields: their last computed result is read (<code>w:fldSimple</code>, the runs between
+<code>fldChar separate</code> and <code>end</code>), which is what Word shows.</li>
+</ul>
+<h3 id="tests"><a class="header" href="#tests">Tests</a></h3>
+<ul>
+<li>Fixtures that may be committed: small <code>.docx</code> files written for the tests
+(by pandoc or by hand) and <code>ligo.docx</code>, which kakemono writes itself from
+the committed LIGO PDF. The last one gives a round trip: PDF → analysis →
+Word → Word input → <code>Document</code>; the text, headings, references and formulas
+should come back the same as the PDF analysis.</li>
+<li>Snapshots of each output, as for the PDFs.</li>
+<li><code>.doc</code> fixtures: small files written for the tests, and ideally a few saved
+by Word itself; a test checks that a <code>.doc</code> and the <code>.docx</code> it came from give
+the same <code>Document</code>.</li>
+</ul>
+<h3 id="size"><a class="header" href="#size">Size</a></h3>
+<p>A rough estimate, from the existing modules of the same kind: ZIP reader
+~150 lines, OOXML reader (styles, numbering, body, tables, footnotes, links,
+media) ~1,500–2,500 lines, OMML → <code>MathNode</code> ~400–600 lines, pictures without
+a page in <code>model</code>/<code>assets</code> and the renderers ~300 lines, plus tests. Several
+pull requests: the picture change in <code>model</code> first, then the reader, then
+<code>.doc</code>.</p>
+<h2 id="doc-without-libreoffice"><a class="header" href="#doc-without-libreoffice"><code>.doc</code> without LibreOffice</a></h2>
+<p>Several crates read the Word 97–2003 binary format ([MS-DOC]: compound
+file, FIB, piece table, CHPX/PAPX, style sheet, lists) in pure Rust. All of
+them are less than a year old (checked 2026-11-19):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Crate</th><th>Licence</th><th>Downloads</th><th><code>.doc</code> → <code>.docx</code></th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>rust-docx</code> 0.3.1</td><td>MIT (its <code>rust-office-art</code>/<code>-charts</code>: + Apache-2.0, OFL-1.1)</td><td>1.1 k</td><td>Yes (<code>parse_document_bytes</code> + <code>package_to_bytes</code>)</td><td>57 k lines + 2 sister crates, ~100 crates in its tree; 21 releases between 4 and 12 November 2026; also EMF → SVG</td></tr>
+<tr><td><code>rwml</code> 0.1.5</td><td>MIT</td><td>32 k</td><td>Yes (<code>Document::open</code> + <code>to_docx</code>)</td><td>DOC-only build needs just <code>cfb</code>, <code>encoding_rs</code>, <code>thiserror</code>; 144 k lines</td></tr>
+<tr><td><code>office_oxide</code> 0.1.17</td><td>MIT / Apache-2.0</td><td>1.3 M</td><td>No: <code>.doc</code> → its own IR (text extraction)</td><td>Rebuilds headings partly by guessing</td></tr>
+<tr><td><code>unfair-codec-doc</code> 0.1.0</td><td>MPL-2.0</td><td>181</td><td>—</td><td>1 k lines, too small to matter</td></tr>
+<tr><td><code>cfb</code> 0.16</td><td>MIT</td><td>89 M</td><td>—</td><td>Only the compound-file container: the base for a reader of our own</td></tr>
+</tbody>
+</table>
+</div>
+<p>Measured on <code>note.doc</code> and <code>ligo.doc</code> (both written by LibreOffice from the
+<code>.docx</code> files above), the result compared with LibreOffice’s own <code>.doc</code> →
+<code>.docx</code>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>LibreOffice</th><th><code>rust-docx</code></th><th><code>rwml</code></th></tr>
+</thead>
+<tbody>
+<tr><td>Time (<code>ligo.doc</code>, 1.4 MB)</td><td>1.4 s (with start-up)</td><td>35 ms</td><td>106 ms</td></tr>
+<tr><td>Text of every paragraph</td><td>reference</td><td>identical (219/219, 24/24)</td><td>identical</td></tr>
+<tr><td>Paragraph styles (<code>Title</code>, <code>Author</code>, <code>Abstract</code>, <code>Caption</code>, <code>Bibliography</code>, …)</td><td>all</td><td>all</td><td>only <code>Heading1/2</code></td></tr>
+<tr><td>List numbering (<code>numPr</code>, <code>note</code>)</td><td>4</td><td>4</td><td>2</td></tr>
+<tr><td>Links (669 in LIGO)</td><td><code>w:hyperlink</code></td><td><code>HYPERLINK</code> fields (same meaning)</td><td><code>w:fldSimple</code> (same meaning)</td></tr>
+<tr><td>Bookmarks (148 in LIGO: anchors of references, figures)</td><td>148</td><td>148</td><td>0</td></tr>
+<tr><td>Character styles (<code>rStyle</code>)</td><td>669</td><td>669</td><td>0</td></tr>
+<tr><td>Bold, italic, superscript, colours</td><td>reference</td><td>same counts</td><td>same counts</td></tr>
+<tr><td>Footnote, table, 5 pictures</td><td>yes</td><td>yes</td><td>yes</td></tr>
+</tbody>
+</table>
+</div>
+<p>So <code>rust-docx</code> keeps what kakemono needs, and <code>rwml</code> loses the styles and
+anchors the reader relies on. Proposal: <code>rust-docx</code> behind a cargo feature
+<code>doc</code> (on by default in the CLI and the Python wheels, optional for library
+users), pinned to an exact version (<code>=0.3.1</code>) while its API moves this fast,
+and used only as a converter: its <code>.docx</code> goes into kakemono’s own reader, so
+replacing it later (by a newer crate, or a reader of our own on <code>cfb</code>) changes
+nothing else. Writing that reader ourselves is possible ([MS-DOC] is public,
+Apache POI HWPF and antiword are references) but is several thousand lines.</p>
+<p>What <code>rust-docx</code> costs kakemono (measured by adding it to a copy of the
+crate, with a real call to the conversion so that its code is linked):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>Without</th><th>With</th><th>Difference</th></tr>
+</thead>
+<tbody>
+<tr><td>Release binary</td><td>24.7 MB</td><td>27.4 MB</td><td>+2.7 MB</td></tr>
+<tr><td>Stripped</td><td>19.4 MB</td><td>21.4 MB</td><td>+2.0 MB</td></tr>
+<tr><td>Stripped, gzip (about the download of a wheel or CLI)</td><td>8.8 MB</td><td>9.7 MB</td><td>+0.9 MB</td></tr>
+<tr><td>New crates in <code>Cargo.lock</code></td><td></td><td></td><td>37</td></tr>
+<tr><td>Sources cargo downloads</td><td></td><td></td><td>6.7 MB packed, 24.9 MB unpacked (fonts of <code>rust-office-art</code>, not linked)</td></tr>
+<tr><td>Clean release build, 4 cores</td><td>196 s</td><td>292 s</td><td>+96 s</td></tr>
+</tbody>
+</table>
+</div>
+<p>And it <strong>does not build</strong> next to kakemono as it is: <code>rust-office-charts</code>
+asks for <code>svgtypes</code> with the <code>libm</code> feature, which imports
+<code>kurbo::common::FloatFuncs</code>; hayro enables <code>kurbo</code>’s <code>std</code> feature, under
+which that trait does not exist (<code>svgtypes</code> 0.16.1 and 0.16.2 alike). The
+measurements above used a locally patched <code>svgtypes</code>. A <code>[patch]</code> section is
+not a way out for the published crate (crates.io ignores it), so <code>rust-docx</code>
+needs a fix upstream (in <code>svgtypes</code>, or <code>rust-office-charts</code> made optional)
+first.</p>
+<p>Not covered by any of them, nor tested here: formulas in <code>.doc</code> files are
+OLE objects (Equation Editor 3.0 or MathType, MTEF data) with a WMF preview.
+No crate turns MTEF into Office Math; at best the preview picture is kept. The
+test files were written by LibreOffice, not by Word: files saved by Word
+(fast save, older versions) still need to be tried before relying on this.</p>
+<h2 id="decisions-to-take-before-phase-1"><a class="header" href="#decisions-to-take-before-phase-1">Decisions to take before phase 1</a></h2>
+<ol>
+<li>Page modes with a Word input: refuse, or fall back to <code>friendly</code>?</li>
+<li>The model change for pictures (breaking, 0.12) is acceptable?</li>
+<li><code>.doc</code>: <code>rust-docx</code> behind a cargo feature once it builds (proposed), a
+reader of our own on <code>cfb</code>, or leave <code>.doc</code> out and document “save as
+<code>.docx</code>”?</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="guide/input-word.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="guide/input-excel.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="guide/input-word.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="guide/input-excel.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
