@@ -1,0 +1,29 @@
+{
+  "after-edit": {
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".agents/hooks/after-edit.sh",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  "on-stop": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".agents/hooks/on-stop.sh",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}
