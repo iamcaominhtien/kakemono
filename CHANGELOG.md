@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.24.4](https://github.com/iamcaominhtien/kakemono/compare/v0.24.3...v0.24.4) - 2026-12-03
+
+### Fixed
+
+- *(svg)* Resolve generic font families dynamically and warn on missing glyphs ([#53](https://github.com/iamcaominhtien/kakemono/pull/53))
+
+Fixes #52
+
+- Resolve `serif`, `sans-serif`, and `monospace` in `src/backend/render.rs` to the first installed font family from ordered cross-platform preference lists (keeping `Liberation Serif` / `Liberation Sans` / `Liberation Mono` first for metric compatibility, then falling back to metric-compatible and native OS families such as `Arimo`/`Arial`/`Helvetica`/`Times New Roman`/`Courier New`/`Menlo`/`DejaVu`/`Noto`, then any existing resolving binding, and finally any loaded face).
+- Re-run generic family resolution in `svg_fonts()` after loading fonts added via `add_font()`, so fontless containers and WebAssembly also resolve generic SVG families.
+- Emit a warning in `ContentReport.warnings` from `src/render/json/figure_lines.rs` (`run_text` and `turned_text`) when non-whitespace edited figure text produces no glyphs in `usvg`.
+
 ## [0.24.3](https://github.com/iamcaominhtien/kakemono/compare/v0.24.2...v0.24.3) - 2026-11-29
 
 ### Changed
