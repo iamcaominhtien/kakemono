@@ -363,9 +363,111 @@ pub(crate) fn svg_fonts() -> std::sync::Arc<resvg::usvg::fontdb::Database> {
     for data in &added {
         database.load_font_source(resvg::usvg::fontdb::Source::Binary(data.clone()));
     }
+    if !added.is_empty() {
+        set_generic_families(&mut database);
+    }
     let database = std::sync::Arc::new(database);
     *fonts = Some((added.len(), database.clone()));
     database
+}
+
+/// Preferred `serif` families for SVG text, in order (Liberation and Tinos
+/// share the metrics of Times New Roman).
+const SVG_SERIF_FAMILIES: &[&str] = &[
+    "Liberation Serif",
+    "Tinos",
+    "Times New Roman",
+    "Times",
+    "DejaVu Serif",
+    "Noto Serif",
+    "Nimbus Roman",
+    "FreeSerif",
+    "Georgia",
+];
+
+/// Preferred `sans-serif` families for SVG text, in order (Liberation and Arimo
+/// share the metrics of Arial).
+const SVG_SANS_FAMILIES: &[&str] = &[
+    "Liberation Sans",
+    "Arimo",
+    "Arial",
+    "Helvetica Neue",
+    "Helvetica",
+    "DejaVu Sans",
+    "Noto Sans",
+    "Nimbus Sans",
+    "FreeSans",
+    "Segoe UI",
+];
+
+/// Preferred `monospace` families for SVG text, in order (Liberation and
+/// Cousine share the metrics of Courier New).
+const SVG_MONO_FAMILIES: &[&str] = &[
+    "Liberation Mono",
+    "Cousine",
+    "Courier New",
+    "Menlo",
+    "SF Mono",
+    "Monaco",
+    "Consolas",
+    "DejaVu Sans Mono",
+    "Noto Sans Mono",
+    "Nimbus Mono PS",
+    "FreeMono",
+    "Courier",
+];
+
+/// Maps `serif`, `sans-serif` and `monospace` to the first installed family
+/// in each preference list, keeping any existing mapping that already
+/// resolves, and falling back to an available face when none is listed.
+fn set_generic_families(fonts: &mut resvg::usvg::fontdb::Database) {
+    use resvg::usvg::fontdb::Family;
+    if let Some(family) = pick_generic_family(fonts, SVG_SERIF_FAMILIES, Family::Serif, false) {
+        fonts.set_serif_family(family);
+    }
+    if let Some(family) = pick_generic_family(fonts, SVG_SANS_FAMILIES, Family::SansSerif, false) {
+        fonts.set_sans_serif_family(family);
+    }
+    if let Some(family) = pick_generic_family(fonts, SVG_MONO_FAMILIES, Family::Monospace, true) {
+        fonts.set_monospace_family(family);
+    }
+}
+
+/// The family name to bind `generic` to in `fonts`, or `None` when the
+/// current binding already resolves and no preferred family is present (or
+/// when `fonts` is empty).
+fn pick_generic_family(
+    fonts: &resvg::usvg::fontdb::Database,
+    preferred: &[&str],
+    generic: resvg::usvg::fontdb::Family<'_>,
+    prefer_monospaced: bool,
+) -> Option<String> {
+    use resvg::usvg::fontdb::{Family, Query};
+    let has = |family| {
+        fonts
+            .query(&Query {
+                families: &[family],
+                ..Default::default()
+            })
+            .is_some()
+    };
+    if let Some(&name) = preferred.iter().find(|&&name| has(Family::Name(name))) {
+        return Some(name.to_string());
+    }
+    if has(generic) {
+        return None;
+    }
+    if prefer_monospaced
+        && let Some(name) = fonts
+            .faces()
+            .filter(|face| face.monospaced)
+            .find_map(|face| face.families.first().map(|(name, _)| name.clone()))
+    {
+        return Some(name);
+    }
+    fonts
+        .faces()
+        .find_map(|face| face.families.first().map(|(name, _)| name.clone()))
 }
 
 /// The fonts of the system and of `KAKEMONO_FONT_DIRS`, loaded once.
@@ -390,9 +492,7 @@ fn system_svg_fonts() -> std::sync::Arc<resvg::usvg::fontdb::Database> {
                     fonts.make_shared_face_data(id);
                 }
             }
-            fonts.set_serif_family("Liberation Serif");
-            fonts.set_sans_serif_family("Liberation Sans");
-            fonts.set_monospace_family("Liberation Mono");
+            set_generic_families(&mut fonts);
             std::sync::Arc::new(fonts)
         })
         .clone()
@@ -895,5 +995,128 @@ mod svg_tests {
             "{width}x{height}"
         );
         assert!(width > 1000 && width == height, "{width}x{height}");
+    }
+
+    #[test]
+    fn generic_families_resolve_without_liberation_fonts() {
+        use resvg::usvg::{self, fontdb};
+
+        let mut database = (*super::system_svg_fonts()).clone();
+        let liberation_ids: Vec<_> = database
+            .faces()
+            .filter(|face| face.families.iter().any(|(name, _)| name.starts_with("Liberation")))
+            .map(|face| face.id)
+            .collect();
+        for id in liberation_ids {
+            database.remove_face(id);
+        }
+        assert!(
+            database.faces().next().is_some(),
+            "test expects at least one non-Liberation font"
+        );
+        database.set_serif_family("Liberation Serif");
+        database.set_sans_serif_family("Liberation Sans");
+        database.set_monospace_family("Liberation Mono");
+        super::set_generic_families(&mut database);
+
+        for family in [
+            fontdb::Family::Serif,
+            fontdb::Family::SansSerif,
+            fontdb::Family::Monospace,
+        ] {
+            assert!(
+                database
+                    .query(&fontdb::Query {
+                        families: &[family],
+                        ..Default::default()
+                    })
+                    .is_some(),
+                "generic family {family:?} should resolve without Liberation fonts"
+            );
+        }
+
+        let fontdb = std::sync::Arc::new(database);
+        for css_family in ["sans-serif", "monospace", "serif"] {
+            let svg = format!(
+                "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"100\">\
+                 <text x=\"5\" y=\"20\" font-family=\"{css_family}\" font-size=\"12\">hello</text></svg>"
+            );
+            let options = usvg::Options {
+                fontdb: fontdb.clone(),
+                ..Default::default()
+            };
+            let tree = usvg::Tree::from_str(&svg, &options).unwrap();
+            assert!(
+                tree.root().abs_bounding_box().width() > 0.0,
+                "SVG text with font-family={css_family} should draw glyphs"
+            );
+        }
+    }
+
+    #[test]
+    fn generic_families_prefer_liberation_when_installed() {
+        use resvg::usvg::fontdb::{Family, Query};
+
+        let database = super::system_svg_fonts();
+        for (preferred, generic) in [
+            ("Liberation Serif", Family::Serif),
+            ("Liberation Sans", Family::SansSerif),
+            ("Liberation Mono", Family::Monospace),
+        ] {
+            let Some(expected_id) = database.query(&Query {
+                families: &[Family::Name(preferred)],
+                ..Default::default()
+            }) else {
+                continue;
+            };
+            let actual_id = database.query(&Query {
+                families: &[generic],
+                ..Default::default()
+            });
+            assert_eq!(actual_id, Some(expected_id), "{generic:?} should prefer {preferred}");
+        }
+    }
+
+    #[test]
+    fn generic_families_fall_back_to_any_loaded_face() {
+        use resvg::usvg::fontdb::{Family, Query};
+
+        let mut database = (*super::system_svg_fonts()).clone();
+        let Some(kept_id) = database
+            .faces()
+            .find(|face| {
+                face.families.first().is_some_and(|(name, _)| {
+                    !super::SVG_SERIF_FAMILIES.contains(&name.as_str())
+                        && !super::SVG_SANS_FAMILIES.contains(&name.as_str())
+                        && !super::SVG_MONO_FAMILIES.contains(&name.as_str())
+                })
+            })
+            .map(|face| face.id)
+        else {
+            return;
+        };
+        let drop_ids: Vec<_> = database
+            .faces()
+            .filter(|face| face.id != kept_id)
+            .map(|face| face.id)
+            .collect();
+        for id in drop_ids {
+            database.remove_face(id);
+        }
+        database.set_serif_family("No Such Serif");
+        database.set_sans_serif_family("No Such Sans");
+        database.set_monospace_family("No Such Mono");
+        super::set_generic_families(&mut database);
+
+        for generic in [Family::Serif, Family::SansSerif, Family::Monospace] {
+            assert_eq!(
+                database.query(&Query {
+                    families: &[generic],
+                    ..Default::default()
+                }),
+                Some(kept_id),
+                "{generic:?} should fall back to the only loaded face"
+            );
+        }
     }
 }

@@ -280,7 +280,7 @@ pub(crate) fn figure_svg(
         out.push_str(&run_text(block, run, spans, block.id, warnings));
     }
     for (run, spans) in &edit.turned {
-        out.push_str(&turned_text(run, spans));
+        out.push_str(&turned_text(run, spans, block.id, warnings));
     }
     out.push_str("</svg>");
     Some(out)
@@ -311,6 +311,9 @@ fn run_text(block: &Block, run: &[usize], spans: &[Span], id: usize, warnings: &
     let style = spans.first().map_or(0, |span| span.style);
     let font = TextFont::of(style);
     let text: String = spans.iter().map(|span| span.text.as_str()).collect();
+    if measured_text_width(&text, first.size, &font, crate::backend::render::svg_fonts()).is_none() {
+        warn_missing_glyphs(id, &text, &font, warnings);
+    }
     let words: Vec<&str> = text.split_whitespace().collect();
     // One line may be a little wider than the original: the box is the ink
     // of the old text, and a short label's new text often runs past it.
@@ -365,10 +368,16 @@ fn run_text(block: &Block, run: &[usize], spans: &[Span], id: usize, warnings: &
 /// The SVG `<text>` of an edited rotated run: on its baseline, centred on
 /// the middle of the old text, at its size (smaller, down to
 /// [`RUN_MIN_SCALE_RATIO`], when much longer than the old text).
-fn turned_text(run: &RotatedRun, spans: &[Span]) -> String {
+fn turned_text(run: &RotatedRun, spans: &[Span], id: usize, warnings: &mut Vec<String>) -> String {
     let font = TextFont::of(spans.first().map_or(run.style, |span| span.style));
     let text: String = spans.iter().map(|span| span.text.as_str()).collect();
-    let width = text_width(&text, run.size, &font);
+    let width = match measured_text_width(&text, run.size, &font, crate::backend::render::svg_fonts()) {
+        Some(width) => width,
+        None => {
+            warn_missing_glyphs(id, &text, &font, warnings);
+            estimated_text_width(&text, run.size)
+        }
+    };
     let room = run.length * LABEL_MAX_GROWTH_RATIO;
     let size = if width > room {
         (run.size * room / width).max(run.size * RUN_MIN_SCALE_RATIO)
@@ -385,6 +394,17 @@ fn turned_text(run: &RotatedRun, spans: &[Span]) -> String {
         font.style,
         esc(&text)
     )
+}
+
+/// Records a warning when non-whitespace edited figure text produced no glyphs.
+fn warn_missing_glyphs(id: usize, text: &str, font: &TextFont, warnings: &mut Vec<String>) {
+    if text.chars().any(|ch| !ch.is_whitespace()) {
+        warnings.push(format!(
+            "block {id}: no font could draw the edited text inside the figure (\"{}\"); install a {} font or pass it with KAKEMONO_FONT_DIRS / add_font",
+            text.chars().take(40).collect::<String>(),
+            font.family,
+        ));
+    }
 }
 
 /// The font an edited run is written in, from the style of its first span.
@@ -433,9 +453,14 @@ fn break_words(words: &[&str], width: f32, size: f32, font: &TextFont) -> Vec<St
     lines
 }
 
-/// The width of `text` at `size` in `font`, in points, measured with the
-/// fonts SVG text is drawn with; a rough estimate when it cannot be.
-fn text_width(text: &str, size: f32, font: &TextFont) -> f32 {
+/// The width of `text` at `size` in `font`, in points, measured with `fonts`;
+/// `None` when `usvg` drew no glyphs for it.
+fn measured_text_width(
+    text: &str,
+    size: f32,
+    font: &TextFont,
+    fonts: std::sync::Arc<resvg::usvg::fontdb::Database>,
+) -> Option<f32> {
     let svg = format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10000\" height=\"100\"><text x=\"0\" y=\"50\" font-family=\"{}\" font-size=\"{size}\" font-weight=\"{}\" font-style=\"{}\">{}</text></svg>",
         font.family,
@@ -444,12 +469,48 @@ fn text_width(text: &str, size: f32, font: &TextFont) -> f32 {
         esc(text)
     );
     let options = resvg::usvg::Options {
-        fontdb: crate::backend::render::svg_fonts(),
+        fontdb: fonts,
         ..Default::default()
     };
     resvg::usvg::Tree::from_str(&svg, &options)
         .ok()
         .map(|tree| tree.root().abs_bounding_box().width())
         .filter(|width| *width > 0.0)
-        .unwrap_or_else(|| text.chars().count() as f32 * size * 0.5)
+}
+
+/// Rough width estimate when `text` could not be measured with real fonts.
+fn estimated_text_width(text: &str, size: f32) -> f32 {
+    text.chars().count() as f32 * size * 0.5
+}
+
+/// The width of `text` at `size` in `font`, in points, measured with the
+/// fonts SVG text is drawn with; a rough estimate when it cannot be.
+fn text_width(text: &str, size: f32, font: &TextFont) -> f32 {
+    measured_text_width(text, size, font, crate::backend::render::svg_fonts())
+        .unwrap_or_else(|| estimated_text_width(text, size))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{TextFont, measured_text_width, warn_missing_glyphs};
+
+    #[test]
+    fn missing_glyphs_are_detected_and_warned() {
+        let font = TextFont::of(0);
+        let empty = std::sync::Arc::new(resvg::usvg::fontdb::Database::new());
+        assert!(measured_text_width("Edited label", 12.0, &font, empty).is_none());
+        assert!(
+            measured_text_width("Edited label", 12.0, &font, crate::backend::render::svg_fonts())
+                .is_some_and(|width| width > 0.0)
+        );
+
+        let mut warnings = Vec::new();
+        warn_missing_glyphs(7, "   ", &font, &mut warnings);
+        assert!(warnings.is_empty());
+
+        warn_missing_glyphs(7, "Edited label", &font, &mut warnings);
+        assert_eq!(warnings.len(), 1);
+        assert!(warnings[0].contains("block 7"));
+        assert!(warnings[0].contains("sans-serif"));
+    }
 }
