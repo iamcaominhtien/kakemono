@@ -93,7 +93,8 @@ are wherever their `<m>` tag is put, whatever is written inside it. The rest is 
 left out of the file, or left unchanged, keep their text, so an unedited file changes nothing.
 Extra fields are ignored, so a file can keep the original next to the edited text. The file must
 come from the same input (its `sha256`) and the same analysis options (`--tables`). A block whose
-markup cannot be read (an unknown tag) keeps its text, with a warning.
+markup cannot be read (an unknown tag) keeps its text, with a warning. With `--tables image` the
+tables are pictures, so edits to their cells do not appear; a warning names each of them.
 
 Added notes (`<note>`) are printed as they are written and numbered in reading order: in
 friendly and medium a raised number links to the note, listed in a small aside after its block;

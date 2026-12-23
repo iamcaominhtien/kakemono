@@ -18,7 +18,7 @@ use super::markdown::{linked_anchors, strip_label};
 use super::sequence::{AuthorMarkup, Step, author_lines, linked_anchor, push_line, steps, title_spans, write_authors};
 use super::{
     CAP_LABEL, Equations, HtmlOptions, ImageStore, Mode, PageImage, caption_first, code, doc_title, equation_math,
-    float_class, heading_tag, is_scene_break,
+    float_class, heading_tag, is_abstract_text, is_scene_break,
 };
 use crate::analysis::pipeline::Analysis;
 use crate::backend::PdfFile;
@@ -518,6 +518,12 @@ impl Writer<'_, '_> {
                 Step::AbstractHeading(block) => {
                     self.set_group(Group::of(block, self.group));
                     self.anchor(block);
+                    // The environment prints "Abstract" itself: an edited
+                    // heading has to replace that name.
+                    if !is_abstract_text(&block.spans) {
+                        let name = self.text.spans(&block.spans);
+                        self.paragraph(&format!("\\renewcommand{{\\abstractname}}{{{name}}}"));
+                    }
                 }
                 Step::NumberedEquation(block, number) => {
                     self.set_group(Group::of(block, self.group));

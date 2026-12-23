@@ -33,7 +33,11 @@ public final class OpenOptions extends Options<OpenOptions> {
         return set("pngCompression", pngCompression == null ? null : pngCompression.value());
     }
 
-    /** An edited copy of the JSON of {@link Document#toJson} for the same document (its text): every output shows its text. */
+    /**
+     * An edited copy of the JSON of {@link Document#toJson} for the same document (its text): every output shows its
+     * text. An HTML mode that cannot show it (hard for a PDF,
+     * every mode but friendly for Word, Excel and PowerPoint input) is refused.
+     */
     public OpenOptions content(String content) {
         return set("content", content);
     }

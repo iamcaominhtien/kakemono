@@ -298,7 +298,9 @@ pub struct OpenOptions {
     /// (default) or `"high"`; the pixels are the same.
     pub png_compression: Option<String>,
     /// The text of an edited copy of the JSON output for the same document:
-    /// every output shows its text.
+    /// every output shows its text. An HTML mode that cannot show it (hard
+    /// for a PDF, every mode but friendly for Word, Excel and PowerPoint
+    /// input) is refused.
     pub content: Option<String>,
     /// The folder a relative `replace_image` of `content` is read from.
     pub content_dir: Option<String>,

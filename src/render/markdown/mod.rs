@@ -13,7 +13,7 @@ pub(crate) mod inline;
 use super::latex::math::latex;
 use super::{
     CAP_LABEL, Equations, HtmlOptions, ImageStore, Mode, PageImage, caption_first, code, code_run, doc_title,
-    equation_math, figure_alt, float_class, heading_tag, is_abstract_text, is_scene_break, plain,
+    equation_math, figure_alt, float_class, heading_tag, is_abstract_heading, is_scene_break, plain,
     stray_equation_number, table_walk,
 };
 use crate::analysis::pipeline::Analysis;
@@ -198,7 +198,7 @@ impl Writer<'_, '_> {
                 BlockKind::Paragraph { in_abstract: true } => {
                     let had_heading = idx > 0
                         && matches!(blocks[idx - 1].kind, BlockKind::Heading { .. })
-                        && is_abstract_text(&blocks[idx - 1].spans);
+                        && is_abstract_heading(blocks[idx - 1]);
                     if !in_abstract && !had_heading {
                         self.paragraph(&format!("{} Abstract", heading_marks(1)));
                     }

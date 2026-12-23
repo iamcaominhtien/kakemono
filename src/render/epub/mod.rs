@@ -16,7 +16,7 @@ use super::notes::{NOTES_CSS, epub_asides, has_notes, number_blocks};
 use super::zip::{Compression, ZipWriter};
 use super::{
     Equations, FlowCtx, HtmlOptions, ImageStore, Mode, PageImage, WidthUnit, arxiv_abs_link, authors_html, doc_title,
-    is_abstract_text, plain, render_flow, side_figures,
+    is_abstract_heading, plain, render_flow, side_figures,
 };
 use crate::analysis::pipeline::Analysis;
 use crate::backend::PdfFile;
@@ -346,7 +346,7 @@ fn book_blocks(doc: &Document, max_math_width_em: f32) -> Vec<Block> {
 /// page.
 fn split_chapters(blocks: &[Block]) -> Vec<Vec<&Block>> {
     let starts = |block: &Block| match block.kind {
-        BlockKind::Heading { level } => (!is_abstract_text(&block.spans)).then_some(level),
+        BlockKind::Heading { level } => (!is_abstract_heading(block)).then_some(level),
         _ => None,
     };
     let top = blocks.iter().filter_map(starts).min();

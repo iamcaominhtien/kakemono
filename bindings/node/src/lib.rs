@@ -333,7 +333,9 @@ pub struct OpenOptions {
     #[napi(ts_type = "'fast' | 'balanced' | 'high'")]
     pub png_compression: Option<String>,
     /// An edited copy of the output of `toJson()` for the same document
-    /// (its text, or the parsed object): every output shows its text.
+    /// (its text, or the parsed object): every output shows its text. An
+    /// HTML mode that cannot show it (hard for a PDF, every mode but friendly
+    /// for Word, Excel and PowerPoint input) is refused.
     #[napi(ts_type = "string | object")]
     pub content: Option<serde_json::Value>,
     /// The folder a relative `replace_image` of `content` is read from.

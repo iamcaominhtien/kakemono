@@ -26,7 +26,7 @@ use super::markdown::{linked_anchors, strip_label};
 use super::sequence::{AuthorMarkup, Step, author_lines, linked_anchor, push_line, steps, title_spans, write_authors};
 use super::{
     CAP_LABEL, Equations, HtmlOptions, ImageStore, Mode, PageImage, caption_first, code, doc_title, equation_math,
-    float_class, is_abstract_text, is_scene_break, plain,
+    float_class, is_abstract_heading, is_scene_break, plain,
 };
 use crate::analysis::pipeline::Analysis;
 use crate::backend::PdfFile;
@@ -256,7 +256,7 @@ fn choose_layout(doc: &Document) -> TypstLayout {
         || doc.blocks.iter().any(|block| match &block.kind {
             BlockKind::Paragraph { in_abstract } => *in_abstract,
             BlockKind::Reference { .. } => true,
-            BlockKind::Heading { .. } => is_abstract_text(&block.spans),
+            BlockKind::Heading { .. } => is_abstract_heading(block),
             _ => false,
         });
     let top = top_level(doc);
@@ -278,7 +278,7 @@ fn top_level(doc: &Document) -> Option<u8> {
     doc.blocks
         .iter()
         .filter_map(|block| match block.kind {
-            BlockKind::Heading { level } if !is_abstract_text(&block.spans) => Some(level),
+            BlockKind::Heading { level } if !is_abstract_heading(block) => Some(level),
             _ => None,
         })
         .min()

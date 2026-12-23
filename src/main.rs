@@ -19,7 +19,7 @@ use kakemono::{
     LatexOptions, MarkdownOptions, Mode, PageImage, Paper, PngCompression, TokenCounter, TypstLayout, TypstOptions,
 };
 use std::io::Write;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::time::Instant;
 
 /// mimalloc instead of the system allocator: it gives memory freed on one
@@ -184,6 +184,23 @@ enum FormatArg {
     Pdf,
 }
 
+impl FormatArg {
+    /// The extension of the file written for this format.
+    fn extension(self) -> &'static str {
+        match self {
+            Self::Html => "html",
+            Self::Docx => "docx",
+            Self::Markdown => "md",
+            Self::Latex => "tex",
+            Self::Typst => "typ",
+            Self::Epub => "epub",
+            Self::Json => "json",
+            Self::Chunks => "chunks.jsonl",
+            Self::Pdf => "pdf",
+        }
+    }
+}
+
 /// Values of `--images`; the doc comments are the help texts.
 #[derive(Clone, Copy, ValueEnum, PartialEq)]
 enum ImagesArg {
@@ -311,7 +328,7 @@ struct ConvertArgs {
     /// Output format (default: from the extension of --output, .docx, .md, .tex, .typ, .epub, .json or .jsonl; html otherwise); --mode applies to html and md only
     #[arg(short, long, value_enum)]
     format: Option<FormatArg>,
-    /// Output HTML, .docx, .md, .tex, .typ, .epub, .json or .jsonl file, or a directory (required to be a directory with --all)
+    /// Output HTML, .docx, .md, .tex, .typ, .epub, .json or .jsonl file, or a directory (required to be a directory with --all). Never the input or the --content file: name another one
     #[arg(short, long)]
     output: Option<PathBuf>,
     /// How images are stored [default: inline for HTML and Word, files for Markdown, LaTeX, Typst and JSON; EPUB books always hold theirs]
@@ -616,6 +633,15 @@ fn check_args(args: &ConvertArgs) -> Result<FormatArg> {
     if format != FormatArg::Html && args.all {
         bail!("--all produces the HTML modes; it cannot be used with --format docx, md, tex, epub, json or chunks");
     }
+    if let Some(output) = &args.output
+        && args.all
+        && output.is_file()
+    {
+        bail!(
+            "--all writes several files, so -o must name a folder: {} is a file",
+            output.display()
+        );
+    }
     if args.chunk_tokens < MIN_CHUNK_TOKENS {
         bail!("--chunk-tokens must be at least {MIN_CHUNK_TOKENS}");
     }
@@ -660,10 +686,116 @@ fn check_content_mode(args: &ConvertArgs, format: FormatArg, input: InputFormat)
         bail!("hard mode shows the pages of the PDF: it cannot show edited text from --content (hard-95 can)");
     }
     bail!(
-        "the {} mode of a {} document shows its own layout: it cannot show edited text from --content; use -m friendly",
+        "the {} mode of {} {} document shows its own layout: it cannot show edited text from --content; use -m friendly",
         mode.name(),
+        article(input),
         input.name()
     );
+}
+
+/// The article before the name of an input format: "an xlsx", "a docx".
+fn article(input: InputFormat) -> &'static str {
+    if input == InputFormat::Xlsx { "an" } else { "a" }
+}
+
+/// The HTML modes to write: `--mode`, or all four with `--all`, without
+/// those that cannot show the text of `--content`.
+fn html_modes(args: &ConvertArgs, input: InputFormat) -> Vec<Mode> {
+    if !args.all {
+        return vec![args.mode.into()];
+    }
+    let mut modes = vec![Mode::Hard, Mode::Hard95, Mode::Medium, Mode::Friendly];
+    if args.content.is_some() {
+        modes.retain(|&mode| input.shows_edits(mode));
+    }
+    modes
+}
+
+/// The files `convert` is about to write, but for the picture files.
+fn planned_outputs(args: &ConvertArgs, format: FormatArg, input: InputFormat, stem: &str) -> Vec<PathBuf> {
+    let paths = OutputPaths::new(args.output.as_ref(), args.all);
+    let mut files: Vec<PathBuf> = if format == FormatArg::Html {
+        let modes = html_modes(args, input).into_iter();
+        modes.map(|mode| paths.html_file(stem, mode)).collect()
+    } else {
+        vec![paths.single_file(stem, format.extension())]
+    };
+    if args.json && format != FormatArg::Pdf {
+        files.push(paths.dir.join(format!("{stem}.json")));
+    }
+    files
+}
+
+/// Refuses to write over a file given to `convert`: the input, or the file
+/// of `--content`. Checked before anything is written.
+///
+/// # Errors
+/// When an output is one of those files.
+fn check_outputs(args: &ConvertArgs, format: FormatArg, input: InputFormat, stem: &str) -> Result<()> {
+    let source = Some(Path::new(&args.input)).filter(|path| path.is_file());
+    let given = [
+        (source, "the input file"),
+        (args.content.as_deref(), "the --content file"),
+    ];
+    for output in planned_outputs(args, format, input, stem) {
+        for (file, what) in given {
+            if file.is_some_and(|file| replaces(&output, file)) {
+                bail!("{} is {what}: give -o another name or folder", output.display());
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Whether writing `output` would replace `file`: the same file by another
+/// spelling of its path, or through a symbolic or a hard link.
+fn replaces(output: &Path, file: &Path) -> bool {
+    if output.exists() {
+        return same_file(output, file);
+    }
+    // Not there yet, but making its folders may lead back to `file`
+    // (`new/../paper.docx`).
+    let mut resolved = PathBuf::new();
+    for part in std::path::absolute(output).unwrap_or_default().components() {
+        match part {
+            Component::ParentDir => {
+                resolved.pop();
+            }
+            Component::CurDir => {}
+            part => resolved.push(part),
+        }
+    }
+    same_file(&resolved, file)
+}
+
+/// Whether the paths `one` and `other` name the same existing file.
+#[cfg(unix)]
+fn same_file(one: &Path, other: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    match (std::fs::metadata(one), std::fs::metadata(other)) {
+        (Ok(one), Ok(other)) => (one.dev(), one.ino()) == (other.dev(), other.ino()),
+        _ => false,
+    }
+}
+
+/// Whether the paths `one` and `other` name the same existing file.
+#[cfg(not(unix))]
+fn same_file(one: &Path, other: &Path) -> bool {
+    match (std::fs::canonicalize(one), std::fs::canonicalize(other)) {
+        (Ok(one), Ok(other)) => one == other,
+        _ => false,
+    }
+}
+
+/// Says on stderr that the PDF of an edited workbook or deck is not drawn as
+/// Excel or PowerPoint draws it: the edits are laid out as a Word document.
+fn note_document_layout(input: InputFormat) {
+    let own = match input {
+        InputFormat::Xlsx => "Excel prints the sheets",
+        InputFormat::Pptx => "PowerPoint draws the slides",
+        _ => return,
+    };
+    eprintln!("note: with --content the PDF is laid out as a document, not as {own}");
 }
 
 /// Writes a Word document laid out in pages as a PDF, or a workbook printed
@@ -679,6 +811,7 @@ fn write_pdf(paper: &Paper, args: &ConvertArgs, stem: &str) -> Result<()> {
         // The layout engine reads a Word file: the edited text and pictures
         // go into a Word document first, which is then laid out.
         Some(content) => {
+            note_document_layout(paper.format());
             let mut analysis = paper.analyze();
             apply_content(paper, &mut analysis, content)?;
             let docx = paper.to_docx(&analysis, &kakemono::DocxOptions::default());
@@ -714,6 +847,7 @@ fn convert(args: ConvertArgs) -> Result<()> {
         None => load(&args.input, args.header_rows)?,
     };
     check_content_mode(&args, format, paper.format())?;
+    check_outputs(&args, format, paper.format(), &stem)?;
     let paper = paper.with_png_compression(args.png_compression.into());
     if format == FormatArg::Pdf {
         return write_pdf(&paper, &args, &stem);
@@ -745,14 +879,16 @@ fn convert(args: ConvertArgs) -> Result<()> {
     }
 
     let paths = OutputPaths::new(args.output.as_ref(), args.all);
+    let file = paths.single_file(&stem, format.extension());
+    let file = file.as_path();
     match format {
-        FormatArg::Docx => write_docx(&paper, &analysis, &args, jobs, &paths.single_file(&stem, "docx"))?,
-        FormatArg::Markdown => write_markdown(&paper, &analysis, &args, jobs, &paths.single_file(&stem, "md"))?,
-        FormatArg::Latex => write_latex(&paper, &analysis, &args, jobs, &paths.single_file(&stem, "tex"))?,
-        FormatArg::Typst => write_typst(&paper, &analysis, &args, jobs, &paths.single_file(&stem, "typ"))?,
-        FormatArg::Epub => write_epub(&paper, &analysis, &args, jobs, &paths.single_file(&stem, "epub"))?,
-        FormatArg::Json => write_json(&paper, &analysis, &args, jobs, &paths.single_file(&stem, "json"))?,
-        FormatArg::Chunks => write_chunks(&paper, &analysis, &args, &paths.single_file(&stem, "chunks.jsonl"))?,
+        FormatArg::Docx => write_docx(&paper, &analysis, &args, jobs, file)?,
+        FormatArg::Markdown => write_markdown(&paper, &analysis, &args, jobs, file)?,
+        FormatArg::Latex => write_latex(&paper, &analysis, &args, jobs, file)?,
+        FormatArg::Typst => write_typst(&paper, &analysis, &args, jobs, file)?,
+        FormatArg::Epub => write_epub(&paper, &analysis, &args, jobs, file)?,
+        FormatArg::Json => write_json(&paper, &analysis, &args, jobs, file)?,
+        FormatArg::Chunks => write_chunks(&paper, &analysis, &args, file)?,
         FormatArg::Html => write_html(&paper, &analysis, &args, jobs, &paths, &stem)?,
         FormatArg::Pdf => unreachable!("written above"),
     }
@@ -841,22 +977,9 @@ fn write_html(
     paths: &OutputPaths,
     stem: &str,
 ) -> Result<()> {
-    let mut modes: Vec<Mode> = if args.all {
-        vec![Mode::Hard, Mode::Hard95, Mode::Medium, Mode::Friendly]
-    } else {
-        vec![args.mode.into()]
-    };
-    let input = paper.format();
+    let modes = html_modes(args, paper.format());
     if args.all && args.content.is_some() {
-        modes.retain(|&mode| input.shows_edits(mode));
-        if input.has_pages() {
-            eprintln!("hard mode skipped: it cannot show edited text from --content");
-        } else if modes == [Mode::Friendly] {
-            eprintln!(
-                "hard, hard-95 and medium modes skipped: for a {} document they show the file's own layout, not the edited text from --content",
-                input.name()
-            );
-        }
+        report_skipped_modes(paper.format(), &modes, paths, stem);
     }
 
     for mode in modes {
@@ -864,6 +987,30 @@ fn write_html(
         write_mode(paper, analysis, args, jobs, mode, &file)?;
     }
     Ok(())
+}
+
+/// Says on stderr which modes `--all --content` leaves out, `written` being
+/// the others, and which of their files an earlier run left in the folder.
+fn report_skipped_modes(input: InputFormat, written: &[Mode], paths: &OutputPaths, stem: &str) {
+    if input.has_pages() {
+        eprintln!("hard mode skipped: it cannot show edited text from --content");
+    } else if written == [Mode::Friendly] {
+        eprintln!(
+            "hard, hard-95 and medium modes skipped: for {} {} document they show the file's own layout, not the edited text from --content",
+            article(input),
+            input.name()
+        );
+    }
+    let left: Vec<String> = [Mode::Hard, Mode::Hard95, Mode::Medium, Mode::Friendly]
+        .into_iter()
+        .filter(|mode| !written.contains(mode))
+        .map(|mode| paths.html_file(stem, mode))
+        .filter(|file| file.is_file())
+        .map(|file| file.display().to_string())
+        .collect();
+    if !left.is_empty() {
+        eprintln!("note: left from an earlier run, without the edits: {}", left.join(", "));
+    }
 }
 
 /// Writes `analysis` as a Word document to `file` and reports the result

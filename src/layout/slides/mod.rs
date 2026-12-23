@@ -86,7 +86,8 @@ struct Drawn {
 /// The pages of the deck `data`, as [`to_pdf`] writes them.
 ///
 /// # Errors
-/// When the archive is damaged or has no presentation part.
+/// When the archive is damaged or has no presentation part, or no font can
+/// be loaded.
 fn draw(data: &[u8]) -> Result<Drawn> {
     let zip = ZipArchive::new(data)?;
     let presentation = Presentation::read(&zip)?;
@@ -116,6 +117,7 @@ fn draw(data: &[u8]) -> Result<Drawn> {
             .and_then(|part| parts.text(&part)),
         outlines: HashMap::new(),
     };
+    painter.fonts.require_font()?;
     let (width, height) = presentation.size_pt;
     let mut pages = Vec::new();
     for slide in presentation.visible() {
