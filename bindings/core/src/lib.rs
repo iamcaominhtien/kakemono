@@ -829,17 +829,8 @@ impl Document {
         Ok(match target {
             Target::Html => {
                 let mode = parse_mode(opts.mode.as_deref().unwrap_or("friendly"))?;
-                // The modes that draw a layout do not show edited text: the
-                // pages of a PDF in hard mode, a Word document's, a
-                // workbook's or a presentation's own layout in every mode but
-                // friendly (an EPUB book and a web page have none: they are
-                // always friendly).
-                let layout_only = if paper.format().has_pages() {
-                    mode == Mode::Hard
-                } else {
-                    mode != Mode::Friendly && matches!(self.format(), "docx" | "doc" | "xlsx" | "pptx")
-                };
-                if self.edited && layout_only {
+                // The modes that draw a layout do not show edited text.
+                if self.edited && !paper.format().shows_edits(mode) {
                     return Err(Error::invalid(format!(
                         "the {} mode of a {} document shows its own layout: it cannot show edited text from content{}",
                         mode_name(mode),

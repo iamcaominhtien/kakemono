@@ -339,14 +339,14 @@ impl Document {
         let equations = parse_equations(equations)?;
         let page_image = parse_page_image(page_image)?;
         check_scale(scale)?;
-        if self.edited && modes.contains(&Mode::Hard) {
-            return Err(value_error(
-                "hard mode shows the pages of the PDF: it cannot show edited text from content (hard-95 can)",
-            ));
-        }
         if !self.paper.format().has_pages() && modes.iter().any(|mode| *mode != Mode::Friendly) {
             return Err(value_error(
                 "this input has no pages of its own: hard, hard-95 and medium show the pages of a PDF; use 'friendly' (or to_pdf, then read that PDF)",
+            ));
+        }
+        if self.edited && modes.contains(&Mode::Hard) {
+            return Err(value_error(
+                "hard mode shows the pages of the PDF: it cannot show edited text from content (hard-95 can)",
             ));
         }
         stoppable(py, stop_token(cancel.as_deref(), timeout)?, || {

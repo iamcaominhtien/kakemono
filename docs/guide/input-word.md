@@ -42,8 +42,9 @@ used. That layout gives:
 How close it is to Word is measured in CI on 524 documents with the PDF Word made of them (government
 reports, forms, letters, guidance, templates; `.docx` and `.doc`; see
 [Testing](testing.md)): about 96% of lines break at the same words as in Word, and 89% of documents
-have the same number of pages. Text edited with `--content` reaches every output except the page
-layout (PDF, `hard`, `hard-95`, `medium`). `.doc` files (Word 97–2003) are read by kakemono
+have the same number of pages. Text edited with `--content` reaches every output; `hard`,
+`hard-95` and `medium`, which show the file's own layout, are refused with it, and the PDF is then
+laid out from the edited document rather than with the file's own formatting. `.doc` files (Word 97–2003) are read by kakemono
 itself; Word 6/95 files, RTF files and password-protected files are not. Comments, tracked
 changes (read as accepted), macros and form fields are not shown. See
 [docs/WORD-INPUT.md](../WORD-INPUT.md) for the design.

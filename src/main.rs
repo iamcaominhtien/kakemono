@@ -15,8 +15,8 @@ use kakemono::config::{ExcelConfig, WorkbookPdfConfig, WorkbookPdfStyle};
 use kakemono::model::{Block, BlockKind, Loc};
 use kakemono::source::{arxiv, web};
 use kakemono::{
-    AnalyzeOptions, ChunkOptions, DocxOptions, EpubOptions, Equations, HtmlOptions, JsonOptions, LatexOptions,
-    MarkdownOptions, Mode, PageImage, Paper, PngCompression, TokenCounter, TypstLayout, TypstOptions,
+    AnalyzeOptions, ChunkOptions, DocxOptions, EpubOptions, Equations, HtmlOptions, InputFormat, JsonOptions,
+    LatexOptions, MarkdownOptions, Mode, PageImage, Paper, PngCompression, TokenCounter, TypstLayout, TypstOptions,
 };
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -347,7 +347,7 @@ struct ConvertArgs {
     /// Also write the structured document as JSON, with every field of the analysis (to edit the text and apply it back, use --format json)
     #[arg(long)]
     json: bool,
-    /// Use the text of this edited JSON file (written by --format json for the same PDF) in the output: any format, except hard mode
+    /// Use the text of this edited JSON file (written by --format json for the same input) in the output: any format. Refused where the HTML mode cannot show it: hard for a PDF, every mode but friendly for Word, Excel and PowerPoint input
     #[arg(long, value_name = "FILE.json")]
     content: Option<PathBuf>,
     /// Largest size of a chunk in tokens (--format chunks)
@@ -622,9 +622,6 @@ fn check_args(args: &ConvertArgs) -> Result<FormatArg> {
     if format != FormatArg::Chunks && args.tokenizer.is_some() {
         bail!("--tokenizer counts the tokens of chunks: it needs --format chunks (or a .jsonl output)");
     }
-    if args.content.is_some() && format == FormatArg::Html && !args.all && args.mode == ModeArg::Hard {
-        bail!("hard mode shows the pages of the PDF: it cannot show edited text from --content (hard-95 can)");
-    }
     if format == FormatArg::Markdown && matches!(args.mode, ModeArg::Hard | ModeArg::Hard95) {
         bail!("Markdown has no pages: --mode can be friendly or medium with --format md");
     }
@@ -646,6 +643,27 @@ fn check_args(args: &ConvertArgs) -> Result<FormatArg> {
         bail!("--image-dir must be a relative folder inside the output directory");
     }
     Ok(format)
+}
+
+/// Refuses `--content` in an HTML mode that cannot show the edited text of
+/// the input, so that no page is written without the edits. With `--all`,
+/// [`write_html`] leaves those modes out instead.
+///
+/// # Errors
+/// When `--mode` is such a mode.
+fn check_content_mode(args: &ConvertArgs, format: FormatArg, input: InputFormat) -> Result<()> {
+    let mode = Mode::from(args.mode);
+    if args.content.is_none() || format != FormatArg::Html || args.all || input.shows_edits(mode) {
+        return Ok(());
+    }
+    if input.has_pages() {
+        bail!("hard mode shows the pages of the PDF: it cannot show edited text from --content (hard-95 can)");
+    }
+    bail!(
+        "the {} mode of a {} document shows its own layout: it cannot show edited text from --content; use -m friendly",
+        mode.name(),
+        input.name()
+    );
 }
 
 /// Writes a Word document laid out in pages as a PDF, or a workbook printed
@@ -695,6 +713,7 @@ fn convert(args: ConvertArgs) -> Result<()> {
         Some(url) => load_saved_page(&args.input, url)?,
         None => load(&args.input, args.header_rows)?,
     };
+    check_content_mode(&args, format, paper.format())?;
     let paper = paper.with_png_compression(args.png_compression.into());
     if format == FormatArg::Pdf {
         return write_pdf(&paper, &args, &stem);
@@ -822,14 +841,23 @@ fn write_html(
     paths: &OutputPaths,
     stem: &str,
 ) -> Result<()> {
-    let modes: Vec<Mode> = if args.all && args.content.is_some() {
-        eprintln!("hard mode skipped: it cannot show edited text from --content");
-        vec![Mode::Hard95, Mode::Medium, Mode::Friendly]
-    } else if args.all {
+    let mut modes: Vec<Mode> = if args.all {
         vec![Mode::Hard, Mode::Hard95, Mode::Medium, Mode::Friendly]
     } else {
         vec![args.mode.into()]
     };
+    let input = paper.format();
+    if args.all && args.content.is_some() {
+        modes.retain(|&mode| input.shows_edits(mode));
+        if input.has_pages() {
+            eprintln!("hard mode skipped: it cannot show edited text from --content");
+        } else if modes == [Mode::Friendly] {
+            eprintln!(
+                "hard, hard-95 and medium modes skipped: for a {} document they show the file's own layout, not the edited text from --content",
+                input.name()
+            );
+        }
+    }
 
     for mode in modes {
         let file = paths.html_file(stem, mode);

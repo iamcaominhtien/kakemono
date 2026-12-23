@@ -21,7 +21,9 @@ const html = (await doc.toHtml({ mode: 'hard-95' })).text  // 'hard' | 'hard-95'
 
 A `Document` is read and analysed once; every output written from it shares that analysis, and
 several can be written at once. To translate a document, edit the text of `toJson()` and open the
-document again with `{ content }`: every output then shows the edited text.
+document again with `{ content }`: every output then shows the edited text. An HTML mode that
+draws the file's own layout cannot, and is refused: `hard` for a PDF, every mode but `friendly` for
+Word, Excel and PowerPoint input.
 
 Options are typed (see `index.d.ts`); a wrong one rejects with an error whose `code` is
 `InvalidArg` (`GenericFailure`: a document that cannot be read or written; `Unknown`: a bug).

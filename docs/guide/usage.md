@@ -48,7 +48,7 @@ The input is a PDF file, a Word document (`.docx`, `.doc`), an Excel workbook (`
 | `--header-rows <N>` | Header rows of every table of an Excel workbook, 0 for none (default: found from the cells); ignored for other inputs |
 | `--pdf-style <excel\|document>` | The PDF of an Excel workbook: printed as Excel prints it (default), or laid out as a document |
 | `-o, --output <path>` | HTML, `.docx`, `.md`, `.tex`, `.typ`, `.epub`, `.json`, `.jsonl` or `.pdf` file, or directory |
-| `--content <file.json>` | Write the output with the text of an edited JSON file (from `--format json`, for the same PDF); every format but `hard` mode for PDF input; Word page-layout outputs do not use edited text |
+| `--content <file.json>` | Write the output with the text of an edited JSON file (from `--format json`, for the same input), in any format. An HTML mode that cannot show it is refused (`--all` leaves it out): `hard` for PDF input, every mode but `friendly` for Word, Excel and PowerPoint input, whose PDF is then laid out as a document from the edited text |
 | `--images <inline\|files>` | Embed images (default for HTML and Word) or write them to a folder next to the file (default for Markdown and JSON, always for LaTeX and Typst; Word keeps them embedded too; never for EPUB) |
 | `--image-dir <dir>` | That folder, relative to the output file (default `<name>_assets`); with `--all`, one subfolder per mode |
 | `--scale <number>` | Image resolution in pixels per PDF point (default 3 ≈ 216 dpi), HTML, Word and EPUB |

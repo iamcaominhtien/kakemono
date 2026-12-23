@@ -80,8 +80,13 @@ kakemono convert paper.pdf --content paper.vi.json -m hard-95 -o paper.vi.html
 kakemono convert paper.pdf --content paper.vi.json -o paper.vi.docx   # or .md, .tex, .epub, friendly, medium
 ```
 
-The PDF provides the frame (pictures, formulas, page layout), the JSON the text. What can be edited
-is the `text` of blocks and table cells and the `rows` of author groups; formulas stay what they
+A Word document, a workbook, a presentation, an EPUB book or a web page is edited the same way.
+An HTML mode that draws the file's own layout cannot show the edits and is refused: `hard` for a
+PDF, and every mode but `friendly` for Word, Excel and PowerPoint input (`--all` leaves those
+modes out). EPUB books and web pages are always `friendly`.
+
+The input provides the frame (pictures, formulas, page layout), the JSON the text. What can be
+edited is the `text` of blocks and table cells and the `rows` of author groups; formulas stay what they
 are wherever their `<m>` tag is put, whatever is written inside it. The rest is read-only. Blocks
 left out of the file, or left unchanged, keep their text, so an unedited file changes nothing.
 Extra fields are ignored, so a file can keep the original next to the edited text. The file must

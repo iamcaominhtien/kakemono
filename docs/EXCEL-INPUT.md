@@ -146,7 +146,7 @@ would be lost without a word.
 | Output | A workbook gives |
 | --- | --- |
 | friendly HTML (`-m friendly`, the default) | headings, captioned tables, notes and paragraphs |
-| `-m medium`, `hard`, `hard-95` (`--all`) | the sheet view: the sheets as Excel shows them (see [The sheet view](#the-sheet-view)); it does not show text edited with `--content` |
+| `-m medium`, `hard`, `hard-95` (`--all`) | the sheet view: the sheets as Excel shows them (see [The sheet view](#the-sheet-view)); it cannot show text edited with `--content`, so these modes are refused with it (`--all` writes `friendly` only) |
 | Word, Markdown, LaTeX, EPUB | the same document; with `-m medium`, Markdown keeps HTML tables |
 | editable JSON (`--content` applies it back) | the blocks and tables; `source.format` is `xlsx` |
 | chunks (`.jsonl`) | the text cut along the sheets; a table is cut only between rows, and **every chunk of a table repeats its caption and header rows**, unless together they would take more than half of a chunk: then no chunk of the table has them |
@@ -337,9 +337,11 @@ asks for another. Every threshold is a field of `WorkbookPdfConfig` (`config.rs`
 depends on the fonts installed, so it has no snapshot: `tests/excel.rs` checks that every cell and
 the last row of each table are in its text.
 
-Not done: `--content` does not apply to either PDF; in the document style, the sheet's own column
-widths, fonts, colours, borders, number alignment of a cell, and print areas are not used (the look
-is the LaTeX output's).
+With `--content`, the command line prints neither way: it lays out the edited document as a Word
+document (the library's `Paper::to_pdf` does not use edited text).
+
+Not done: in the document style, the sheet's own column widths, fonts, colours, borders, number
+alignment of a cell, and print areas are not used (the look is the LaTeX output's).
 
 ## In the other interfaces
 
