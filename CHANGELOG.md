@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.24.5](https://github.com/iamcaominhtien/kakemono/compare/v0.24.4...v0.24.5) - 2026-12-23
+
+### Fixed
+
+- *(gh-40)* Refuse --content where the mode cannot show edited text
+
+`--content` is no longer dropped in silence. A Word document, a workbook or a presentation shows its own layout in the `medium`, `hard-95` and `hard` modes, not the edited text: `kakemono convert` wrote the original text in `medium` and `hard-95` and exited 0. refs #40
+
+- Those modes are now refused with `--content`; use `-m friendly`. A command that ran one of them now exits with status 1.
+- `--all --content` writes only `friendly` for these inputs and says which modes it skipped. Pages left in the folder by an earlier run are not removed.
+- For EPUB books and web pages, which are always friendly, `-m hard --content` is now accepted, and `--all --content` writes all four modes.
+- PDF input is unchanged.
+- In Python, an edited Word document in `hard` mode is no longer told that `hard-95` can show the edits: that mode is refused too.
+
 ## [0.24.4](https://github.com/iamcaominhtien/kakemono/compare/v0.24.3...v0.24.4) - 2026-12-03
 
 ### Fixed
