@@ -43,11 +43,11 @@ The input is a PDF file, a Word document (`.docx`, `.doc`), an Excel workbook (`
 | Option | Meaning |
 | --- | --- |
 | `-m, --mode <hard\|hard-95\|medium\|friendly>` | Mode (default `friendly`); for Markdown, `friendly` or `medium` (how tables are written) |
-| `--all` | All four modes: `<name>.<mode>.html` |
+| `--all` | All four modes: `<name>.<mode>.html`, in the folder named by `--output` |
 | `-f, --format <html\|docx\|md\|tex\|typst\|epub\|json\|chunks\|pdf>` | HTML (default), a Word document, Markdown, LaTeX, Typst, an EPUB book, editable JSON, chunks for retrieval, or a PDF (Word and EPUB input: the document laid out in pages as Word lays it out; a workbook: printed as Excel prints it); chosen from `--output` when it ends in `.docx`, `.md`, `.tex`, `.typ`, `.epub`, `.json`, `.jsonl` or `.pdf` |
 | `--header-rows <N>` | Header rows of every table of an Excel workbook, 0 for none (default: found from the cells); ignored for other inputs |
-| `--pdf-style <excel\|document>` | The PDF of an Excel workbook: printed as Excel prints it (default), or laid out as a document (no effect with `--content`) |
-| `-o, --output <path>` | HTML, `.docx`, `.md`, `.tex`, `.typ`, `.epub`, `.json`, `.jsonl` or `.pdf` file, or directory |
+| `--pdf-style <print\|document>` | The PDF of an Excel workbook: printed as Excel prints it (default), or laid out as a document (no effect with `--content`) |
+| `-o, --output <path>` | HTML, `.docx`, `.md`, `.tex`, `.typ`, `.epub`, `.json`, `.jsonl` or `.pdf` file, or directory. A command that would write over its input or its `--content` file (also by a default name, or with `--json`) stops before writing anything: name another file or folder |
 | `--content <file.json>` | Write the output with the text of an edited JSON file (from `--format json`, for the same input), in any format. An HTML mode that cannot show it is refused (`--all` leaves it out): `hard` for PDF input, every mode but `friendly` for Word, Excel and PowerPoint input. A PDF made from those three with `--content` is laid out as a plain document, not with the file's own layout |
 | `--images <inline\|files>` | Embed images (default for HTML and Word) or write them to a folder next to the file (default for Markdown and JSON, always for LaTeX and Typst; Word keeps them embedded too; never for EPUB) |
 | `--image-dir <dir>` | That folder, relative to the output file (default `<name>_assets`); with `--all`, one subfolder per mode |

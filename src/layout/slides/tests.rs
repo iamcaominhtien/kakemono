@@ -1,7 +1,8 @@
 //! The pages of small decks written here: what is drawn where.
 
-use super::draw;
+use super::{draw, draw_with};
 use crate::layout::display::{Item, Page, TextRun};
+use crate::layout::fonts::FontBook;
 use crate::render::zip::{Compression, ZipWriter};
 
 const NS: &str = "xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" \
@@ -341,4 +342,15 @@ fn text_that_runs_off_the_slide_is_not_drawn() {
     );
     assert!(lines.len() < 10, "{} lines drawn", lines.len());
     assert!(lines.iter().all(|y| y - 18.0 <= 540.0), "{lines:?}");
+}
+
+#[test]
+fn a_deck_needs_a_font_only_for_its_text() {
+    let frame = [50.0, 50.0, 300.0, 100.0];
+    let wordless = deck("", "", &[("", "")]);
+    assert!(draw_with(&wordless, FontBook::without_fonts()).is_ok());
+    let worded = shape(frame, "", &text("", &["<a:r><a:t>Words</a:t></a:r>"]));
+    let worded = deck("", "", &[("", &worded)]);
+    let error = draw_with(&worded, FontBook::without_fonts()).err().expect("no font");
+    assert!(error.to_string().starts_with("no font is installed"), "{error}");
 }

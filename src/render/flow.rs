@@ -1,6 +1,7 @@
 //! Flowing HTML for a sequence of blocks, shared by the medium and friendly modes.
 
 use super::*;
+use crate::analysis::semantics::text::slug;
 use crate::model::*;
 use regex::Regex;
 use std::sync::LazyLock;
@@ -372,7 +373,7 @@ fn open_group(group: Group, blocks: &[&Block], block_idx: usize, out: &mut Strin
             // The "Abstract" heading (if any) was emitted just before.
             let had_heading = block_idx > 0
                 && matches!(blocks[block_idx - 1].kind, BlockKind::Heading { .. })
-                && is_abstract_text(&blocks[block_idx - 1].spans);
+                && is_abstract_heading(blocks[block_idx - 1]);
             out.push_str("<section class=\"abstract\">\n");
             if !had_heading {
                 out.push_str("<div class=\"abstract-label\">Abstract</div>\n");
@@ -380,6 +381,34 @@ fn open_group(group: Group, blocks: &[&Block], block_idx: usize, out: &mut Strin
         }
         Group::None => {}
     }
+}
+
+/// Whether `block` is the heading "Abstract" (any case, with an optional
+/// final `.` or `:`), or was before its text was edited: its anchor, made
+/// from the original text, stays.
+pub(crate) fn is_abstract_heading(block: &Block) -> bool {
+    if is_abstract_text(&block.spans) {
+        return true;
+    }
+    let Some(anchor) = block.anchor.as_deref() else {
+        return false;
+    };
+    // "sec-abstract", or "sec-abstract-2" for a second one.
+    let abstract_anchor = anchor.strip_prefix("sec-abstract").is_some_and(|rest| {
+        rest.is_empty()
+            || rest
+                .strip_prefix('-')
+                .is_some_and(|number| !number.is_empty() && number.bytes().all(|byte| byte.is_ascii_digit()))
+    });
+    // A heading whose text still gives this anchor was not edited ("Abstract
+    // —" gives it too, and is no abstract heading). With or without the
+    // marks of its notes.
+    let whole: String = block.spans.iter().map(|span| span.text.as_str()).collect();
+    abstract_anchor
+        && [whole, plain(&block.spans)].iter().all(|text| {
+            let slug = slug(text);
+            slug != "abstract" && anchor != format!("sec-{slug}")
+        })
 }
 
 /// Whether the text of `spans` is the word "Abstract" (any case, with an
@@ -435,7 +464,7 @@ fn block_html(block: &Block, images: &mut ImageStore<'_>, ctx: &FlowCtx, out: &m
         )),
         BlockKind::Heading { level } => {
             let tag = heading_tag(*level);
-            let cls = if is_abstract_text(&block.spans) {
+            let cls = if is_abstract_heading(block) {
                 " class=\"abstract-heading\""
             } else {
                 ""

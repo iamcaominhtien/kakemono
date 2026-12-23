@@ -17,7 +17,7 @@ namespace Kakemono
         /// <summary>How hard PNG pictures are compressed (default Balanced).</summary>
         public PngCompression? PngCompression { get; set; }
 
-        /// <summary>An edited copy of the JSON of <see cref="Document.ToJson"/> for the same document (its text): every output shows its text.</summary>
+        /// <summary>An edited copy of the JSON of <see cref="Document.ToJson"/> for the same document (its text): every output shows its text. An HTML mode that cannot show it (hard for a PDF, every mode but friendly for Word, Excel and PowerPoint input) is refused.</summary>
         public string? Content { get; set; }
 
         /// <summary>The folder a relative <c>replace_image</c> of the content is read from.</summary>

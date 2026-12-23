@@ -149,6 +149,8 @@ pub struct FontBook {
     embedded: Vec<Arc<Vec<u8>>>,
     /// The fonts given with [`add_font`] when the book was made.
     added: Vec<Arc<Vec<u8>>>,
+    /// Some text was not laid out, for want of any face.
+    left_out: bool,
     resolved: HashMap<StyleKey, Option<ChosenFace>>,
     /// [`FontBook::style`] by family as the document spells it, then by
     /// bold and italic (`2 * bold + italic`).
@@ -248,6 +250,7 @@ impl FontBook {
             loaded: HashMap::new(),
             embedded: Vec::new(),
             added: added_fonts(),
+            left_out: false,
             resolved: HashMap::new(),
             styles: HashMap::new(),
             fallback_faces: None,
@@ -420,6 +423,34 @@ impl FontBook {
             Some(_) => Ok(()),
             None => anyhow::bail!(NO_FONT),
         }
+    }
+
+    /// Whether there is a face to lay text out with. When there is none,
+    /// [`Self::text_left_out`] remembers that some text needed one.
+    pub fn can_lay_out_text(&mut self) -> bool {
+        let found = self.try_last_resort(false, false).is_some();
+        self.left_out |= !found;
+        found
+    }
+
+    /// Whether [`Self::can_lay_out_text`] has said no.
+    pub fn text_left_out(&self) -> bool {
+        self.left_out
+    }
+
+    /// A book with no face at all, as on a computer with no font installed.
+    #[cfg(test)]
+    pub(crate) fn without_fonts() -> Self {
+        let mut book = Self::new(&[], &HashMap::new());
+        book.faces.clear();
+        book.by_family.clear();
+        book.loaded.clear();
+        book.embedded.clear();
+        book.added.clear();
+        book.resolved.clear();
+        book.styles.clear();
+        book.fallback_faces = None;
+        book
     }
 
     /// The face used when a family is not found.

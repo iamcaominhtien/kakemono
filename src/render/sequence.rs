@@ -6,7 +6,7 @@
 //! a paragraph of its own, and the link to the arXiv page follows the front
 //! matter.
 
-use super::{code_run, is_abstract_text, plain, stray_equation_number};
+use super::{code_run, is_abstract_heading, plain, stray_equation_number};
 use crate::model::{Block, BlockKind, Span};
 use std::collections::HashSet;
 
@@ -68,7 +68,7 @@ pub(crate) fn steps<'a>(blocks: &'a [&'a Block], source: bool) -> Vec<Step<'a>> 
                     (Step::Contents(&blocks[idx..end]), end)
                 }
                 BlockKind::Heading { .. }
-                    if is_abstract_text(&block.spans)
+                    if is_abstract_heading(block)
                         && blocks
                             .get(idx + 1)
                             .is_some_and(|next| matches!(next.kind, BlockKind::Paragraph { in_abstract: true })) =>

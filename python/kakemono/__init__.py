@@ -186,10 +186,11 @@ class Document:
       for PNG files about a quarter larger, ``"high"`` makes them about a
       tenth smaller for ten times the time; the pixels are the same.
     - ``content``: an edited copy of the JSON of :meth:`to_json` for the same
-      document (a dict, its text or a path): every output shows its text. A
-      block whose edited text cannot be read keeps its own, with a
-      ``UserWarning``. A relative ``replace_image`` is read from the folder
-      of the JSON file (the current folder for a dict or text).
+      document (a dict, its text or a path): every output shows its text, but
+      for HTML in ``hard`` mode, which shows the pages of the PDF and refuses
+      it (``ValueError``). A block whose edited text cannot be read keeps its
+      own, with a ``UserWarning``. A relative ``replace_image`` is read from
+      the folder of the JSON file (the current folder for a dict or text).
     - ``header_rows``: the header rows of every table of an Excel workbook,
       given instead of found.
     - ``cancel`` and ``timeout``: a :data:`CancelToken` whose ``cancel()``,

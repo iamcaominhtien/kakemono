@@ -10,7 +10,7 @@ use crate::model::{Block, BlockKind, Document, FloatKind, ImageSpec, Span, style
 use crate::render::assets::MARK;
 use crate::render::inline_math::{Piece, has_math, split};
 use crate::render::{
-    CAP_LABEL, Equations, caption_first, code, code_run, equation_math, figure_alt, float_class, is_abstract_text,
+    CAP_LABEL, Equations, caption_first, code, code_run, equation_math, figure_alt, float_class, is_abstract_heading,
     is_scene_break, plain, stray_equation_number,
 };
 use std::collections::{HashMap, HashSet};
@@ -123,7 +123,7 @@ impl<'a> Body<'a> {
                 BlockKind::Paragraph { in_abstract: true } => {
                     let had_heading = idx > 0
                         && matches!(blocks[idx - 1].kind, BlockKind::Heading { .. })
-                        && is_abstract_text(&blocks[idx - 1].spans);
+                        && is_abstract_heading(blocks[idx - 1]);
                     if !in_abstract && !had_heading {
                         self.paragraph("AbstractHeading", "", None, &text_runs("Abstract", ""));
                     }

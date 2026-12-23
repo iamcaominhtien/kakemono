@@ -310,7 +310,9 @@ export interface OpenOptions {
   pngCompression?: 'fast' | 'balanced' | 'high'
   /**
    * An edited copy of the output of `toJson()` for the same document
-   * (its text, or the parsed object): every output shows its text.
+   * (its text, or the parsed object): every output shows its text. An
+   * HTML mode that cannot show it (hard for a PDF, every mode but friendly
+   * for Word, Excel and PowerPoint input) is refused.
    */
   content?: string | object
   /** The folder a relative `replace_image` of `content` is read from. */

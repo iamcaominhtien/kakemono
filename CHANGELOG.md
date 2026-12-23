@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.24.6](https://github.com/iamcaominhtien/kakemono/compare/v0.24.5...v0.24.6) - 2026-12-23
+
+### Fixed
+
+- Never write over the input or --content file, and fix leftover edit bugs
+
+`kakemono convert` could destroy the file it was reading: `convert report.docx -f docx` wrote the new document over `report.docx` and exited 0 (`.epub` the same). It now stops before writing anything when an output would replace the input or the `--content` file, under any name: a default name, `--json`, another spelling of the path, a symbolic or hard link, the temporary `.part` file of an HTML page. `render-svg` no longer replaces its SVG either. refs #40
+
+- **A command that used to write over its input or `--content` file now exits with status 1.** Give `-o` another name or folder. When the file is the one `--json` writes, another name does not help: give another folder or leave out `--json` (a note says so).
+- From a PDF, `--tables image` with `--content` warns that edits to a table's cells do not appear: the table is a picture there.
+- A `.pptx` with text, on a machine with no font, no longer panics: the HTML modes give the `friendly` page, and a PDF says that a font is needed.
+- `--all -o <file>` says that `-o` must name a folder.
+- A translated "Abstract" heading gets no second "Abstract" label (HTML, Markdown, LaTeX, Typst, Word, EPUB).
+- JSON made from another file: the error says to export a new one.
+- A PDF of an edited workbook or presentation says that it is laid out as a document, and `--all --content` names the pages already in the folder, which do not have the edits.
+- "a xlsx document" now reads "an xlsx document", and the binding comments on `content` name the modes that refuse it.
+
 ## [0.24.5](https://github.com/iamcaominhtien/kakemono/compare/v0.24.4...v0.24.5) - 2026-12-23
 
 ### Fixed
@@ -17,9 +34,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Those modes are now refused with `--content`; use `-m friendly`. A command that ran one of them now exits with status 1.
 - `--all --content` writes only `friendly` for these inputs and says which modes it skipped. Pages left in the folder by an earlier run are not removed.
 - For EPUB books and web pages, which are always friendly, `-m hard --content` is now accepted, and `--all --content` writes all four modes.
-- This also refuses a case that showed the edits: with no font installed, `medium` and `hard-95` of a Word document fell back to the `friendly` page. `-m friendly` gives that page.
+- With no font installed, `medium` and `hard-95` of a Word document used to show the edits, because they fell back to the `friendly` page. They are refused there too; `-m friendly` gives that page.
 - PDF input is unchanged.
-- In Python, an edited document other than a PDF in `hard` mode is no longer told that `hard-95` can show the edits: that mode is refused too.
+- In Python, `hard` on an edited document that is not a PDF no longer suggests `hard-95`, which is refused for it too.
 
 ## [0.24.4](https://github.com/iamcaominhtien/kakemono/compare/v0.24.3...v0.24.4) - 2026-12-03
 

@@ -125,6 +125,11 @@ pub(super) fn draw(
         if nowrap {
             read.para.props.align = Align::Left;
         }
+        // Without any font the text cannot be laid out: the deck is refused
+        // once drawn. A deck with no text needs none.
+        if !ctx.book.can_lay_out_text() {
+            break;
+        }
         let laid = para::layout(ctx, &read.para, line_width);
         for mut line in laid.lines {
             let shift = if nowrap {

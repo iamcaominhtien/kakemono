@@ -24,7 +24,9 @@ export interface OpenOptions {
   tables?: boolean
   /** How hard PNG pictures are compressed; the pixels are the same. */
   pngCompression?: 'fast' | 'balanced' | 'high'
-  /** An edited copy of the output of `toJson()` (its text, or the parsed object): every output shows its text. */
+  /** An edited copy of the output of `toJson()` (its text, or the parsed object): every output shows its text.
+   *  An HTML mode that cannot show it (hard for a PDF, every mode but friendly for Word, Excel and PowerPoint input)
+   *  is refused. */
   content?: string | object
   /** The header rows of every table of an Excel workbook, given instead of found. */
   headerRows?: number

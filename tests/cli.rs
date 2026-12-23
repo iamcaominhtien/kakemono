@@ -1085,6 +1085,11 @@ fn shows_the_edits(path: &Path) -> bool {
     std::fs::read_to_string(path).unwrap().contains(EDIT_MARK)
 }
 
+/// The article before the name of a format: "an xlsx", "a docx".
+fn article(format: &str) -> &'static str {
+    if format == "xlsx" { "an" } else { "a" }
+}
+
 /// A Word document, a workbook and a presentation show their own layout in
 /// every HTML mode but friendly: `--content` is refused there, and `--all`
 /// leaves those modes out.
@@ -1115,8 +1120,9 @@ fn content_is_refused_where_a_layout_would_drop_it() {
             assert_eq!(
                 String::from_utf8_lossy(&out.stderr),
                 format!(
-                    "error: the {mode} mode of a {format} document shows its own layout: \
-                     it cannot show edited text from --content; use -m friendly\n"
+                    "error: the {mode} mode of {} {format} document shows its own layout: \
+                     it cannot show edited text from --content; use -m friendly\n",
+                    article(format)
                 )
             );
             assert_eq!(std::fs::read_to_string(&html).unwrap(), "an earlier page");
@@ -1137,8 +1143,9 @@ fn content_is_refused_where_a_layout_would_drop_it() {
         ]);
         assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
         let note = format!(
-            "hard, hard-95 and medium modes skipped: for a {format} document they show the file's own layout, \
-             not the edited text from --content"
+            "hard, hard-95 and medium modes skipped: for {} {format} document they show the file's own layout, \
+             not the edited text from --content",
+            article(format)
         );
         assert!(String::from_utf8_lossy(&out.stderr).contains(&note), "{format}");
         let pages: Vec<PathBuf> = std::fs::read_dir(&all)
@@ -1294,4 +1301,480 @@ fn a_saved_page_is_read_at_its_address() {
         md.to_str().unwrap(),
     ]);
     assert!(!out.status.success());
+}
+
+/// The names and contents of the files of `dir`, its folders included.
+fn files_of(dir: &Path) -> Vec<(PathBuf, Vec<u8>)> {
+    let mut files = Vec::new();
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            files.extend(files_of(&path));
+        } else {
+            files.push((path.clone(), std::fs::read(&path).unwrap_or_default()));
+        }
+    }
+    files.sort();
+    files
+}
+
+/// Runs `kakemono` in `dir` and checks that it refuses to write over `what`,
+/// with every file of `dir` left as it was.
+fn assert_refuses_to_overwrite(dir: &Path, args: &[&str], path: &str, what: &str) {
+    let before = files_of(dir);
+    let out = kakemono_in(dir, args);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(1), "{args:?}: {stderr}");
+    let error = format!("error: {path} is {what}: give -o another name or folder\n");
+    assert!(stderr.ends_with(&error), "{args:?}: {stderr}");
+    assert_eq!(files_of(dir), before, "{args:?}");
+}
+
+/// Writes the content of `sample`, unedited, to `json` in `dir`.
+fn export_json(dir: &Path, sample: &str, json: &str) {
+    let out = kakemono_in(dir, &["convert", sample, "-o", json]);
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+}
+
+/// A copy of the Word and EPUB samples in a fresh folder.
+fn folder_with_documents(name: &str) -> PathBuf {
+    let dir = scratch(name);
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for (from, to) in [
+        ("tests/data/word/sample.docx", "sample.docx"),
+        ("tests/data/epub/sample.epub", "sample.epub"),
+    ] {
+        std::fs::copy(repo.join(from), dir.join(to)).unwrap();
+    }
+    dir
+}
+
+#[test]
+fn an_output_never_replaces_the_input() {
+    let dir = folder_with_documents("cli-overwrite-input");
+    let input = "the input file";
+    assert_refuses_to_overwrite(&dir, &["convert", "sample.docx", "-f", "docx"], "sample.docx", input);
+    assert_refuses_to_overwrite(&dir, &["convert", "sample.epub", "-f", "epub"], "sample.epub", input);
+    std::fs::create_dir(dir.join("sub")).unwrap();
+    for output in [
+        "sample.docx",
+        "./sample.docx",
+        "sub/../sample.docx",
+        "new/../sample.docx",
+    ] {
+        let args = ["convert", "sample.docx", "-f", "docx", "-o", output];
+        assert_refuses_to_overwrite(&dir, &args, output, input);
+    }
+    std::fs::hard_link(dir.join("sample.docx"), dir.join("hard.md")).unwrap();
+    let args = ["convert", "sample.docx", "-o", "hard.md"];
+    assert_refuses_to_overwrite(&dir, &args, "hard.md", input);
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink("sample.docx", dir.join("link.html")).unwrap();
+        let args = ["convert", "sample.docx", "-o", "link.html"];
+        assert_refuses_to_overwrite(&dir, &args, "link.html", input);
+    }
+}
+
+#[test]
+fn an_output_never_replaces_the_content_file() {
+    let dir = folder_with_documents("cli-overwrite-content");
+    export_json(&dir, "sample.docx", "sample.json");
+    let content = "the --content file";
+    // By its default name, by -o, and as the file of --json, before which
+    // nothing else is written either.
+    for args in [
+        &["convert", "sample.docx", "--content", "sample.json", "-f", "json"][..],
+        &[
+            "convert",
+            "sample.docx",
+            "--content",
+            "sample.json",
+            "-o",
+            "sample.json",
+        ],
+        &[
+            "convert",
+            "sample.docx",
+            "--content",
+            "sample.json",
+            "--json",
+            "-o",
+            "page.html",
+        ],
+    ] {
+        assert_refuses_to_overwrite(&dir, args, "sample.json", content);
+    }
+    // Another name for -o would not move the file of --json: that is said.
+    let note = "note: --json writes sample.json whatever -o is named: give another folder, or leave out --json";
+    for (args, noted) in [
+        (&["--json", "-o", "page.html"][..], true),
+        (&["-o", "sample.json"], false),
+    ] {
+        let given = ["convert", "sample.docx", "--content", "sample.json"];
+        let out = kakemono_in(&dir, &[&given[..], args].concat());
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(stderr.contains(note), noted, "{args:?}: {stderr}");
+    }
+}
+
+/// `..` after a symbolic link to a folder is the parent of the folder it
+/// points to, also when a folder before it is still to be made.
+#[cfg(unix)]
+#[test]
+fn a_path_through_a_linked_folder_never_replaces_the_input() {
+    let dir = scratch("cli-overwrite-linked-folder");
+    std::fs::create_dir_all(dir.join("real/deep")).unwrap();
+    std::fs::create_dir_all(dir.join("work")).unwrap();
+    std::os::unix::fs::symlink("../real/deep", dir.join("work/link")).unwrap();
+    let sample = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/word/sample.docx");
+    std::fs::copy(&sample, dir.join("real/sample.docx")).unwrap();
+    let output = "link/new/../../sample.docx";
+    let args = ["convert", "../real/sample.docx", "-f", "docx", "-o", output];
+    let out = kakemono_in(&dir.join("work"), &args);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(1), "{stderr}");
+    let error = format!("error: {output} is the input file: give -o another name or folder\n");
+    assert!(stderr.ends_with(&error), "{stderr}");
+    let kept = std::fs::read(dir.join("real/sample.docx")).unwrap();
+    assert_eq!(kept, std::fs::read(&sample).unwrap());
+    assert!(!dir.join("real/deep/new").exists());
+
+    // The output is a link to the input, broken until its folder is made.
+    std::os::unix::fs::symlink("new/../../real/sample.docx", dir.join("work/again.docx")).unwrap();
+    let output = "new/../again.docx";
+    let args = ["convert", "../real/sample.docx", "-f", "docx", "-o", output];
+    let out = kakemono_in(&dir.join("work"), &args);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(1), "{stderr}");
+    let kept = std::fs::read(dir.join("real/sample.docx")).unwrap();
+    assert_eq!(kept, std::fs::read(&sample).unwrap());
+}
+
+/// A page is first written to `<name>.part`, which must not be a given file
+/// either.
+#[test]
+fn the_temporary_file_of_a_page_never_replaces_a_given_file() {
+    let dir = folder_with_documents("cli-overwrite-part");
+    export_json(&dir, "sample.docx", "o.html.part.json");
+    std::fs::rename(dir.join("o.html.part.json"), dir.join("o.html.part")).unwrap();
+    let args = ["convert", "sample.docx", "--content", "o.html.part", "-o", "o.html"];
+    assert_refuses_to_overwrite(&dir, &args, "o.html.part", "the --content file");
+    let page = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/html/sample.html");
+    std::fs::copy(page, dir.join("page.html.part")).unwrap();
+    let args = ["convert", "page.html.part", "-o", "page.html"];
+    assert_refuses_to_overwrite(&dir, &args, "page.html.part", "the input file");
+}
+
+#[test]
+fn render_svg_never_replaces_its_input() {
+    let dir = scratch("cli-render-svg-input");
+    let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>"#;
+    std::fs::write(dir.join("a.svg"), svg).unwrap();
+    let args = ["render-svg", "a.svg", "-o", "a.svg"];
+    assert_refuses_to_overwrite(&dir, &args, "a.svg", "the input file");
+}
+
+#[test]
+fn an_output_beside_the_given_files_is_written() {
+    let dir = folder_with_documents("cli-overwrite-neighbours");
+    export_json(&dir, "sample.docx", "content.json");
+    let before = files_of(&dir);
+    std::fs::create_dir(dir.join("out")).unwrap();
+    for args in [
+        &["convert", "sample.docx", "-f", "docx", "-o", "copy.docx"][..],
+        &["convert", "sample.docx", "-f", "docx", "-o", "out"],
+        &[
+            "convert",
+            "sample.docx",
+            "--content",
+            "content.json",
+            "--all",
+            "-o",
+            "all",
+        ],
+        &[
+            "convert",
+            "sample.docx",
+            "--content",
+            "content.json",
+            "--json",
+            "-o",
+            "out/page.html",
+        ],
+        // Again, over the files of the first run.
+        &["convert", "sample.docx", "-f", "docx", "-o", "copy.docx"],
+    ] {
+        let out = kakemono_in(&dir, args);
+        assert!(
+            out.status.success(),
+            "{args:?}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+    for (path, data) in before {
+        assert_eq!(std::fs::read(&path).unwrap(), data, "{}", path.display());
+    }
+}
+
+#[test]
+fn all_with_a_file_as_output_says_to_name_a_folder() {
+    let dir = folder_with_documents("cli-all-file");
+    std::fs::write(dir.join("notes.txt"), "my notes").unwrap();
+    let before = files_of(&dir);
+    let out = kakemono_in(&dir, &["convert", "sample.docx", "--all", "-o", "notes.txt"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert_eq!(
+        String::from_utf8_lossy(&out.stderr),
+        "error: --all writes several files, so -o must name a folder: notes.txt is a file\n"
+    );
+    assert_eq!(files_of(&dir), before);
+    let out = kakemono_in(&dir, &["convert", "sample.docx", "--all", "-o", "pages"]);
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(dir.join("pages/sample.friendly.html").is_file());
+}
+
+#[test]
+fn table_edits_that_cannot_appear_are_warned_about() {
+    let dir = scratch("cli-content-tables-image");
+    let ligo = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/1602.03837v1.pdf");
+    export_json(&dir, ligo, "content.json");
+    let warning = "its table is a picture here (--tables image), so edits to its cells do not appear";
+    for (args, warned) in [
+        (&["--content", "content.json", "--tables", "image"][..], true),
+        (&["--content", "content.json"], false),
+        (&["--tables", "image"], false),
+    ] {
+        let out = kakemono_in(&dir, &[&["convert", ligo, "-o", "page.md"], args].concat());
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(out.status.success(), "{stderr}");
+        assert_eq!(stderr.contains(warning), warned, "{args:?}: {stderr}");
+    }
+}
+
+/// A page with an abstract, under the heading "Abstract".
+const PAGE_WITH_ABSTRACT: &str = r#"<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>A study of tides</title></head><body><article><h1>A study of tides</h1><h2>Abstract</h2>
+<p>We measured the tides at three harbours over a full year and compared them with the tables that
+sailors have used for a century. The tables remain accurate within a few centimetres.</p>
+<h2>Introduction</h2><p>Tides are the regular rise and fall of the sea. They are caused by the pull of
+the moon and the sun on the water of the oceans, and by the turning of the Earth.</p></article></body></html>"#;
+
+#[test]
+fn a_translated_abstract_heading_gets_no_second_label() {
+    let dir = scratch("cli-content-abstract");
+    std::fs::write(dir.join("page.html"), PAGE_WITH_ABSTRACT).unwrap();
+    export_json(&dir, "page.html", "content.json");
+    let json = std::fs::read_to_string(dir.join("content.json")).unwrap();
+    let mut content: serde_json::Value = serde_json::from_str(&json).unwrap();
+    let heading = content["blocks"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|block| block["text"] == "Abstract")
+        .expect("the page has an Abstract heading");
+    heading["text"] = "Tóm tắt".into();
+    std::fs::write(dir.join("edited.json"), content.to_string()).unwrap();
+    for name in ["x.html", "x.md", "x.tex", "x.typ", "x.docx", "x.epub"] {
+        let out = kakemono_in(&dir, &["convert", "page.html", "--content", "edited.json", "-o", name]);
+        assert!(out.status.success(), "{name}: {}", String::from_utf8_lossy(&out.stderr));
+        let data = std::fs::read(dir.join(name)).unwrap();
+        let text = if name.ends_with(".docx") || name.ends_with(".epub") {
+            let parts = zip_parts(&data).into_iter();
+            parts
+                .filter(|(part, _)| part.ends_with("document.xml") || part.ends_with(".xhtml"))
+                .map(|(_, data)| String::from_utf8_lossy(&data).into_owned())
+                .collect()
+        } else {
+            String::from_utf8(data).unwrap()
+        };
+        assert!(text.contains("Tóm tắt"), "{name}");
+        // The labels a renderer adds itself: the style sheet and the class
+        // names say "abstract" in lower case or inside a name.
+        for label in [
+            ">Abstract<",
+            "[Abstract]",
+            "# Abstract",
+            "**Abstract",
+            "\\section*{Abstract}",
+        ] {
+            assert!(!text.contains(label), "{name}: {label}");
+        }
+        if name.ends_with(".tex") {
+            assert!(text.contains("\\renewcommand{\\abstractname}{Tóm tắt}"), "{text}");
+        }
+    }
+}
+
+/// A heading that only looks like "Abstract" to its anchor is not taken for
+/// one when its text was not edited.
+#[test]
+fn an_unedited_heading_with_the_anchor_of_abstract_stays_a_heading() {
+    let dir = scratch("cli-abstract-dash");
+    for heading in ["Abstract \u{2014}", "[Abstract]", "Abstract?"] {
+        let page = PAGE_WITH_ABSTRACT.replace("<h2>Abstract</h2>", &format!("<h2>{heading}</h2>"));
+        std::fs::write(dir.join("page.html"), page).unwrap();
+        let out = kakemono_in(&dir, &["convert", "page.html", "-o", "x.html"]);
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        let html = std::fs::read_to_string(dir.join("x.html")).unwrap();
+        assert!(!html.contains("class=\"abstract-heading\""), "{heading}");
+    }
+}
+
+/// Two abstracts, one of them translated: the other keeps its name, and a
+/// translated second one gets no label.
+#[test]
+fn each_of_two_abstracts_keeps_its_own_name() {
+    let dir = scratch("cli-abstract-two");
+    let second = "<h2>Abstract</h2><p>Nous avons mesuré les marées dans trois ports pendant une année entière, \
+                  puis comparé ces mesures aux tables des marins.</p><h2>Introduction</h2>";
+    let page = PAGE_WITH_ABSTRACT.replace("<h2>Introduction</h2>", second);
+    std::fs::write(dir.join("page.html"), page).unwrap();
+    export_json(&dir, "page.html", "content.json");
+    let json = std::fs::read_to_string(dir.join("content.json")).unwrap();
+    for names in [["Tóm tắt", "Abstract"], ["Tóm tắt", "Résumé"]] {
+        let mut content: serde_json::Value = serde_json::from_str(&json).unwrap();
+        let headings = content["blocks"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .filter(|block| block["text"] == "Abstract");
+        let mut found = 0;
+        for (heading, name) in headings.zip(names) {
+            heading["text"] = name.into();
+            found += 1;
+        }
+        assert_eq!(found, 2, "the page has two Abstract headings");
+        std::fs::write(dir.join("edited.json"), content.to_string()).unwrap();
+        for name in ["x.tex", "x.md", "x.html"] {
+            let out = kakemono_in(&dir, &["convert", "page.html", "--content", "edited.json", "-o", name]);
+            assert!(out.status.success(), "{name}: {}", String::from_utf8_lossy(&out.stderr));
+        }
+        let latex = std::fs::read_to_string(dir.join("x.tex")).unwrap();
+        let named: Vec<&str> = latex
+            .lines()
+            .filter_map(|line| line.strip_prefix("\\renewcommand{\\abstractname}{"))
+            .collect();
+        assert_eq!(named, names.map(|name| format!("{name}}}")), "{latex}");
+        if names[1] == "Résumé" {
+            let md = std::fs::read_to_string(dir.join("x.md")).unwrap();
+            assert!(!md.contains("Abstract"), "{md}");
+            let html = std::fs::read_to_string(dir.join("x.html")).unwrap();
+            assert!(!html.contains(">Abstract<"));
+        }
+    }
+}
+
+#[test]
+fn a_pdf_made_into_a_pdf_says_so() {
+    let dir = scratch("cli-pdf-again");
+    std::fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join(LIGO), dir.join("paper.pdf")).unwrap();
+    let before = files_of(&dir);
+    let out = kakemono_in(&dir, &["convert", "paper.pdf", "-f", "pdf"]);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(!out.status.success() && stderr.contains("already a PDF"), "{stderr}");
+    assert_eq!(files_of(&dir), before);
+}
+
+#[test]
+fn content_of_another_file_says_what_to_do() {
+    let dir = folder_with_documents("cli-content-other-file");
+    export_json(&dir, "sample.docx", "content.json");
+    let out = kakemono_in(
+        &dir,
+        &["convert", "sample.epub", "--content", "content.json", "-o", "x.md"],
+    );
+    assert_eq!(out.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    let next = ": export a new JSON from this file, or apply this one to the file it was made from\n";
+    assert!(
+        stderr.contains("made from another file") && stderr.ends_with(next),
+        "{stderr}"
+    );
+    assert!(!dir.join("x.md").exists());
+}
+
+#[test]
+fn a_pdf_of_an_edited_workbook_or_deck_says_how_it_is_laid_out() {
+    for (sample, own) in [
+        ("tests/data/excel/sample.xlsx", "Excel prints the sheets"),
+        ("tests/data/powerpoint/sample.pptx", "PowerPoint draws the slides"),
+    ] {
+        let dir = scratch("cli-content-pdf-note");
+        let sample = Path::new(env!("CARGO_MANIFEST_DIR")).join(sample);
+        let sample = sample.to_str().unwrap();
+        export_json(&dir, sample, "content.json");
+        let note = format!("note: with --content the PDF is laid out as a document, not as {own}\n");
+        for (args, noted) in [(&["--content", "content.json"][..], true), (&[], false)] {
+            let out = kakemono_in(&dir, &[&["convert", sample, "-o", "x.pdf"], args].concat());
+            let stderr = String::from_utf8_lossy(&out.stderr);
+            assert!(out.status.success(), "{stderr}");
+            assert_eq!(stderr.contains(&note), noted, "{args:?}: {stderr}");
+        }
+    }
+}
+
+/// `--all --content` names the pages of the modes it skips when an earlier
+/// run left them in the folder.
+#[test]
+fn all_modes_with_content_name_the_pages_left_from_an_earlier_run() {
+    let dir = folder_with_documents("cli-content-left");
+    export_json(&dir, "sample.docx", "content.json");
+    let note = "note: already in the folder, without the edits: ";
+    let args = [
+        "convert",
+        "sample.docx",
+        "--content",
+        "content.json",
+        "--all",
+        "-o",
+        "out",
+    ];
+    let out = kakemono_in(&dir, &args);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(out.status.success() && !stderr.contains(note), "{stderr}");
+    let out = kakemono_in(&dir, &["convert", "sample.docx", "--all", "-o", "out"]);
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let out = kakemono_in(&dir, &args);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    let left: Vec<String> = ["hard", "hard-95", "medium"]
+        .iter()
+        .map(|mode| format!("out/sample.{mode}.html"))
+        .collect();
+    assert!(stderr.contains(&format!("{note}{}\n", left.join(", "))), "{stderr}");
+}
+
+/// Where no font is installed, a presentation still gives its pages or says
+/// what is missing. The fonts are hidden with `unshare`, where it may be
+/// used; elsewhere the test does nothing.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_presentation_without_fonts_does_not_panic() {
+    let dir = scratch("cli-pptx-no-font");
+    let sample = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/powerpoint/sample.pptx");
+    std::fs::copy(sample, dir.join("sample.pptx")).unwrap();
+    let hide = "for d in /usr/share/fonts /usr/local/share/fonts; do \
+        if [ -d $d ]; then mount -t tmpfs none $d || exit 77; fi; done; exec \"$0\" \"$@\"";
+    let run = |args: &[&str]| {
+        Command::new("unshare")
+            .args(["-rm", "sh", "-c", hide, env!("CARGO_BIN_EXE_kakemono")])
+            .args(args)
+            .env("HOME", &dir)
+            .env_remove("KAKEMONO_FONT_DIRS")
+            .current_dir(&dir)
+            .output()
+    };
+    if !run(&["--version"]).is_ok_and(|out| out.status.success()) {
+        eprintln!("skipped: `unshare` cannot hide the fonts here");
+        return;
+    }
+    let out = run(&["convert", "sample.pptx", "-o", "x.pdf"]).unwrap();
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(1), "{stderr}");
+    assert!(stderr.starts_with("error: no font is installed: "), "{stderr}");
+    assert!(!dir.join("x.pdf").exists());
+    for mode in ["friendly", "medium", "hard-95", "hard"] {
+        let out = run(&["convert", "sample.pptx", "-m", mode, "-o", &format!("{mode}.html")]).unwrap();
+        assert!(out.status.success(), "{mode}: {}", String::from_utf8_lossy(&out.stderr));
+    }
 }

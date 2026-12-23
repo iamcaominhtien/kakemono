@@ -1,6 +1,6 @@
 [package]
 name = "kakemono"
-version = "0.24.5"
+version = "0.24.6"
 edition = "2024"
 description = "Convert PDF, Word, Excel, PowerPoint and EPUB documents and web pages to HTML, Markdown, EPUB, LaTeX and JSON in Rust"
 repository = "https://github.com/iamcaominhtien/kakemono"
@@ -70,6 +70,11 @@ tiktoken-rs = { version = "0.12", optional = true }
 # so that a font is parsed once for the whole layout.
 self_cell = "1"
 
+# The command line refuses to write over a file it was given, a hard link to it
+# included, which Windows tells only by the file's index.
+[target.'cfg(windows)'.dependencies]
+same-file = { version = "1", optional = true }
+
 # The CLI's allocator (src/main.rs). Version 2 of mimalloc: version 3 keeps
 # freed memory for a second, so a 15-page paper took three times the memory
 # of the system allocator. Not on WebAssembly, where its C code does not build.
@@ -81,7 +86,7 @@ libmimalloc-sys = { version = "0.1.49", features = ["extended", "v2"], optional 
 default = ["cli", "net", "tokenizers", "openai-tokenizers"]
 ## The `kakemono` command line: its argument parser and its allocator
 ## (mimalloc, not on WebAssembly). The library does not need them.
-cli = ["dep:clap", "dep:mimalloc", "dep:libmimalloc-sys"]
+cli = ["dep:clap", "dep:mimalloc", "dep:libmimalloc-sys", "dep:same-file"]
 ## `Paper::from_url`, arXiv ids and the pictures of web pages: downloads over
 ## HTTPS. Without it (for WebAssembly), they fail with an error and a page's
 ## pictures that are not in it are left out.

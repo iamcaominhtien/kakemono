@@ -257,7 +257,8 @@ fn check_header(file: &FileIn, source: &SourceInfo) -> Result<()> {
         && !sha.eq_ignore_ascii_case(&source.sha256)
     {
         bail!(
-            "the JSON was made from another file (its SHA-256 is {sha}, this one's is {})",
+            "the JSON was made from another file (its SHA-256 is {sha}, this one's is {}): export a new JSON from \
+             this file, or apply this one to the file it was made from",
             source.sha256
         );
     }
@@ -343,11 +344,14 @@ fn join_rows(rows: &[Vec<Span>]) -> Vec<Span> {
 }
 
 /// Applies the edited cells of a table. Returns whether a cell changed.
-/// A table whose rows or cells are not those of the document is left as
-/// it is, with a warning.
+/// A table whose rows or cells are not those of the document, or that was
+/// not rebuilt in this analysis, is left as it is, with a warning.
 fn apply_table(block: &mut Block, table_in: &TableIn, report: &mut ContentReport) -> bool {
     let id = block.id;
     let Some(table) = block.table.as_mut() else {
+        report.warnings.push(format!(
+            "block {id}: its table is a picture here (--tables image), so edits to its cells do not appear"
+        ));
         return false;
     };
     let same_shape = table.rows.len() == table_in.rows.len()
