@@ -84,8 +84,9 @@ from one reading of the deck. A deck read so has no pages, like a Word document:
   slide picture and page number are left out. A slide with no content and no notes gives nothing.
 
 `--content` applies an edited JSON file to the flowing outputs, as for Word. The page modes
-(`hard`, `hard-95`, `medium`) show the file as it is, so they are refused with it; on the command
-line the PDF is then laid out from the edited document, not drawn as slides.
+(`hard`, `hard-95`, `medium`) show the file as it is, so they are refused with it. In the command
+line, Python and the bindings, a PDF of edited text is laid out from the edited document, not drawn
+as slides; the Rust library's `Paper::to_pdf` does not use edited text.
 
 ## What a deck becomes (the pages)
 

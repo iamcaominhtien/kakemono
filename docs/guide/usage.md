@@ -46,9 +46,9 @@ The input is a PDF file, a Word document (`.docx`, `.doc`), an Excel workbook (`
 | `--all` | All four modes: `<name>.<mode>.html` |
 | `-f, --format <html\|docx\|md\|tex\|typst\|epub\|json\|chunks\|pdf>` | HTML (default), a Word document, Markdown, LaTeX, Typst, an EPUB book, editable JSON, chunks for retrieval, or a PDF (Word and EPUB input: the document laid out in pages as Word lays it out; a workbook: printed as Excel prints it); chosen from `--output` when it ends in `.docx`, `.md`, `.tex`, `.typ`, `.epub`, `.json`, `.jsonl` or `.pdf` |
 | `--header-rows <N>` | Header rows of every table of an Excel workbook, 0 for none (default: found from the cells); ignored for other inputs |
-| `--pdf-style <excel\|document>` | The PDF of an Excel workbook: printed as Excel prints it (default), or laid out as a document |
+| `--pdf-style <excel\|document>` | The PDF of an Excel workbook: printed as Excel prints it (default), or laid out as a document (no effect with `--content`) |
 | `-o, --output <path>` | HTML, `.docx`, `.md`, `.tex`, `.typ`, `.epub`, `.json`, `.jsonl` or `.pdf` file, or directory |
-| `--content <file.json>` | Write the output with the text of an edited JSON file (from `--format json`, for the same input), in any format. An HTML mode that cannot show it is refused (`--all` leaves it out): `hard` for PDF input, every mode but `friendly` for Word, Excel and PowerPoint input, whose PDF is then laid out as a document from the edited text |
+| `--content <file.json>` | Write the output with the text of an edited JSON file (from `--format json`, for the same input), in any format. An HTML mode that cannot show it is refused (`--all` leaves it out): `hard` for PDF input, every mode but `friendly` for Word, Excel and PowerPoint input. A PDF made from those three with `--content` is laid out as a plain document, not with the file's own layout |
 | `--images <inline\|files>` | Embed images (default for HTML and Word) or write them to a folder next to the file (default for Markdown and JSON, always for LaTeX and Typst; Word keeps them embedded too; never for EPUB) |
 | `--image-dir <dir>` | That folder, relative to the output file (default `<name>_assets`); with `--all`, one subfolder per mode |
 | `--scale <number>` | Image resolution in pixels per PDF point (default 3 ≈ 216 dpi), HTML, Word and EPUB |

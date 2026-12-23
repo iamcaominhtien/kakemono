@@ -337,8 +337,9 @@ asks for another. Every threshold is a field of `WorkbookPdfConfig` (`config.rs`
 depends on the fonts installed, so it has no snapshot: `tests/excel.rs` checks that every cell and
 the last row of each table are in its text.
 
-With `--content`, the command line prints neither way: it lays out the edited document as a Word
-document (the library's `Paper::to_pdf` does not use edited text).
+With edited text (`--content`), the command line, Python and the bindings print neither way: they
+lay out the edited document as a Word document. The Rust library's `Paper::to_pdf` does not use
+edited text.
 
 Not done: in the document style, the sheet's own column widths, fonts, colours, borders, number
 alignment of a cell, and print areas are not used (the look is the LaTeX output's).

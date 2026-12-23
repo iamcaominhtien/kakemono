@@ -1057,8 +1057,9 @@ fn word_pdf_shows_the_edited_text() {
     assert!(String::from_utf8_lossy(&lines.stdout).contains("An edited heading"));
 }
 
-/// The mark that [`edited_content`] puts before the text it edits.
-const EDIT_MARK: &str = "Đã sửa 漢字";
+/// The mark that [`edited_content`] puts before the text it edits; its ASCII
+/// start is what a test looks for in a PDF, whatever the fonts installed.
+const EDIT_MARK: &str = "Edited: Đã sửa 漢字";
 
 /// Writes the content of `sample` with [`EDIT_MARK`] before the text of its
 /// titles, headings and paragraphs, and returns the path of that file.
@@ -1195,7 +1196,7 @@ fn content_reaches_every_mode_of_a_book_and_a_web_page() {
 }
 
 /// `--mode` says nothing about a Word or PDF output, so it does not make
-/// `--content` refused there.
+/// `--content` refused there; Markdown shows the edits in `medium` too.
 #[test]
 fn mode_does_not_refuse_content_for_other_outputs() {
     let dir = scratch("cli-content-outputs");
@@ -1214,8 +1215,39 @@ fn mode_does_not_refuse_content_for_other_outputs() {
             file.to_str().unwrap(),
         ]);
         assert!(out.status.success(), "{name}: {}", String::from_utf8_lossy(&out.stderr));
-        assert!(file.metadata().unwrap().len() > 0, "{name}");
     }
+    assert!(shows_the_edits(&dir.join("page.md")));
+    let parts = zip_parts(&std::fs::read(dir.join("page.docx")).unwrap());
+    let (_, body) = parts.iter().find(|(name, _)| name == "word/document.xml").unwrap();
+    assert!(String::from_utf8_lossy(body).contains(EDIT_MARK));
+    let lines = kakemono(&["lines", dir.join("page.pdf").to_str().unwrap()]);
+    assert!(String::from_utf8_lossy(&lines.stdout).contains("Edited:"));
+}
+
+/// With `--all`, a PDF leaves out the hard mode only.
+#[test]
+fn all_modes_of_a_pdf_leave_out_hard_with_content() {
+    let dir = scratch("cli-content-pdf-all");
+    let edited = edited_content(&dir, LIGO);
+    let all = dir.join("all");
+    let out = kakemono(&[
+        "convert",
+        LIGO,
+        "--content",
+        &edited,
+        "--all",
+        "-o",
+        all.to_str().unwrap(),
+    ]);
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        String::from_utf8_lossy(&out.stderr).contains("hard mode skipped: it cannot show edited text from --content")
+    );
+    for mode in ["hard-95", "medium", "friendly"] {
+        let page = all.join(format!("1602.03837v1.{mode}.html"));
+        assert!(shows_the_edits(&page), "{mode}");
+    }
+    assert!(!all.join("1602.03837v1.hard.html").exists());
 }
 
 #[test]
