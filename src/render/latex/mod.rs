@@ -288,6 +288,7 @@ pub fn render_latex(analysis: &Analysis, pdf: Option<&PdfFile>, opts: &LatexOpti
         item_open: false,
         nested: 0,
         after_text: false,
+        abstract_renamed: false,
     };
     writer.write(doc);
     let body = writer.out.trim_end().to_string();
@@ -491,6 +492,8 @@ struct Writer<'a, 'r> {
     /// after it continues it (no blank line, which would start a new
     /// paragraph above the formula).
     after_text: bool,
+    /// `\abstractname` holds the text of an edited heading.
+    abstract_renamed: bool,
 }
 
 impl Writer<'_, '_> {
@@ -520,9 +523,16 @@ impl Writer<'_, '_> {
                     self.anchor(block);
                     // The environment prints "Abstract" itself: an edited
                     // heading has to replace that name.
-                    if !is_abstract_text(&block.spans) {
-                        let name = self.text.spans(&block.spans);
+                    // A later "Abstract" gets its own name back.
+                    let edited = !is_abstract_text(&block.spans);
+                    if edited || self.abstract_renamed {
+                        let name = if edited {
+                            self.text.spans(&block.spans)
+                        } else {
+                            "Abstract".to_string()
+                        };
                         self.paragraph(&format!("\\renewcommand{{\\abstractname}}{{{name}}}"));
+                        self.abstract_renamed = edited;
                     }
                 }
                 Step::NumberedEquation(block, number) => {
@@ -1782,6 +1792,7 @@ mod tests {
             item_open: false,
             nested: 0,
             after_text: false,
+            abstract_renamed: false,
         };
         writer.figure(block, FloatKind::Table, None);
         writer.out
@@ -2254,6 +2265,7 @@ mod tests {
             item_open: false,
             nested: 0,
             after_text: false,
+            abstract_renamed: false,
         };
         assert_eq!(
             writer.tabular(&table),

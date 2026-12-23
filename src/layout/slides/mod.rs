@@ -86,9 +86,14 @@ struct Drawn {
 /// The pages of the deck `data`, as [`to_pdf`] writes them.
 ///
 /// # Errors
-/// When the archive is damaged or has no presentation part, or no font can
-/// be loaded.
+/// When the archive is damaged or has no presentation part, or it has text
+/// and no font can be loaded.
 fn draw(data: &[u8]) -> Result<Drawn> {
+    draw_with(data, FontBook::new(&[], &HashMap::new()))
+}
+
+/// [`draw`], with the fonts of `fonts`.
+fn draw_with(data: &[u8], fonts: FontBook) -> Result<Drawn> {
     let zip = ZipArchive::new(data)?;
     let presentation = Presentation::read(&zip)?;
     let mut parts = Parts::new(&zip);
@@ -102,7 +107,7 @@ fn draw(data: &[u8]) -> Result<Drawn> {
         .and_then(|part| zip.read(&part).ok().flatten());
     let mut painter = Painter {
         media: Media::new(&zip, theme.as_deref()),
-        fonts: FontBook::new(&[], &HashMap::new()),
+        fonts,
         shaper: Shaper::default(),
         coverage: HashMap::new(),
         doc: FDoc {
@@ -117,7 +122,6 @@ fn draw(data: &[u8]) -> Result<Drawn> {
             .and_then(|part| parts.text(&part)),
         outlines: HashMap::new(),
     };
-    painter.fonts.require_font()?;
     let (width, height) = presentation.size_pt;
     let mut pages = Vec::new();
     for slide in presentation.visible() {
@@ -131,6 +135,9 @@ fn draw(data: &[u8]) -> Result<Drawn> {
         crop_to_page(&mut page.items, width, height);
         page.compact();
         pages.push(page);
+    }
+    if painter.fonts.text_left_out() {
+        painter.fonts.require_font()?;
     }
     if pages.is_empty() {
         pages.push(Page {

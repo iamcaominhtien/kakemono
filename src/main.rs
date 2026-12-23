@@ -279,7 +279,7 @@ enum PngCompressionArg {
 }
 
 /// Values of `--pdf-style`.
-#[derive(Clone, Copy, ValueEnum)]
+#[derive(Clone, Copy, PartialEq, ValueEnum)]
 #[allow(
     clippy::missing_docs_in_private_items,
     reason = "a doc comment on a variant becomes its help text and would change --help"
@@ -481,6 +481,9 @@ fn render_svg(input: &Path, output: &Path, scale: f32) -> Result<()> {
     let svg = std::fs::read_to_string(input).with_context(|| format!("cannot read {}", input.display()))?;
     let png = kakemono::backend::svg_to_png_in(&svg, scale, input.parent())
         .map_err(|why| anyhow::anyhow!("cannot read {} as SVG: {why}", input.display()))?;
+    if replaces(output, input) {
+        bail!("{} is the input file: give -o another name or folder", output.display());
+    }
     std::fs::write(output, png).with_context(|| format!("writing {}", output.display()))
 }
 
@@ -715,8 +718,15 @@ fn html_modes(args: &ConvertArgs, input: InputFormat) -> Vec<Mode> {
 fn planned_outputs(args: &ConvertArgs, format: FormatArg, input: InputFormat, stem: &str) -> Vec<PathBuf> {
     let paths = OutputPaths::new(args.output.as_ref(), args.all);
     let mut files: Vec<PathBuf> = if format == FormatArg::Html {
-        let modes = html_modes(args, input).into_iter();
-        modes.map(|mode| paths.html_file(stem, mode)).collect()
+        let pages = html_modes(args, input)
+            .into_iter()
+            .map(|mode| paths.html_file(stem, mode));
+        pages
+            .flat_map(|page| {
+                let partial = partial_file(&page);
+                [page, partial]
+            })
+            .collect()
     } else {
         vec![paths.single_file(stem, format.extension())]
     };
@@ -724,6 +734,14 @@ fn planned_outputs(args: &ConvertArgs, format: FormatArg, input: InputFormat, st
         files.push(paths.dir.join(format!("{stem}.json")));
     }
     files
+}
+
+/// The temporary file a page is written to before it takes the place of
+/// `file`: it too must not be a file given to `convert`.
+fn partial_file(file: &Path) -> PathBuf {
+    let mut partial = file.as_os_str().to_owned();
+    partial.push(".part");
+    PathBuf::from(partial)
 }
 
 /// Refuses to write over a file given to `convert`: the input, or the file
@@ -779,7 +797,13 @@ fn same_file(one: &Path, other: &Path) -> bool {
 }
 
 /// Whether the paths `one` and `other` name the same existing file.
-#[cfg(not(unix))]
+#[cfg(windows)]
+fn same_file(one: &Path, other: &Path) -> bool {
+    same_file::is_same_file(one, other).unwrap_or(false)
+}
+
+/// Whether the paths `one` and `other` name the same existing file.
+#[cfg(not(any(unix, windows)))]
 fn same_file(one: &Path, other: &Path) -> bool {
     match (std::fs::canonicalize(one), std::fs::canonicalize(other)) {
         (Ok(one), Ok(other)) => one == other,
@@ -811,9 +835,11 @@ fn write_pdf(paper: &Paper, args: &ConvertArgs, stem: &str) -> Result<()> {
         // The layout engine reads a Word file: the edited text and pictures
         // go into a Word document first, which is then laid out.
         Some(content) => {
-            note_document_layout(paper.format());
             let mut analysis = paper.analyze();
             apply_content(paper, &mut analysis, content)?;
+            if args.pdf_style != PdfStyleArg::Document {
+                note_document_layout(paper.format());
+            }
             let docx = paper.to_docx(&analysis, &kakemono::DocxOptions::default());
             Paper::from_bytes(docx)?.to_pdf()?
         }
@@ -847,7 +873,11 @@ fn convert(args: ConvertArgs) -> Result<()> {
         None => load(&args.input, args.header_rows)?,
     };
     check_content_mode(&args, format, paper.format())?;
-    check_outputs(&args, format, paper.format(), &stem)?;
+    // A PDF made into a PDF writes nothing: that is its error to give.
+    let pdf_again = format == FormatArg::Pdf && paper.format() == InputFormat::Pdf && args.content.is_none();
+    if !pdf_again {
+        check_outputs(&args, format, paper.format(), &stem)?;
+    }
     let paper = paper.with_png_compression(args.png_compression.into());
     if format == FormatArg::Pdf {
         return write_pdf(&paper, &args, &stem);
@@ -1009,7 +1039,7 @@ fn report_skipped_modes(input: InputFormat, written: &[Mode], paths: &OutputPath
         .map(|file| file.display().to_string())
         .collect();
     if !left.is_empty() {
-        eprintln!("note: left from an earlier run, without the edits: {}", left.join(", "));
+        eprintln!("note: already in the folder, without the edits: {}", left.join(", "));
     }
 }
 
@@ -1309,9 +1339,7 @@ fn write_mode(
     }
     // The page is written as its pictures are drawn, to a temporary file
     // that takes the place of `file` once it is complete.
-    let mut partial = file.as_os_str().to_owned();
-    partial.push(".part");
-    let partial = PathBuf::from(partial);
+    let partial = partial_file(file);
     let created = std::fs::File::create(&partial).with_context(|| format!("writing {}", partial.display()))?;
     let mut out = CountingWriter {
         inner: std::io::BufWriter::new(created),

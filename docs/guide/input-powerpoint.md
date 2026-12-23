@@ -29,8 +29,8 @@ their fills and lines, pictures, text laid out in its frame (insets, anchoring, 
 vertical text), tables with their table style, charts and SmartArt. `hard`, `hard-95` and `medium`
 show those pages (a picture of each slide; its text as real HTML text; its text reflowed);
 `friendly` is the deck as a document, the form every other output takes. On a computer with no
-font at all, `hard`, `hard-95` and `medium` give the `friendly` page and `-o talk.pdf` stops with
-an error. Edited text
+font at all, a deck with text gives the `friendly` page in `hard`, `hard-95` and `medium`, and
+`-o talk.pdf` stops with an error. Edited text
 (`--content`) reaches the flowing outputs; `hard`, `hard-95` and `medium` are refused with it. A
 PDF made with `--content` is laid out as a document, not as slides. Details:
 [docs/POWERPOINT-INPUT.md](../POWERPOINT-INPUT.md).

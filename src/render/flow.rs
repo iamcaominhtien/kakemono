@@ -1,6 +1,7 @@
 //! Flowing HTML for a sequence of blocks, shared by the medium and friendly modes.
 
 use super::*;
+use crate::analysis::semantics::text::slug;
 use crate::model::*;
 use regex::Regex;
 use std::sync::LazyLock;
@@ -386,7 +387,28 @@ fn open_group(group: Group, blocks: &[&Block], block_idx: usize, out: &mut Strin
 /// final `.` or `:`), or was before its text was edited: its anchor, made
 /// from the original text, stays.
 pub(crate) fn is_abstract_heading(block: &Block) -> bool {
-    is_abstract_text(&block.spans) || block.anchor.as_deref() == Some("sec-abstract")
+    if is_abstract_text(&block.spans) {
+        return true;
+    }
+    let Some(anchor) = block.anchor.as_deref() else {
+        return false;
+    };
+    // "sec-abstract", or "sec-abstract-2" for a second one.
+    let abstract_anchor = anchor.strip_prefix("sec-abstract").is_some_and(|rest| {
+        rest.is_empty()
+            || rest
+                .strip_prefix('-')
+                .is_some_and(|number| !number.is_empty() && number.bytes().all(|byte| byte.is_ascii_digit()))
+    });
+    // A heading whose text still gives this anchor was not edited ("Abstract
+    // —" gives it too, and is no abstract heading). With or without the
+    // marks of its notes.
+    let whole: String = block.spans.iter().map(|span| span.text.as_str()).collect();
+    abstract_anchor
+        && [whole, plain(&block.spans)].iter().all(|text| {
+            let slug = slug(text);
+            slug != "abstract" && anchor != format!("sec-{slug}")
+        })
 }
 
 /// Whether the text of `spans` is the word "Abstract" (any case, with an

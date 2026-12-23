@@ -1407,6 +1407,30 @@ fn an_output_never_replaces_the_content_file() {
     }
 }
 
+/// A page is first written to `<name>.part`, which must not be a given file
+/// either.
+#[test]
+fn the_temporary_file_of_a_page_never_replaces_a_given_file() {
+    let dir = folder_with_documents("cli-overwrite-part");
+    export_json(&dir, "sample.docx", "o.html.part.json");
+    std::fs::rename(dir.join("o.html.part.json"), dir.join("o.html.part")).unwrap();
+    let args = ["convert", "sample.docx", "--content", "o.html.part", "-o", "o.html"];
+    assert_refuses_to_overwrite(&dir, &args, "o.html.part", "the --content file");
+    let page = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/html/sample.html");
+    std::fs::copy(page, dir.join("page.html.part")).unwrap();
+    let args = ["convert", "page.html.part", "-o", "page.html"];
+    assert_refuses_to_overwrite(&dir, &args, "page.html.part", "the input file");
+}
+
+#[test]
+fn render_svg_never_replaces_its_input() {
+    let dir = scratch("cli-render-svg-input");
+    let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>"#;
+    std::fs::write(dir.join("a.svg"), svg).unwrap();
+    let args = ["render-svg", "a.svg", "-o", "a.svg"];
+    assert_refuses_to_overwrite(&dir, &args, "a.svg", "the input file");
+}
+
 #[test]
 fn an_output_beside_the_given_files_is_written() {
     let dir = folder_with_documents("cli-overwrite-neighbours");
@@ -1538,6 +1562,76 @@ fn a_translated_abstract_heading_gets_no_second_label() {
     }
 }
 
+/// A heading that only looks like "Abstract" to its anchor is not taken for
+/// one when its text was not edited.
+#[test]
+fn an_unedited_heading_with_the_anchor_of_abstract_stays_a_heading() {
+    let dir = scratch("cli-abstract-dash");
+    for heading in ["Abstract \u{2014}", "[Abstract]", "Abstract?"] {
+        let page = PAGE_WITH_ABSTRACT.replace("<h2>Abstract</h2>", &format!("<h2>{heading}</h2>"));
+        std::fs::write(dir.join("page.html"), page).unwrap();
+        let out = kakemono_in(&dir, &["convert", "page.html", "-o", "x.html"]);
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        let html = std::fs::read_to_string(dir.join("x.html")).unwrap();
+        assert!(!html.contains("class=\"abstract-heading\""), "{heading}");
+    }
+}
+
+/// Two abstracts, one of them translated: the other keeps its name, and a
+/// translated second one gets no label.
+#[test]
+fn each_of_two_abstracts_keeps_its_own_name() {
+    let dir = scratch("cli-abstract-two");
+    let second = "<h2>Abstract</h2><p>Nous avons mesuré les marées dans trois ports pendant une année entière, \
+                  puis comparé ces mesures aux tables des marins.</p><h2>Introduction</h2>";
+    let page = PAGE_WITH_ABSTRACT.replace("<h2>Introduction</h2>", second);
+    std::fs::write(dir.join("page.html"), page).unwrap();
+    export_json(&dir, "page.html", "content.json");
+    let json = std::fs::read_to_string(dir.join("content.json")).unwrap();
+    for names in [["Tóm tắt", "Abstract"], ["Tóm tắt", "Résumé"]] {
+        let mut content: serde_json::Value = serde_json::from_str(&json).unwrap();
+        let headings = content["blocks"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .filter(|block| block["text"] == "Abstract");
+        let mut found = 0;
+        for (heading, name) in headings.zip(names) {
+            heading["text"] = name.into();
+            found += 1;
+        }
+        assert_eq!(found, 2, "the page has two Abstract headings");
+        std::fs::write(dir.join("edited.json"), content.to_string()).unwrap();
+        for name in ["x.tex", "x.md", "x.html"] {
+            let out = kakemono_in(&dir, &["convert", "page.html", "--content", "edited.json", "-o", name]);
+            assert!(out.status.success(), "{name}: {}", String::from_utf8_lossy(&out.stderr));
+        }
+        let latex = std::fs::read_to_string(dir.join("x.tex")).unwrap();
+        let named: Vec<&str> = latex
+            .lines()
+            .filter_map(|line| line.strip_prefix("\\renewcommand{\\abstractname}{"))
+            .collect();
+        assert_eq!(named, names.map(|name| format!("{name}}}")), "{latex}");
+        if names[1] == "Résumé" {
+            let md = std::fs::read_to_string(dir.join("x.md")).unwrap();
+            assert!(!md.contains("Abstract"), "{md}");
+            let html = std::fs::read_to_string(dir.join("x.html")).unwrap();
+            assert!(!html.contains(">Abstract<"));
+        }
+    }
+}
+
+#[test]
+fn a_pdf_made_into_a_pdf_says_so() {
+    let dir = scratch("cli-pdf-again");
+    std::fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join(LIGO), dir.join("paper.pdf")).unwrap();
+    let before = files_of(&dir);
+    let out = kakemono_in(&dir, &["convert", "paper.pdf", "-f", "pdf"]);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(!out.status.success() && stderr.contains("already a PDF"), "{stderr}");
+    assert_eq!(files_of(&dir), before);
+}
+
 #[test]
 fn content_of_another_file_says_what_to_do() {
     let dir = folder_with_documents("cli-content-other-file");
@@ -1582,7 +1676,7 @@ fn a_pdf_of_an_edited_workbook_or_deck_says_how_it_is_laid_out() {
 fn all_modes_with_content_name_the_pages_left_from_an_earlier_run() {
     let dir = folder_with_documents("cli-content-left");
     export_json(&dir, "sample.docx", "content.json");
-    let note = "note: left from an earlier run, without the edits: ";
+    let note = "note: already in the folder, without the edits: ";
     let args = [
         "convert",
         "sample.docx",
