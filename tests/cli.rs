@@ -1437,8 +1437,18 @@ fn a_path_through_a_linked_folder_never_replaces_the_input() {
     let error = format!("error: {output} is the input file: give -o another name or folder\n");
     assert!(stderr.ends_with(&error), "{stderr}");
     let kept = std::fs::read(dir.join("real/sample.docx")).unwrap();
-    assert_eq!(kept, std::fs::read(sample).unwrap());
+    assert_eq!(kept, std::fs::read(&sample).unwrap());
     assert!(!dir.join("real/deep/new").exists());
+
+    // The output is a link to the input, broken until its folder is made.
+    std::os::unix::fs::symlink("new/../../real/sample.docx", dir.join("work/again.docx")).unwrap();
+    let output = "new/../again.docx";
+    let args = ["convert", "../real/sample.docx", "-f", "docx", "-o", output];
+    let out = kakemono_in(&dir.join("work"), &args);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(1), "{stderr}");
+    let kept = std::fs::read(dir.join("real/sample.docx")).unwrap();
+    assert_eq!(kept, std::fs::read(&sample).unwrap());
 }
 
 /// A page is first written to `<name>.part`, which must not be a given file

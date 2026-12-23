@@ -786,22 +786,35 @@ fn replaces(output: &Path, file: &Path) -> bool {
     }
     // Not there yet, but making its folders may lead back to `file`
     // (`new/../paper.docx`).
-    let mut resolved = PathBuf::new();
-    for part in std::path::absolute(output).unwrap_or_default().components() {
+    let mut links = 40;
+    let path = std::path::absolute(output).unwrap_or_default();
+    same_file(&path_once_made(&path, &mut links), file)
+}
+
+/// The file `path` will name once its missing folders are made: links are
+/// followed, also those broken until then, and `..` after a link to a folder
+/// is the parent of its target. `links` bounds how many are followed.
+fn path_once_made(path: &Path, links: &mut u32) -> PathBuf {
+    let mut made = PathBuf::new();
+    for part in path.components() {
         match part {
             Component::ParentDir => {
-                // `..` after a link to a folder is the parent of its target.
-                // A folder still to be made is no link: its text will do.
-                if let Ok(real) = std::fs::canonicalize(&resolved) {
-                    resolved = real;
-                }
-                resolved.pop();
+                made.pop();
             }
             Component::CurDir => {}
-            part => resolved.push(part),
+            part => {
+                made.push(part);
+                if let Ok(target) = std::fs::read_link(&made)
+                    && *links > 0
+                {
+                    *links -= 1;
+                    made.pop();
+                    made = path_once_made(&made.join(target), links);
+                }
+            }
         }
     }
-    same_file(&resolved, file)
+    made
 }
 
 /// Whether the paths `one` and `other` name the same existing file.
