@@ -790,6 +790,11 @@ fn replaces(output: &Path, file: &Path) -> bool {
     for part in std::path::absolute(output).unwrap_or_default().components() {
         match part {
             Component::ParentDir => {
+                // `..` after a link to a folder is the parent of its target.
+                // A folder still to be made is no link: its text will do.
+                if let Ok(real) = std::fs::canonicalize(&resolved) {
+                    resolved = real;
+                }
                 resolved.pop();
             }
             Component::CurDir => {}

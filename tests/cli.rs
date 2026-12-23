@@ -1418,6 +1418,29 @@ fn an_output_never_replaces_the_content_file() {
     }
 }
 
+/// `..` after a symbolic link to a folder is the parent of the folder it
+/// points to, also when a folder before it is still to be made.
+#[cfg(unix)]
+#[test]
+fn a_path_through_a_linked_folder_never_replaces_the_input() {
+    let dir = scratch("cli-overwrite-linked-folder");
+    std::fs::create_dir_all(dir.join("real/deep")).unwrap();
+    std::fs::create_dir_all(dir.join("work")).unwrap();
+    std::os::unix::fs::symlink("../real/deep", dir.join("work/link")).unwrap();
+    let sample = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/word/sample.docx");
+    std::fs::copy(&sample, dir.join("real/sample.docx")).unwrap();
+    let output = "link/new/../../sample.docx";
+    let args = ["convert", "../real/sample.docx", "-f", "docx", "-o", output];
+    let out = kakemono_in(&dir.join("work"), &args);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(1), "{stderr}");
+    let error = format!("error: {output} is the input file: give -o another name or folder\n");
+    assert!(stderr.ends_with(&error), "{stderr}");
+    let kept = std::fs::read(dir.join("real/sample.docx")).unwrap();
+    assert_eq!(kept, std::fs::read(sample).unwrap());
+    assert!(!dir.join("real/deep/new").exists());
+}
+
 /// A page is first written to `<name>.part`, which must not be a given file
 /// either.
 #[test]
