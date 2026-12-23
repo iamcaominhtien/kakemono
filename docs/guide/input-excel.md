@@ -34,11 +34,15 @@ are anchored. `friendly` is the workbook as a document, the form every other out
 `-o sales.pdf` prints it as Excel prints it, without TeX: each sheet's print area (or the cells it
 uses) cut into pages by its print settings (paper, orientation, margins, scale or fit to pages,
 manual breaks, rows repeated at the top), with the look of every cell and its charts, pictures and
-shapes where they are anchored, the text kept as text. With `--content`, the PDF is instead the edited text laid out as a plain
-document. `--pdf-style document` lays it out as a
+shapes where they are anchored, the text kept as text. `--pdf-style document` lays it out as a
 document instead: each sheet after its heading,
 tables with rules and their cells wrapped in their columns, a long table broken between rows with
 its header rows repeated on each page, a wide one set smaller, then on landscape pages, then in
 groups of columns (no column is ever cut off), charts drawn as vector, CJK text in CJK fonts; on A4
 unless the workbook's print settings name another paper. Details:
 [docs/EXCEL-INPUT.md](../EXCEL-INPUT.md).
+
+
+Text edited with `--content` shows in `friendly` and the other outputs; `hard`, `hard-95` and
+`medium` are refused with it. A PDF made with `--content` is the edited text laid out as a plain
+document, whatever `--pdf-style` says.

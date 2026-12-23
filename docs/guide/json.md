@@ -83,7 +83,7 @@ kakemono convert paper.pdf --content paper.vi.json -o paper.vi.docx   # or .md, 
 A Word document, a workbook, a presentation, an EPUB book or a web page is edited the same way.
 An HTML mode that draws the file's own layout cannot show the edits and is refused: `hard` for a
 PDF, and every mode but `friendly` for Word, Excel and PowerPoint input (`--all` leaves those
-modes out). EPUB books and web pages are always `friendly`.
+modes out). For EPUB books and web pages every mode gives the `friendly` page, so none is refused.
 
 The input provides the pictures and formulas (and, for a PDF, the page layout), the JSON the text.
 A PDF made with `--content` (`-o x.pdf`) from Word, Excel or PowerPoint input is laid out as a
@@ -92,7 +92,7 @@ edited is the `text` of blocks and table cells and the `rows` of author groups; 
 are wherever their `<m>` tag is put, whatever is written inside it. The rest is read-only. Blocks
 left out of the file, or left unchanged, keep their text, so an unedited file changes nothing.
 Extra fields are ignored, so a file can keep the original next to the edited text. The file must
-come from the same PDF (its `sha256`) and the same analysis options (`--tables`). A block whose
+come from the same input (its `sha256`) and the same analysis options (`--tables`). A block whose
 markup cannot be read (an unknown tag) keeps its text, with a warning.
 
 Added notes (`<note>`) are printed as they are written and numbered in reading order: in
