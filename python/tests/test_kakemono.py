@@ -416,3 +416,10 @@ def test_powerpoint_deck_converts_to_markdown_and_slides():
     pdf = document.to_pdf()
     assert pdf.startswith(b"%PDF")
     assert kakemono.Document(pdf).page_count == 10
+
+
+@pytest.mark.parametrize("mode", ["hard", "hard-95", "medium"])
+def test_edited_word_content_is_not_dropped_in_a_layout_mode(mode):
+    content = kakemono.to_json(WORD_SAMPLE)
+    with pytest.raises(ValueError, match="use 'friendly'"):
+        kakemono.convert(WORD_SAMPLE, mode, content=content)

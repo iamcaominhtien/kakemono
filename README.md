@@ -76,7 +76,7 @@ kakemono convert paper.pdf -o paper.json
 kakemono convert paper.pdf --content paper.edited.json -o paper.edited.md
 ```
 
-This JSON is distinct from the full analysis written by `--json`. Edited text is supported in PDF-derived outputs except `hard`; for Word and PowerPoint input it does not reach page-layout outputs (PDF, `hard`, `hard-95` or `medium`). See the [editable JSON guide](docs/guide/json.md) for its schema and editing rules.
+This JSON is distinct from the full analysis written by `--json`. Every output format can show the edited text, but not every HTML mode: with `--content`, `hard` is refused for PDF input, and every mode but `friendly` for Word, Excel and PowerPoint input. A PDF made from those three with `--content` (`-o x.pdf`) is laid out as a plain document, not with the file's own layout. See the [editable JSON guide](docs/guide/json.md) for its schema and editing rules.
 
 ## Libraries
 

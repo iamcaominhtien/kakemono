@@ -1057,6 +1057,199 @@ fn word_pdf_shows_the_edited_text() {
     assert!(String::from_utf8_lossy(&lines.stdout).contains("An edited heading"));
 }
 
+/// The mark that [`edited_content`] puts before the text it edits; its ASCII
+/// start is what a test looks for in a PDF, whatever the fonts installed.
+const EDIT_MARK: &str = "Edited: Đã sửa 漢字";
+
+/// Writes the content of `sample` with [`EDIT_MARK`] before the text of its
+/// titles, headings and paragraphs, and returns the path of that file.
+fn edited_content(dir: &Path, sample: &str) -> String {
+    let json = dir.join("content.json");
+    let out = kakemono(&["convert", sample, "-o", json.to_str().unwrap()]);
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let mut content: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&json).unwrap()).unwrap();
+    for block in content["blocks"].as_array_mut().unwrap() {
+        if matches!(block["type"].as_str(), Some("title" | "heading" | "paragraph"))
+            && let Some(text) = block["text"].as_str()
+        {
+            block["text"] = format!("{EDIT_MARK} {text}").into();
+        }
+    }
+    let edited = dir.join("content.edited.json");
+    std::fs::write(&edited, serde_json::to_string(&content).unwrap()).unwrap();
+    edited.to_str().unwrap().to_string()
+}
+
+/// Whether the text file at `path` holds [`EDIT_MARK`].
+fn shows_the_edits(path: &Path) -> bool {
+    std::fs::read_to_string(path).unwrap().contains(EDIT_MARK)
+}
+
+/// A Word document, a workbook and a presentation show their own layout in
+/// every HTML mode but friendly: `--content` is refused there, and `--all`
+/// leaves those modes out.
+#[test]
+fn content_is_refused_where_a_layout_would_drop_it() {
+    for (format, sample) in [
+        ("docx", "tests/data/word/sample.docx"),
+        ("doc", "tests/data/word/sample.doc"),
+        ("xlsx", "tests/data/excel/sample.xlsx"),
+        ("pptx", "tests/data/powerpoint/sample.pptx"),
+    ] {
+        let dir = scratch(&format!("cli-content-{format}"));
+        let edited = edited_content(&dir, sample);
+        let html = dir.join("page.html");
+        std::fs::write(&html, "an earlier page").unwrap();
+        for mode in ["medium", "hard-95", "hard"] {
+            let out = kakemono(&[
+                "convert",
+                sample,
+                "--content",
+                &edited,
+                "-m",
+                mode,
+                "-o",
+                html.to_str().unwrap(),
+            ]);
+            assert_eq!(out.status.code(), Some(1), "{format} {mode}");
+            assert_eq!(
+                String::from_utf8_lossy(&out.stderr),
+                format!(
+                    "error: the {mode} mode of a {format} document shows its own layout: \
+                     it cannot show edited text from --content; use -m friendly\n"
+                )
+            );
+            assert_eq!(std::fs::read_to_string(&html).unwrap(), "an earlier page");
+        }
+        let out = kakemono(&["convert", sample, "--content", &edited, "-o", html.to_str().unwrap()]);
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        assert!(shows_the_edits(&html), "{format} friendly");
+
+        let all = dir.join("all");
+        let out = kakemono(&[
+            "convert",
+            sample,
+            "--content",
+            &edited,
+            "--all",
+            "-o",
+            all.to_str().unwrap(),
+        ]);
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        let note = format!(
+            "hard, hard-95 and medium modes skipped: for a {format} document they show the file's own layout, \
+             not the edited text from --content"
+        );
+        assert!(String::from_utf8_lossy(&out.stderr).contains(&note), "{format}");
+        let pages: Vec<PathBuf> = std::fs::read_dir(&all)
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| path.extension().is_some_and(|ext| ext == "html"))
+            .collect();
+        assert_eq!(pages, [all.join("sample.friendly.html")], "{format}");
+        assert!(shows_the_edits(&pages[0]), "{format} --all");
+    }
+}
+
+/// An EPUB book and a web page are always friendly: every mode shows the
+/// edits of `--content`, and `--all` writes the four of them.
+#[test]
+fn content_reaches_every_mode_of_a_book_and_a_web_page() {
+    for (format, sample) in [
+        ("epub", "tests/data/epub/sample.epub"),
+        ("html", "tests/data/html/sample.html"),
+    ] {
+        let dir = scratch(&format!("cli-content-{format}"));
+        let edited = edited_content(&dir, sample);
+        let all = dir.join("all");
+        let out = kakemono(&[
+            "convert",
+            sample,
+            "--content",
+            &edited,
+            "--all",
+            "-o",
+            all.to_str().unwrap(),
+        ]);
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        assert!(!String::from_utf8_lossy(&out.stderr).contains("skipped"), "{format}");
+        for mode in ["hard", "hard-95", "medium", "friendly"] {
+            assert!(
+                shows_the_edits(&all.join(format!("sample.{mode}.html"))),
+                "{format} {mode}"
+            );
+            let html = dir.join(format!("{mode}.html"));
+            let out = kakemono(&[
+                "convert",
+                sample,
+                "--content",
+                &edited,
+                "-m",
+                mode,
+                "-o",
+                html.to_str().unwrap(),
+            ]);
+            assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+            assert!(shows_the_edits(&html), "{format} -m {mode}");
+        }
+    }
+}
+
+/// `--mode` says nothing about a Word or PDF output, so it does not make
+/// `--content` refused there; Markdown shows the edits in `medium` too.
+#[test]
+fn mode_does_not_refuse_content_for_other_outputs() {
+    let dir = scratch("cli-content-outputs");
+    let sample = "tests/data/word/sample.docx";
+    let edited = edited_content(&dir, sample);
+    for (mode, name) in [("hard-95", "page.pdf"), ("hard", "page.docx"), ("medium", "page.md")] {
+        let file = dir.join(name);
+        let out = kakemono(&[
+            "convert",
+            sample,
+            "--content",
+            &edited,
+            "-m",
+            mode,
+            "-o",
+            file.to_str().unwrap(),
+        ]);
+        assert!(out.status.success(), "{name}: {}", String::from_utf8_lossy(&out.stderr));
+    }
+    assert!(shows_the_edits(&dir.join("page.md")));
+    let parts = zip_parts(&std::fs::read(dir.join("page.docx")).unwrap());
+    let (_, body) = parts.iter().find(|(name, _)| name == "word/document.xml").unwrap();
+    assert!(String::from_utf8_lossy(body).contains(EDIT_MARK));
+    let lines = kakemono(&["lines", dir.join("page.pdf").to_str().unwrap()]);
+    assert!(String::from_utf8_lossy(&lines.stdout).contains("Edited:"));
+}
+
+/// With `--all`, a PDF leaves out the hard mode only.
+#[test]
+fn all_modes_of_a_pdf_leave_out_hard_with_content() {
+    let dir = scratch("cli-content-pdf-all");
+    let edited = edited_content(&dir, LIGO);
+    let all = dir.join("all");
+    let out = kakemono(&[
+        "convert",
+        LIGO,
+        "--content",
+        &edited,
+        "--all",
+        "-o",
+        all.to_str().unwrap(),
+    ]);
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        String::from_utf8_lossy(&out.stderr).contains("hard mode skipped: it cannot show edited text from --content")
+    );
+    for mode in ["hard-95", "medium", "friendly"] {
+        let page = all.join(format!("1602.03837v1.{mode}.html"));
+        assert!(shows_the_edits(&page), "{mode}");
+    }
+    assert!(!all.join("1602.03837v1.hard.html").exists());
+}
+
 #[test]
 fn a_saved_page_is_read_at_its_address() {
     let dir = scratch("cli-base-url");

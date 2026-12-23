@@ -80,12 +80,19 @@ kakemono convert paper.pdf --content paper.vi.json -m hard-95 -o paper.vi.html
 kakemono convert paper.pdf --content paper.vi.json -o paper.vi.docx   # or .md, .tex, .epub, friendly, medium
 ```
 
-The PDF provides the frame (pictures, formulas, page layout), the JSON the text. What can be edited
-is the `text` of blocks and table cells and the `rows` of author groups; formulas stay what they
+A Word document, a workbook, a presentation, an EPUB book or a web page is edited the same way.
+An HTML mode that draws the file's own layout cannot show the edits and is refused: `hard` for a
+PDF, and every mode but `friendly` for Word, Excel and PowerPoint input (`--all` leaves those
+modes out). For EPUB books and web pages every mode gives the `friendly` page, so none is refused.
+
+The input provides the pictures and formulas (and, for a PDF, the page layout), the JSON the text.
+A PDF made with `--content` (`-o x.pdf`) from Word, Excel or PowerPoint input is laid out as a
+plain document, not with the file's own layout. What can be
+edited is the `text` of blocks and table cells and the `rows` of author groups; formulas stay what they
 are wherever their `<m>` tag is put, whatever is written inside it. The rest is read-only. Blocks
 left out of the file, or left unchanged, keep their text, so an unedited file changes nothing.
 Extra fields are ignored, so a file can keep the original next to the edited text. The file must
-come from the same PDF (its `sha256`) and the same analysis options (`--tables`). A block whose
+come from the same input (its `sha256`) and the same analysis options (`--tables`). A block whose
 markup cannot be read (an unknown tag) keeps its text, with a warning.
 
 Added notes (`<note>`) are printed as they are written and numbered in reading order: in
@@ -123,7 +130,7 @@ its picture (except for the shape, where the new picture is still used). A JSON 
 `Paper::apply_content_in(&mut analysis, &json, folder)` reads relative paths from the JSON's folder;
 `Paper::apply_content`, which has no folder, takes only data URIs and absolute paths.
 
-In `hard-95` an edited block flows inside the box of its lines, its type made smaller when the new
+For PDF input, in `hard-95` an edited block flows inside the box of its lines, its type made smaller when the new
 text is longer (down to 62%), and a paragraph that runs over columns or pages runs over them
 again. The `hard` mode shows the pages themselves and cannot show edited text. In LaTeX output,
 pdfLaTeX prints Vietnamese (with `vntex`); for scripts its fonts lack (Chinese, say), use XeLaTeX

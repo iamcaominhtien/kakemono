@@ -59,6 +59,20 @@ impl InputFormat {
     pub fn has_pages(self) -> bool {
         self == InputFormat::Pdf
     }
+
+    /// Whether the HTML of this format in `mode` shows the text of applied
+    /// content ([`Paper::apply_content`]). A mode that draws the file's own
+    /// layout does not: the pages of a PDF in hard mode, and a Word
+    /// document, a workbook or a presentation in every mode but friendly.
+    /// An EPUB book and a web page have no layout: every mode is friendly.
+    #[doc(hidden)]
+    pub fn shows_edits(self, mode: Mode) -> bool {
+        match self {
+            InputFormat::Pdf => mode != Mode::Hard,
+            InputFormat::Docx | InputFormat::Doc | InputFormat::Xlsx | InputFormat::Pptx => mode == Mode::Friendly,
+            InputFormat::Epub | InputFormat::Html => true,
+        }
+    }
 }
 
 /// What a [`Paper`] holds.

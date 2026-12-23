@@ -92,7 +92,7 @@ contents, MathML formulas and the pictures inside.
 in reading order, each with its `type`, `section`, `layout` and `text`, a string whose tags
 (`<i>`, `<b>`, `<a href>`, ...) keep the styles and links and where `<m id="n">` stands for a
 formula. Every conversion function takes `content`: an edited copy of that JSON for the same
-PDF (the dict, its text or a path to it), whose text the output then shows. Translating a paper
+input (the dict, its text or a path to it), whose text the output then shows. Translating a paper
 is editing the `text` fields:
 
 ```python
@@ -118,7 +118,8 @@ print(refs[0]["title"], refs[0]["year"])
 ```
 
 Blocks left unchanged keep their text; a block whose edited text cannot be read (an unknown tag)
-keeps its own, with a `UserWarning`. The `hard` mode cannot show edited text. A figure's
+keeps its own, with a `UserWarning`. The `hard` mode of a PDF cannot show edited text; other inputs have only the `friendly`
+HTML mode. A figure's
 `replace_image` that is a relative path is read from the folder of the edited JSON file (from the
 current folder when `content` is a dict or text).
 
