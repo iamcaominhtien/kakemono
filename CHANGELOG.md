@@ -17,8 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Those modes are now refused with `--content`; use `-m friendly`. A command that ran one of them now exits with status 1.
 - `--all --content` writes only `friendly` for these inputs and says which modes it skipped. Pages left in the folder by an earlier run are not removed.
 - For EPUB books and web pages, which are always friendly, `-m hard --content` is now accepted, and `--all --content` writes all four modes.
+- This also refuses a case that showed the edits: with no font installed, `medium` and `hard-95` of a Word document fell back to the `friendly` page. `-m friendly` gives that page.
 - PDF input is unchanged.
-- In Python, an edited Word document in `hard` mode is no longer told that `hard-95` can show the edits: that mode is refused too.
+- In Python, an edited document other than a PDF in `hard` mode is no longer told that `hard-95` can show the edits: that mode is refused too.
 
 ## [0.24.4](https://github.com/iamcaominhtien/kakemono/compare/v0.24.3...v0.24.4) - 2026-12-03
 
