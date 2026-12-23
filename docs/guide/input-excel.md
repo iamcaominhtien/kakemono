@@ -42,7 +42,6 @@ groups of columns (no column is ever cut off), charts drawn as vector, CJK text 
 unless the workbook's print settings name another paper. Details:
 [docs/EXCEL-INPUT.md](../EXCEL-INPUT.md).
 
-
 Text edited with `--content` shows in `friendly` and the other outputs; `hard`, `hard-95` and
 `medium` are refused with it. A PDF made with `--content` is the edited text laid out as a plain
 document, whatever `--pdf-style` says.
