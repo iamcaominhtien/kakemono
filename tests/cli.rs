@@ -1405,6 +1405,17 @@ fn an_output_never_replaces_the_content_file() {
     ] {
         assert_refuses_to_overwrite(&dir, args, "sample.json", content);
     }
+    // Another name for -o would not move the file of --json: that is said.
+    let note = "note: --json writes sample.json whatever -o is named: give another folder, or leave out --json";
+    for (args, noted) in [
+        (&["--json", "-o", "page.html"][..], true),
+        (&["-o", "sample.json"], false),
+    ] {
+        let given = ["convert", "sample.docx", "--content", "sample.json"];
+        let out = kakemono_in(&dir, &[&given[..], args].concat());
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(stderr.contains(note), noted, "{args:?}: {stderr}");
+    }
 }
 
 /// A page is first written to `<name>.part`, which must not be a given file

@@ -731,9 +731,14 @@ fn planned_outputs(args: &ConvertArgs, format: FormatArg, input: InputFormat, st
         vec![paths.single_file(stem, format.extension())]
     };
     if args.json && format != FormatArg::Pdf {
-        files.push(paths.dir.join(format!("{stem}.json")));
+        files.push(json_file(&paths, stem));
     }
     files
+}
+
+/// The JSON file `--json` writes beside the output.
+fn json_file(paths: &OutputPaths, stem: &str) -> PathBuf {
+    paths.dir.join(format!("{stem}.json"))
 }
 
 /// The temporary file a page is written to before it takes the place of
@@ -755,9 +760,17 @@ fn check_outputs(args: &ConvertArgs, format: FormatArg, input: InputFormat, stem
         (source, "the input file"),
         (args.content.as_deref(), "the --content file"),
     ];
+    let json = json_file(&OutputPaths::new(args.output.as_ref(), args.all), stem);
     for output in planned_outputs(args, format, input, stem) {
         for (file, what) in given {
             if file.is_some_and(|file| replaces(&output, file)) {
+                if args.json && output == json {
+                    // Another name for -o would not move it.
+                    eprintln!(
+                        "note: --json writes {} whatever -o is named: give another folder, or leave out --json",
+                        output.display()
+                    );
+                }
                 bail!("{} is {what}: give -o another name or folder", output.display());
             }
         }
@@ -924,7 +937,7 @@ fn convert(args: ConvertArgs) -> Result<()> {
     }
 
     if args.json {
-        let file = paths.dir.join(format!("{stem}.json"));
+        let file = json_file(&paths, &stem);
         let json = serde_json::to_vec_pretty(&analysis.doc)?;
         write_file(&file, &json)?;
         eprintln!("json     -> {}", file.display());
