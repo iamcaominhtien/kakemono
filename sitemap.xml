@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://iamcaominhtien.github.io/kakemono/</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/install.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/usage.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/input-word.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/WORD-INPUT.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/input-excel.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/EXCEL-INPUT.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/input-powerpoint.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/POWERPOINT-INPUT.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/input-epub.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/input-web.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/output-word.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/output-markdown.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/output-latex.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/output-typst.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/output-epub.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/footnotes.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/json.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/chunks.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/analysis-json.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/library.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/BINDINGS.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/LANGUAGE-BINDINGS.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/limitations.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/performance.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/IMPROVEMENTS.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/ARCHITECTURE.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/guide/testing.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/CONTRIBUTING.html</loc></url>
+  <url><loc>https://iamcaominhtien.github.io/kakemono/CHANGELOG.html</loc></url>
+</urlset>
