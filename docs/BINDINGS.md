@@ -128,6 +128,18 @@ writes their SHA-256 into the `kakemono` JAR (`natives.properties`), and the Jav
 the one it needs (`bindings/jvm/README.md`, "Native library"). The upload to Central also leaves
 out the SHA-256 and SHA-512 checksum files, which count against the limits.
 
+A platform that fails to build does not stop the release of the others. The GitHub release
+gets the JARs that were built, and npm gets the platform packages that were built, but
+`@kakemono/node` keeps its `latest` tag on the last complete version until all 8 are there.
+Until then the new version is installed only by its number (`@kakemono/node@x.y.z`, which Yarn
+refuses while a platform is missing). NuGet and Maven Central wait for all 8 platforms, since
+each is one package to which nothing can be added later.
+
+If the failure was temporary (no runner, a network error), open the failed `Bindings` run and
+choose "Re-run failed jobs"; a platform whose code does not build needs a new version. A
+lockfile made while a platform was missing keeps leaving it out: delete it and `node_modules`,
+then install again.
+
 A version already published is skipped, so the workflow can be run again by hand. On Maven
 Central the upload is validated, then waits to be published by hand on central.sonatype.com,
 unless the repository variable `BINDINGS_MAVEN_AUTO_PUBLISH` is `true`. Run the first release with

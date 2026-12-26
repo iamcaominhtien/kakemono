@@ -2,12 +2,15 @@ name: Python
 
 # The Python package (python/): built and tested on every pull request, and
 # published to PyPI after each release.
-#  - `plan` decides what to build. After the Release workflow (or when started by
-#    hand), it builds the newest release tag if PyPI does not have that version yet,
-#    and publishes it; otherwise it only builds and tests.
+#  - `plan` decides what to build. After the Release workflow (for the commit it
+#    released) or when started by hand (for main), it builds that version's tag if
+#    PyPI does not have all of its files yet, and publishes it; otherwise it only
+#    builds and tests.
 #  - `test` runs the Python tests; `wheels` and `sdist` build the packages.
 #  - `publish` uploads them to PyPI with a trusted publisher (no token): PyPI trusts
-#    this workflow file (`python.yml`) running in the `pypi` environment.
+#    this workflow file (`python.yml`) running in the `pypi` environment. A wheel
+#    that fails to build does not hold the others back: run the failed jobs again
+#    to add it to the version.
 # Tags pushed by the Release workflow do not start other workflows, hence the
 # `workflow_run` trigger.
 on:
@@ -31,7 +34,11 @@ env:
 jobs:
   plan:
     name: Plan
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # A Release run with one failed binary has still tagged the version: publish it
+    # all the same (without a tag, nothing is published).
+    if: >-
+      github.event_name != 'workflow_run' ||
+      contains(fromJSON('["success", "failure", "timed_out"]'), github.event.workflow_run.conclusion)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -44,7 +51,8 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          ref: ${{ (github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch') && 'main' || '' }}
+          # After a release, the commit it released (main may have moved on since).
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || (github.event_name == 'workflow_dispatch' && 'main' || '') }}
           fetch-depth: 0
           persist-credentials: false
       - id: plan
@@ -58,7 +66,9 @@ jobs:
             tag="v$version"
             if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
               ref="$tag"
-              if curl -sf -o /dev/null "https://pypi.org/pypi/kakemono/$version/json"; then
+              # 6 files: the 5 wheels of the `wheels` matrix and the source package.
+              files=$(curl -sf "https://pypi.org/pypi/kakemono/$version/json" | jq '.urls | length') || files=0
+              if [ "${files:-0}" -ge 6 ]; then
                 echo "kakemono $version is already on PyPI"
               else
                 publish=true
@@ -131,6 +141,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # The `plan` job counts these: change its number of files with this list.
         include:
           - { name: linux-x86_64, os: ubuntu-latest, target: x86_64, native: true, manylinux: auto }
           # The manylinux2014 cross compiler is too old for ring's ARM assembly.
@@ -204,7 +215,8 @@ jobs:
   publish:
     name: Publish to PyPI
     needs: [plan, test, wheels, sdist]
-    if: needs.plan.outputs.publish == 'true'
+    # The tests gate the release; a failed wheel or source package does not.
+    if: ${{ !cancelled() && needs.plan.outputs.publish == 'true' && needs.test.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -218,4 +230,10 @@ jobs:
           pattern: wheels-*
           merge-multiple: true
           path: dist
+      - name: At least one wheel
+        run: ls dist/*.whl
       - uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
+        with:
+          # A later run completes a version: a rebuilt wheel is not byte-identical,
+          # and PyPI refuses a second file of the same name.
+          skip-existing: true
