@@ -6,8 +6,8 @@ name: Release
 # CONTRIBUTING.md). A docs, ci, test, style or chore PR keeps the last version
 # instead, which already has its tag: nothing is released. On every push to main:
 #  - `release` tags the pushed commit `vX.Y.Z` when that version has no tag yet,
-#    and creates the GitHub release with its CHANGELOG.md entry as notes;
-#    nothing is committed to main;
+#    and creates the GitHub release with its CHANGELOG.md entry as notes when it
+#    has none yet; nothing is committed to main;
 #  - `binaries` then attaches prebuilt binaries to the release;
 #  - `crate` publishes the new version on crates.io (secret CARGO_REGISTRY_TOKEN).
 # The Python package is published by the Python workflow once this one is done.
@@ -48,14 +48,17 @@ jobs:
         run: |
           version=$(python3 scripts/release.py version)
           tag="v$version"
-          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+          if gh release view "$tag" >/dev/null 2>&1; then
             echo "$tag is released already: nothing to do"
             echo "created=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           python3 scripts/release.py notes "$version" > "$RUNNER_TEMP/notes.md"
-          git tag "$tag" "$GITHUB_SHA"
-          git push origin "$tag"
+          # An earlier run may have pushed the tag and failed before the release.
+          if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            git tag "$tag" "$GITHUB_SHA"
+            git push origin "$tag"
+          fi
           gh release create "$tag" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "created=true" >> "$GITHUB_OUTPUT"
