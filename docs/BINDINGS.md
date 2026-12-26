@@ -128,6 +128,11 @@ writes their SHA-256 into the `kakemono` JAR (`natives.properties`), and the Jav
 the one it needs (`bindings/jvm/README.md`, "Native library"). The upload to Central also leaves
 out the SHA-256 and SHA-512 checksum files, which count against the limits.
 
+A platform that fails to build does not stop the release of the others: npm and the GitHub
+release get what was built, and running the failed jobs again adds the rest. Until then, a new
+install of `@kakemono/node` on the missing platform finds no library. NuGet and Maven Central
+wait for all 8 platforms, since each is one package to which nothing can be added later.
+
 A version already published is skipped, so the workflow can be run again by hand. On Maven
 Central the upload is validated, then waits to be published by hand on central.sonatype.com,
 unless the repository variable `BINDINGS_MAVEN_AUTO_PUBLISH` is `true`. Run the first release with

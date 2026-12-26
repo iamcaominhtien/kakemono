@@ -12,6 +12,9 @@ name: Bindings
 #    Central's monthly publishing limits) and NuGet (trusted publishing: no secret, a policy on
 #    nuget.org for this workflow file). A package already
 #    published at that version is skipped.
+#  - A platform that fails to build does not hold the others back on npm or the GitHub
+#    release: run the failed jobs again to add it. NuGet and Maven Central wait for all
+#    8 platforms: each is one package, to which nothing can be added later.
 # Tags pushed by the Release workflow do not start other workflows, hence the
 # `workflow_run` trigger (as in python.yml).
 on:
@@ -42,7 +45,11 @@ env:
 jobs:
   plan:
     name: Plan
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # A Release run with one failed binary has still tagged the version: publish it
+    # all the same (without a tag, nothing is published).
+    if: >-
+      github.event_name != 'workflow_run' ||
+      contains(fromJSON('["success", "failure"]'), github.event.workflow_run.conclusion)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -366,6 +373,7 @@ jobs:
   npm-node:
     name: npm @kakemono/node
     needs: [plan, natives]
+    if: ${{ !cancelled() && needs.plan.outputs.release == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # A deployment to the registry's environment, shown on the repository's page
@@ -401,7 +409,8 @@ jobs:
             napi=$(basename "$addon" .node); napi=${napi#kakemono.}
             cp "$addon" "npm/$napi/"
           done
-          # The main package depends on each platform's, at this version.
+          # The main package depends on each platform's, at this version, also on one that
+          # failed to build: an optional dependency may be missing, and a later run publishes it.
           node -e "
             const fs = require('fs')
             const pkg = JSON.parse(fs.readFileSync('package.json'))
@@ -410,7 +419,11 @@ jobs:
             fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n')
           "
           mkdir -p ../../packages
-          for dir in npm/*/; do (cd "$dir" && npm pack --pack-destination ../../../../packages); done
+          for dir in npm/*/; do
+            # Never publish a platform package without its library: a version cannot be replaced.
+            compgen -G "$dir*.node" >/dev/null || continue
+            (cd "$dir" && npm pack --pack-destination ../../../../packages)
+          done
           npm pack --pack-destination ../../packages
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -422,8 +435,8 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           VERSION: ${{ needs.plan.outputs.version }}
-        # The platform packages first, the main package last: it must never point
-        # at platform packages that are not there.
+        # The platform packages first, the main package last, so that it does not point
+        # at a package still to be published by this run.
         run: |
           # ./ in front: npm reads packages/x.tgz as the GitHub repository packages/x.
           main="./packages/kakemono-node-$VERSION.tgz"
@@ -491,10 +504,11 @@ jobs:
   maven:
     name: Maven Central
     needs: [plan, natives]
+    if: ${{ !cancelled() && needs.plan.outputs.release == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     environment:
-      name: ${{ needs.plan.outputs.maven == 'true' && 'maven-central' || '' }}
+      name: ${{ needs.plan.outputs.maven == 'true' && needs.natives.result == 'success' && 'maven-central' || '' }}
       url: https://central.sonatype.com/artifact/io.github.iamcaominhtien/kakemono/${{ needs.plan.outputs.version }}
     permissions:
       # The native JARs go on the GitHub release (gh release upload).
@@ -582,7 +596,7 @@ jobs:
             fi
           done
       - name: Publish to Maven Central
-        if: needs.plan.outputs.maven == 'true'
+        if: needs.plan.outputs.maven == 'true' && needs.natives.result == 'success'
         env:
           MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}

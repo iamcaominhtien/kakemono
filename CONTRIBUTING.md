@@ -59,6 +59,8 @@ A PR that is released therefore carries its own version and changelog entry:
    GitHub release with that entry as notes, then builds the binaries for Linux (x86_64,
    aarch64), macOS (Apple Silicon, Intel) and Windows (x86_64), with sha256 checksums, attaches
    them, and publishes the crate. Nothing is committed to `main` by the workflow.
+   The Python and Bindings workflows then publish the other packages. A platform that fails to
+   build does not stop the others: use "Re-run failed jobs" to add it to the version.
 
 Two open PRs cannot both keep the same version: once one is merged, the other has a conflict in
 `Cargo.toml`; update it from `main` and run `bump` again.
