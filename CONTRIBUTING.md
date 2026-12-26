@@ -60,7 +60,10 @@ A PR that is released therefore carries its own version and changelog entry:
    aarch64), macOS (Apple Silicon, Intel) and Windows (x86_64), with sha256 checksums, attaches
    them, and publishes the crate. Nothing is committed to `main` by the workflow.
    The Python and Bindings workflows then publish the other packages. A platform that fails to
-   build does not stop the others: use "Re-run failed jobs" to add it to the version.
+   build does not stop the others, except on NuGet and Maven Central, which wait for all 8. If
+   the failure was temporary (no runner, a network error), open the failed run in the Actions
+   tab (Release, Python or Bindings) and choose "Re-run failed jobs". If the code does not build
+   there, release a new version.
 
 Two open PRs cannot both keep the same version: once one is merged, the other has a conflict in
 `Cargo.toml`; update it from `main` and run `bump` again.

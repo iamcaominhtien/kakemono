@@ -13,8 +13,9 @@ name: Bindings
 #    nuget.org for this workflow file). A package already
 #    published at that version is skipped.
 #  - A platform that fails to build does not hold the others back on npm or the GitHub
-#    release: run the failed jobs again to add it. NuGet and Maven Central wait for all
-#    8 platforms: each is one package, to which nothing can be added later.
+#    release: run the failed jobs again to add it. Until then `@kakemono/node` is not
+#    tagged `latest`. NuGet and Maven Central wait for all 8 platforms: each is one
+#    package, to which nothing can be added later.
 # Tags pushed by the Release workflow do not start other workflows, hence the
 # `workflow_run` trigger (as in python.yml).
 on:
@@ -49,7 +50,7 @@ jobs:
     # all the same (without a tag, nothing is published).
     if: >-
       github.event_name != 'workflow_run' ||
-      contains(fromJSON('["success", "failure"]'), github.event.workflow_run.conclusion)
+      contains(fromJSON('["success", "failure", "timed_out"]'), github.event.workflow_run.conclusion)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -398,6 +399,7 @@ jobs:
           path: natives
           merge-multiple: true
       - name: Assemble the packages
+        id: assemble
         env:
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
@@ -419,12 +421,14 @@ jobs:
             fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n')
           "
           mkdir -p ../../packages
+          complete=true
           for dir in npm/*/; do
             # Never publish a platform package without its library: a version cannot be replaced.
-            compgen -G "$dir*.node" >/dev/null || continue
+            compgen -G "$dir*.node" >/dev/null || { complete=false; continue; }
             (cd "$dir" && npm pack --pack-destination ../../../../packages)
           done
           npm pack --pack-destination ../../packages
+          echo "complete=$complete" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: npm-node
@@ -435,17 +439,31 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           VERSION: ${{ needs.plan.outputs.version }}
+          COMPLETE: ${{ steps.assemble.outputs.complete }}
         # The platform packages first, the main package last, so that it does not point
         # at a package still to be published by this run.
         run: |
+          # `latest`, what a plain install gets, stays on the last complete version (Yarn
+          # fails on every platform when one platform package is missing), and never moves back.
+          newest=$(npm view @kakemono/node dist-tags.latest 2>/dev/null || true)
+          tag=latest
+          if [ "$COMPLETE" != true ]; then
+            tag=incomplete
+          elif [ "$(printf '%s\n' "$newest" "$VERSION" | sort -V | tail -n 1)" != "$VERSION" ]; then
+            tag=old
+          fi
           # ./ in front: npm reads packages/x.tgz as the GitHub repository packages/x.
           main="./packages/kakemono-node-$VERSION.tgz"
           for package in $(ls ./packages/*.tgz | grep -vxF "$main") "$main"; do
             name=$(tar -xOzf "$package" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0)).name')
             if npm view "$name@$VERSION" version >/dev/null 2>&1; then
               echo "$name $VERSION is already on npm"
+              # A later run has completed the version: it is now the one to install.
+              if [ "$package" = "$main" ] && [ "$tag" = latest ]; then
+                npm dist-tag add "$name@$VERSION" latest
+              fi
             else
-              npm publish "$package" --access public
+              npm publish "$package" --access public --tag "$tag"
             fi
           done
 
@@ -498,7 +516,11 @@ jobs:
           if npm view "@kakemono/wasm@$VERSION" version >/dev/null 2>&1; then
             echo "@kakemono/wasm $VERSION is already on npm"
           else
-            npm publish ./packages/*.tgz --access public
+            # A run for an older release must not move `latest` back.
+            newest=$(npm view @kakemono/wasm dist-tags.latest 2>/dev/null || true)
+            tag=latest
+            [ "$(printf '%s\n' "$newest" "$VERSION" | sort -V | tail -n 1)" = "$VERSION" ] || tag=old
+            npm publish ./packages/*.tgz --access public --tag "$tag"
           fi
 
   maven:
@@ -579,10 +601,14 @@ jobs:
           done
           cat "$manifest"
       - name: Package (tests use the Linux library)
-        run: >
-          mvn -B -f bindings/jvm/pom.xml -Prelease -Dgpg.skip package
-          -Dnatives.dir="$PWD/jvm-natives"
-          -Dkakemono.library.path="$PWD/jvm-natives/linux-x86_64/io/github/iamcaominhtien/kakemono/native/linux-x86_64/libkakemono_jni.so"
+        run: |
+          library="$PWD/jvm-natives/linux-x86_64/io/github/iamcaominhtien/kakemono/native/linux-x86_64/libkakemono_jni.so"
+          # Without that library the tests cannot run; the other JARs still go on the
+          # release (Maven Central, which needs all of them, is not published to then).
+          skip_tests=false
+          [ -f "$library" ] || skip_tests=true
+          mvn -B -f bindings/jvm/pom.xml -Prelease -Dgpg.skip package -DskipTests="$skip_tests" \
+            -Dnatives.dir="$PWD/jvm-natives" -Dkakemono.library.path="$library"
       - name: Put the native JARs on the release
         if: needs.plan.outputs.publish == 'true'
         env:
